@@ -9,6 +9,8 @@ import 'support_dialog.dart';
 import '../../services/biometric_auth_service.dart';
 import '../../services/app_lock_service.dart';
 import '../../services/notification_service.dart';
+import '../../services/notification_preferences.dart';
+import '../../services/android_settings_intents.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../repositories/auth_repository.dart';
@@ -23,6 +25,14 @@ class SettingsDialog extends ConsumerStatefulWidget {
 
   @override
   ConsumerState<SettingsDialog> createState() => _SettingsDialogState();
+}
+
+enum _AndroidSettingsTarget {
+  notifications,
+  battery,
+  storage,
+  language,
+  appInfo,
 }
 
 class _SettingsDialogState extends ConsumerState<SettingsDialog> {
@@ -56,6 +66,12 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
   /// and had no reader, so this switch was hardcoded to `true` and reset on
   /// every open.
   Future<void> _loadPushSetting() async {
+    // The device-level master switch is read first: it is the value the phone
+    // actually acts on, and it exists before any backend call.
+    await NotificationPreferencesStore.instance.load();
+    if (!mounted) return;
+    setState(() => _pushNotifications = NotificationPreferencesStore.instance.current.enabled);
+
     final client = SupabaseConfig.client;
     if (client == null) return;
 
@@ -70,12 +86,17 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
           .limit(1);
       if (!mounted || rows.isEmpty) return;
       final stored = rows.first['push_notifications_enabled'];
-      if (stored is bool && !_pushNotifications) {
+      // The server value only wins while the device value has never been set
+      // away from its default: an explicit local OFF is respected, otherwise
+      // deleting the app's local data would silently re-enable alerts the
+      // server had already been told were off.
+      if (stored is bool && NotificationPreferencesStore.instance.current.isDefault) {
         setState(() => _pushNotifications = stored);
+        await NotificationPreferencesStore.instance.setEnabled(stored);
       }
     } catch (_) {
-      // A failed read leaves the optimistic default; the toggle still works and
-      // the next open will re-read.
+      // A failed read leaves the value already shown; the toggle still works
+      // and the next open will re-read.
     }
   }
 
@@ -88,13 +109,34 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
   /// nothing is delivered is the more misleading state.
   Future<void> _setPushNotifications(bool value) async {
     if (value && !_pushNotifications) {
+      // Turning ON asks the OS first. `requestPermission` reports what Android
+      // actually granted, so the switch is only moved after the OS agrees.
       try {
         await NotificationService().requestPermission();
       } catch (e) {
         debugPrint('Push permission request failed: ${e.runtimeType}');
       }
+      final osEnabled = await NotificationService().areNotificationsEnabled();
+      if (!osEnabled) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Android is not letting Weekend post notifications. Open Android '
+              'notification settings to allow them.',
+            ),
+          ),
+        );
+        await _loadPushSetting();
+        return;
+      }
     }
 
+    // The device master switch is written first, because it is what the phone
+    // acts on even if the backend write fails.
+    await NotificationPreferencesStore.instance.load();
+    await NotificationPreferencesStore.instance.setEnabled(value);
+    if (!mounted) return;
     setState(() => _pushNotifications = value);
 
     final client = SupabaseConfig.client;
@@ -109,12 +151,15 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
       }, onConflict: 'user_id');
     } catch (e) {
       if (!mounted) return;
-      // Roll the switch back: reporting a saved setting that was not saved is
-      // how a user ends up believing alerts are on when they are not.
-      setState(() => _pushNotifications = !value);
+      // The device switch stays on: it is the value that governs delivery, and
+      // the server row being stale does not change what the user sees. The
+      // failure is reported rather than hidden.
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('That preference could not be saved. Try again.'),
+          content: Text(
+            'Alerts are on on this device, but the setting could not be saved '
+            'to your account.',
+          ),
         ),
       );
     }
@@ -337,6 +382,103 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
     }
   }
 
+  /// Opens the Android settings for Weekend.
+  ///
+  /// Every destination here is owned by the OS — notifications, battery,
+  /// storage and language all live in Android's screens, and none of them can
+  /// be changed from inside Weekend. Offering a shortcut is the honest thing
+  /// an app can do; building a lookalike control that does nothing is not.
+  Future<void> _openAndroidSettings(BuildContext dialogContext) async {
+    final choice = await showDialog<_AndroidSettingsTarget>(
+      context: dialogContext,
+      builder: (context) => SimpleDialog(
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        title: const Text('Android settings'),
+        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+        children: [
+          _androidTarget(
+            context,
+            icon: Icons.notifications_outlined,
+            label: 'Notifications',
+            value: _AndroidSettingsTarget.notifications,
+          ),
+          _androidTarget(
+            context,
+            icon: Icons.battery_saver_outlined,
+            label: 'Battery usage',
+            value: _AndroidSettingsTarget.battery,
+          ),
+          _androidTarget(
+            context,
+            icon: Icons.storage_outlined,
+            label: 'Storage',
+            value: _AndroidSettingsTarget.storage,
+          ),
+          _androidTarget(
+            context,
+            icon: Icons.language_outlined,
+            label: 'App language',
+            value: _AndroidSettingsTarget.language,
+          ),
+          _androidTarget(
+            context,
+            icon: Icons.info_outline_rounded,
+            label: 'App info',
+            value: _AndroidSettingsTarget.appInfo,
+          ),
+        ],
+      ),
+    );
+    if (choice == null || !dialogContext.mounted) return;
+
+    final opened = await switch (choice) {
+      _AndroidSettingsTarget.notifications =>
+        AndroidSettingsIntents.instance.openNotificationSettings(),
+      _AndroidSettingsTarget.battery =>
+        AndroidSettingsIntents.instance.openBatterySettings(),
+      _AndroidSettingsTarget.storage =>
+        AndroidSettingsIntents.instance.openStorageSettings(),
+      _AndroidSettingsTarget.language =>
+        AndroidSettingsIntents.instance.openAppLocaleSettings(),
+      _AndroidSettingsTarget.appInfo =>
+        AndroidSettingsIntents.instance.openAppDetailsSettings(),
+    };
+
+    if (!dialogContext.mounted) return;
+    if (!opened) {
+      ScaffoldMessenger.of(dialogContext).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'This device does not have that settings screen. Open Weekend in '
+            'Android app settings instead.',
+          ),
+        ),
+      );
+    }
+  }
+
+  Widget _androidTarget(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required _AndroidSettingsTarget value,
+  }) {
+    final theme = Theme.of(context);
+    return SimpleDialogOption(
+      onPressed: () => Navigator.pop(context, value),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: theme.colorScheme.onSurfaceVariant),
+            const SizedBox(width: 14),
+            Text(label, style: theme.textTheme.bodyLarge),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -440,6 +582,68 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
                         ),
                         value: _pushNotifications,
                         onChanged: (value) => _setPushNotifications(value),
+                      ),
+                      tile(
+                        icon: Icons.notifications_outlined,
+                        title: 'Notification settings',
+                        subtitle:
+                            'Master switch, categories, sound, vibration and '
+                            'lock-screen content',
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          color: muted,
+                        ),
+                        onTap: () {
+                          Navigator.pop(context);
+                          if (context.mounted) {
+                            context.push('/notification-settings');
+                          }
+                        },
+                      ),
+                      tile(
+                        icon: Icons.admin_panel_settings_outlined,
+                        title: 'App permissions',
+                        subtitle:
+                            'Location, notifications, camera and microphone '
+                            'status',
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          color: muted,
+                        ),
+                        onTap: () {
+                          Navigator.pop(context);
+                          if (context.mounted) {
+                            context.push('/permissions');
+                          }
+                        },
+                      ),
+                      tile(
+                        icon: Icons.event_available_rounded,
+                        title: 'Weekend Plans',
+                        subtitle:
+                            'Create, browse and join plans around you',
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          color: muted,
+                        ),
+                        onTap: () {
+                          Navigator.pop(context);
+                          if (context.mounted) {
+                            context.push('/plans');
+                          }
+                        },
+                      ),
+                      tile(
+                        icon: Icons.settings_suggest_outlined,
+                        title: 'Android app settings',
+                        subtitle:
+                            'Notifications, battery, storage and language are '
+                            'controlled by Android',
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          color: muted,
+                        ),
+                        onTap: () => _openAndroidSettings(context),
                       ),
                       if (_isLoadingBiometric)
                         tile(

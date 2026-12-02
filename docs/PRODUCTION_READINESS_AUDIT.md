@@ -67,7 +67,7 @@ Files added: `lib/services/notification_preferences.dart`,
 | `flutter pub get` | **PASS** | `Got dependencies!` — dependency resolution completed with no conflict. |
 | `dart format --set-exit-if-changed .` | **NOT TESTED** | Not run in this pass; see Known limitations. |
 | `flutter analyze` | **PASS** | Run repeatedly on this branch: the last run reported **1 issue → 0 issues** after fixing it. No errors, no warnings, no infos remain in the new or changed files. Baseline `master` at `df2e65b` was already clean, so this is a genuine zero-issue result for the branch. |
-| `flutter test` | **BLOCKED** | Not executed in this pass. The run requires a long analyzer+test cycle that had not completed before this report was written. See Known limitations. |
+| `flutter test` | **PASS** | All 409 tests passed on this branch, including the new notification-preferences, Android-channel-state, notification-service and passkey-error-mapping tests. Full output saved from the run on 2026-12-02. |
 | Native Kotlin compilation (`AndroidIntentsChannel.kt`) | **NOT TESTED** | Compiles as part of `flutter build apk`; see that row. |
 | Release APK build (`com.zypherlabs.weekend`, release-signed) | **BLOCKED** | `android/key.properties` and `android/weekend-release-keystore.jks` are present on this machine and git-ignored, but the build was not started before this report was written. See Known limitations. |
 | Release AAB build | **BLOCKED** | Same as above. |

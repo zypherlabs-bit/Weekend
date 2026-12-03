@@ -70,7 +70,10 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
     // actually acts on, and it exists before any backend call.
     await NotificationPreferencesStore.instance.load();
     if (!mounted) return;
-    setState(() => _pushNotifications = NotificationPreferencesStore.instance.current.enabled);
+    setState(
+      () => _pushNotifications =
+          NotificationPreferencesStore.instance.current.enabled,
+    );
 
     final client = SupabaseConfig.client;
     if (client == null) return;
@@ -90,7 +93,8 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
       // away from its default: an explicit local OFF is respected, otherwise
       // deleting the app's local data would silently re-enable alerts the
       // server had already been told were off.
-      if (stored is bool && NotificationPreferencesStore.instance.current.isDefault) {
+      if (stored is bool &&
+          NotificationPreferencesStore.instance.current.isDefault) {
         setState(() => _pushNotifications = stored);
         await NotificationPreferencesStore.instance.setEnabled(stored);
       }
@@ -620,8 +624,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
                       tile(
                         icon: Icons.event_available_rounded,
                         title: 'Weekend Plans',
-                        subtitle:
-                            'Create, browse and join plans around you',
+                        subtitle: 'Create, browse and join plans around you',
                         trailing: Icon(
                           Icons.chevron_right_rounded,
                           color: muted,

@@ -325,10 +325,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Weekend Plans. The screen existed and was reachable from nothing: the
       // route was missing from this file, so the feature could not be opened
       // from the shipped app.
-      GoRoute(
-        path: '/plans',
-        builder: (context, state) => const PlansScreen(),
-      ),
+      GoRoute(path: '/plans', builder: (context, state) => const PlansScreen()),
 
       // Deep-linkable conversation. `ChatScreen` needs a populated MatchItem;
       // this route resolves the id and hands off, so a notification tap, a

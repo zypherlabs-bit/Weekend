@@ -1,8 +1,8 @@
 # Release Notes — Weekend 2.9.0
 
-**Application ID:** `com.zypherlabs.weekend`
-**Version:** 2.9.0 (`versionCode` 20)
-**Signing:** production release key (`CN=Weekend, O=ZypherLabs`)
+**Application ID:** `com.zypherlabs.weekend` (existing Play Store listing preserved)
+**Version:** 2.9.0 (`versionCode` 20; upgrades over v2.8.6 `versionCode` 19)
+**Signing:** production release key (`CN=Weekend, O=ZypherLabs`); certificate continuity to be verified against the v2.8.6 upload identity before publication.
 
 ---
 
@@ -106,6 +106,14 @@ for `com.zypherlabs.weekend`, so alerts are delivered while the app is open and
 are not delivered while it is closed. The notification settings screen states
 this in plain language. See `docs/PRODUCTION_READINESS_AUDIT.md` for the exact
 steps required to enable it.
+
+**Security fix.** The server-side sender re-derived match relationships from the
+`matches` table using column names that did not exist in the schema
+(`user1_id`/`user2_id`; the table uses `user_a_id`/`user_b_id`), so `new_message`
+and `new_match` authorization would have failed. The query now uses the correct
+columns. No client-supplied recipient id is ever trusted: every relationship is
+re-derived from the database.
+
 
 ---
 

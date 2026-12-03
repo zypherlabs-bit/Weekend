@@ -12,9 +12,7 @@ void main() {
     });
 
     test('channel ids are unique', () {
-      final ids = NotificationCategory.values
-          .map((c) => c.channelId)
-          .toSet();
+      final ids = NotificationCategory.values.map((c) => c.channelId).toSet();
       expect(ids.length, NotificationCategory.values.length);
     });
 
@@ -75,10 +73,7 @@ void main() {
 
     test('isDefault is true only for the untouched default', () {
       expect(const NotificationPreferences().isDefault, isTrue);
-      expect(
-        const NotificationPreferences(enabled: false).isDefault,
-        isFalse,
-      );
+      expect(const NotificationPreferences(enabled: false).isDefault, isFalse);
       expect(
         const NotificationPreferences(
           categories: {NotificationCategory.messages: false},
@@ -142,9 +137,9 @@ void main() {
     test('save and reload keep the values', () async {
       SharedPreferences.setMockInitialValues({});
       NotificationPreferencesStore.instance.resetForTest();
-      final next = const NotificationPreferences(enabled: false).copyWith(
-        categories: {NotificationCategory.messages: false},
-      );
+      final next = const NotificationPreferences(
+        enabled: false,
+      ).copyWith(categories: {NotificationCategory.messages: false});
       await NotificationPreferencesStore.instance.save(next);
 
       NotificationPreferencesStore.instance.resetForTest();
@@ -152,8 +147,9 @@ void main() {
 
       expect(NotificationPreferencesStore.instance.current.enabled, isFalse);
       expect(
-        NotificationPreferencesStore.instance.current
-            .isEnabled(NotificationCategory.messages),
+        NotificationPreferencesStore.instance.current.isEnabled(
+          NotificationCategory.messages,
+        ),
         isFalse,
       );
     });
@@ -171,8 +167,10 @@ void main() {
     test('setCategory persists one category and leaves the rest', () async {
       SharedPreferences.setMockInitialValues({});
       NotificationPreferencesStore.instance.resetForTest();
-      final updated = await NotificationPreferencesStore.instance
-          .setCategory(NotificationCategory.newMatches, false);
+      final updated = await NotificationPreferencesStore.instance.setCategory(
+        NotificationCategory.newMatches,
+        false,
+      );
 
       expect(updated.isEnabled(NotificationCategory.newMatches), isFalse);
       expect(updated.isEnabled(NotificationCategory.messages), isTrue);
@@ -182,8 +180,9 @@ void main() {
       NotificationPreferencesStore.instance.resetForTest();
       await NotificationPreferencesStore.instance.load();
       expect(
-        NotificationPreferencesStore.instance.current
-            .isEnabled(NotificationCategory.newMatches),
+        NotificationPreferencesStore.instance.current.isEnabled(
+          NotificationCategory.newMatches,
+        ),
         isFalse,
       );
     });

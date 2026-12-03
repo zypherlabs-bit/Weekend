@@ -322,10 +322,7 @@ class NotificationService {
     if (deviceId == null) return;
 
     try {
-      await client
-          .from('device_tokens')
-          .delete()
-          .eq('device_id', deviceId);
+      await client.from('device_tokens').delete().eq('device_id', deviceId);
       if (_firebaseInitialized) {
         // Deleting the local token is the only way to stop FCM from handing it
         // to the backend again on the next launch.
@@ -377,7 +374,10 @@ class NotificationService {
     );
   }
 
-  static String? _payloadFor(NotificationCategory type, Map<String, dynamic> data) {
+  static String? _payloadFor(
+    NotificationCategory type,
+    Map<String, dynamic> data,
+  ) {
     switch (type) {
       case NotificationCategory.messages:
         final matchId = data['matchId'] as String?;
@@ -526,13 +526,7 @@ class NotificationService {
       iOS: iosDetails,
     );
 
-    await _notifications.show(
-      id,
-      title,
-      body,
-      details,
-      payload: payload,
-    );
+    await _notifications.show(id, title, body, details, payload: payload);
     return true;
   }
 

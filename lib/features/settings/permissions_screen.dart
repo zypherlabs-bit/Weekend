@@ -241,7 +241,10 @@ class _PermissionCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(999),
@@ -277,11 +280,7 @@ class _PermissionCard extends StatelessWidget {
             const SizedBox(height: 10),
             Row(
               children: [
-                Icon(
-                  Icons.gps_off_rounded,
-                  size: 16,
-                  color: colorScheme.error,
-                ),
+                Icon(Icons.gps_off_rounded, size: 16, color: colorScheme.error),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(

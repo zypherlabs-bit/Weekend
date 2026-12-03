@@ -65,20 +65,18 @@ class AndroidSettingsIntents {
 
   /// True when the platform channel answered, so unit tests and unsupported
   /// platforms can take the same code path without a native plugin.
-  static bool get isSupported => defaultTargetPlatform == TargetPlatform.android;
+  static bool get isSupported =>
+      defaultTargetPlatform == TargetPlatform.android;
 
   /// Weekend's notification settings, including the master switch and the
   /// channel list.
-  Future<bool> openNotificationSettings() => _invoke(
-    'openAppNotificationSettings',
-  );
+  Future<bool> openNotificationSettings() =>
+      _invoke('openAppNotificationSettings');
 
   /// Settings for one channel. Requires Android 8.0; below that the call
   /// falls back on the app-level screen and reports true only if it opened.
-  Future<bool> openChannelSettings(String channelId) => _invoke(
-    'openChannelSettings',
-    {'channelId': channelId},
-  );
+  Future<bool> openChannelSettings(String channelId) =>
+      _invoke('openChannelSettings', {'channelId': channelId});
 
   /// The application details page: permissions, notifications, storage, battery.
   Future<bool> openAppDetailsSettings() => _invoke('openAppDetailsSettings');
@@ -103,7 +101,8 @@ class AndroidSettingsIntents {
   Future<bool> areNotificationsEnabled() async {
     if (!isSupported) return true;
     try {
-      return await _channel.invokeMethod<bool>('areNotificationsEnabled') ?? false;
+      return await _channel.invokeMethod<bool>('areNotificationsEnabled') ??
+          false;
     } on MissingPluginException {
       return false;
     } on PlatformException catch (e) {

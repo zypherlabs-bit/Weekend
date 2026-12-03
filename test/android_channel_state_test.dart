@@ -93,10 +93,7 @@ void main() {
     });
 
     test('channel state is empty rather than an error off Android', () async {
-      expect(
-        await AndroidSettingsIntents.instance.getChannelStates(),
-        isEmpty,
-      );
+      expect(await AndroidSettingsIntents.instance.getChannelStates(), isEmpty);
     });
   });
 }

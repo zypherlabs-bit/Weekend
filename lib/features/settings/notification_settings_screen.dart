@@ -75,7 +75,9 @@ class _NotificationSettingsScreenState
 
   Future<void> _setCategory(NotificationCategory category, bool value) async {
     await _update(
-      _preferences.copyWith(categories: {..._preferences.categories, category: value}),
+      _preferences.copyWith(
+        categories: {..._preferences.categories, category: value},
+      ),
     );
   }
 
@@ -234,8 +236,8 @@ class _NotificationSettingsScreenState
                         'on the lock screen, per channel. Weekend asks for '
                         'message content to be hidden by default; you can '
                         'change that in Android\'s channel settings.',
-                        onOpenSettings: () => AndroidSettingsIntents.instance
-                            .openChannelSettings(
+                        onOpenSettings: () =>
+                            AndroidSettingsIntents.instance.openChannelSettings(
                               NotificationCategory.messages.channelId,
                             ),
                       ),
@@ -362,7 +364,9 @@ class _Group extends StatelessWidget {
                   entry.value,
                   if (!isLast)
                     Divider(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.06),
+                      color: theme.colorScheme.onSurface.withValues(
+                        alpha: 0.06,
+                      ),
                       height: 1,
                     ),
                 ],
@@ -451,7 +455,12 @@ class _ActionRow extends StatelessWidget {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.icon, required this.text, this.actionLabel, this.onPressed});
+  const _InfoRow({
+    required this.icon,
+    required this.text,
+    this.actionLabel,
+    this.onPressed,
+  });
 
   final IconData icon;
   final String text;

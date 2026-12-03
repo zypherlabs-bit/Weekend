@@ -226,8 +226,8 @@ async function callerMaySend(
         .from('matches')
         .select('id')
         .or(
-          `and(user1_id.eq.${callerId},user2_id.eq.${recipientId}),` +
-            `and(user1_id.eq.${recipientId},user2_id.eq.${callerId})`,
+          `and(user_a_id.eq.${callerId},user_b_id.eq.${recipientId}),` +
+            `and(user_a_id.eq.${recipientId},user_b_id.eq.${callerId})`,
         )
         .maybeSingle();
       return Boolean(data);

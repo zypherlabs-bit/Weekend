@@ -198,15 +198,29 @@ Unchanged from `docs/play_store_readiness_report.md` §Outstanding actions and
 
 ---
 
+## Status this pass (2026-12-03)
+
+- **A1 `flutter test` — COMPLETE:** 417 tests passed, 0 failed (baseline reported 409; v2.9.0 added 8 tests).
+- **A2 `dart format --set-exit-if-changed .` — COMPLETE:** 0 files changed (whitespace-only formatting on 11 files).
+- **`flutter analyze` — COMPLETE:** No issues found.
+- **A3 Build signed APK + AAB — BLOCKED:** Gradle build not yet run (pwsh/spawn environment issue on this machine). Signing config present (`key.properties` + `weekend-release-keystore.jks`, git-ignored).
+- **A4 Verify ID and versionCode — COMPLETE:** `com.zypherlabs.weekend`, `versionCode` 20, `versionName` 2.9.0.
+- **A5 Apply migrations 027 / 028 / 037 — BLOCKED:** no live database access; migrations are idempotent and ready to push.
+- **A6 Decide and configure FCM — BLOCKED:** no Firebase project registered for `com.zypherlabs.weekend`; client code complete and degrades honestly to foreground-only.
+- **A7 Physical-device matrix — BLOCKED:** no handset attached; results not fabricated.
+- **A8 Play Console + closed testing — BLOCKED:** owner accounts required.
+
 ## Summary
 
-| # | Action | Blocks |
-|---|---|---|
-| A1 | `flutter test` | release |
-| A2 | `dart format --set-exit-if-changed .` | release |
-| A3 | Build signed APK + AAB | release |
-| A4 | Verify ID and versionCode | release |
-| A5 | Apply migrations 027 / 028 / 037 | adults-only, per-category push |
-| A6 | Decide and configure FCM | remote push, Data Safety declaration |
-| A7 | Physical-device matrix | Play submission |
-| A8 | Play Console + closed testing | production access |
+| # | Action | Status | Blocks |
+|---|---|---|---|
+| A1 | `flutter test` | COMPLETE (417/417) | release |
+| A2 | `dart format --set-exit-if-changed .` | COMPLETE | release |
+| A3 | Build signed APK + AAB | BLOCKED | release |
+| A4 | Verify ID and versionCode | COMPLETE | release |
+| A5 | Apply migrations 027 / 028 / 037 | BLOCKED | adults-only, per-category push |
+| A6 | Decide and configure FCM | BLOCKED | remote push, Data Safety declaration |
+| A7 | Physical-device matrix | BLOCKED | Play submission |
+| A8 | Play Console + closed testing | BLOCKED | production access |
+
+One code defect found and fixed during this pass: `supabase/functions/send-notification/index.ts` queried the `matches` table with `user1_id`/`user2_id`, but the schema (migration 001) uses `user_a_id`/`user_b_id`. `new_message`/`new_match` authorization would have failed. Fixed to `user_a_id`/`user_b_id`.

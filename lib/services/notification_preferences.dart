@@ -19,8 +19,16 @@ enum NotificationCategory {
     'Profile Activity',
     'Views and profile interactions',
   ),
-  weekendPlans('plan_invitation', 'Weekend Plans', 'Plan invitations and updates'),
-  safety('safety_alert', 'Safety & Security', 'Blocks, reports and login alerts'),
+  weekendPlans(
+    'plan_invitation',
+    'Weekend Plans',
+    'Plan invitations and updates',
+  ),
+  safety(
+    'safety_alert',
+    'Safety & Security',
+    'Blocks, reports and login alerts',
+  ),
   account('account_alert', 'Account & Login', 'Sign-in and account changes'),
   general('general', 'General', 'Everything else');
 
@@ -121,11 +129,7 @@ class NotificationPreferences {
   /// local choice: if the user never touched a switch, the server's answer is
   /// the better default; if they did, their choice stands.
   bool get isDefault =>
-      enabled &&
-      categories.isEmpty &&
-      !silent &&
-      sound &&
-      vibration;
+      enabled && categories.isEmpty && !silent && sound && vibration;
 
   Map<String, Object> toStorage() => {
     'enabled': enabled,
@@ -182,7 +186,9 @@ class NotificationPreferencesStore {
           _cached = NotificationPreferences.fromStorage(decoded);
         }
       } catch (e) {
-        debugPrint('Notification preferences were unreadable, using defaults: $e');
+        debugPrint(
+          'Notification preferences were unreadable, using defaults: $e',
+        );
       }
     }
     _loaded = true;
@@ -233,9 +239,8 @@ class NotificationPreferencesStore {
 /// A `key=bool` line per entry: it is human-readable in a debugger, has no
 /// null-handling ambiguity, and cannot be confused with JSON.
 @visibleForTesting
-String encodeStorageValue(Map<String, Object> values) => values.entries
-    .map((e) => '${e.key}=${e.value}')
-    .join('\n');
+String encodeStorageValue(Map<String, Object> values) =>
+    values.entries.map((e) => '${e.key}=${e.value}').join('\n');
 
 /// Inverse of [encodeStorageValue]. Returns null when the value is not a
 /// payload this version understands, so a malformed entry falls back to

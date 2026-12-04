@@ -2,7 +2,7 @@
   "schema_version": 1,
   "timezone": "UTC",
   "tracking_started": "2026-09-23",
-  "generated_at": "2026-12-03T23:46:10Z",
+  "generated_at": "2026-12-04T12:57:17Z",
   "apk": {
     "live_downloads": 169,
     "archived_downloads": 3,
@@ -810,17 +810,26 @@
     },
     {
       "date": "2026-12-03",
-      "repository_views": null,
-      "repository_unique_visitors": null,
+      "repository_views": 11,
+      "repository_unique_visitors": 6,
       "repository_clones": null,
       "repository_unique_cloners": null,
       "apk_downloads_daily": 6,
       "apk_downloads_cumulative": 172
+    },
+    {
+      "date": "2026-12-04",
+      "repository_views": null,
+      "repository_unique_visitors": null,
+      "repository_clones": null,
+      "repository_unique_cloners": null,
+      "apk_downloads_daily": 0,
+      "apk_downloads_cumulative": 172
     }
   ],
   "traffic_window_totals": {
-    "views": 28,
-    "unique_visitors": 21
+    "views": 37,
+    "unique_visitors": 25
   },
-  "traffic_fetched_at": "2026-12-03T23:46:09Z"
+  "traffic_fetched_at": "2026-12-04T12:57:16Z"
 }

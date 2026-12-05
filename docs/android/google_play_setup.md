@@ -134,9 +134,9 @@ uploaded.
 | | Value |
 |---|---|
 | File | `build/app/outputs/bundle/release/app-release.aab` |
-| Size | 104.8 MB |
-| SHA-256 | `FD6F67A487D79F7326B4FE34D1825998870F24DF10CB125287E0B8A6158D87A3` |
-| versionName / versionCode | 2.8.6 / 19 |
+| Size | 87.27 MB (87,273,170 bytes) |
+| SHA-256 | `35F5DA4F76B2033368C3DE7017EFD4C202161FDC03A451FFBAB46BFC9863934F` |
+| versionName / versionCode | 2.9.1 / 21 |
 | Application ID | `com.zypherlabs.weekend` |
 | minSdk / targetSdk | 24 / 36 |
 | Signing certificate | `CN=Weekend, O=ZypherLabs` (RSA-4096), SHA-256 `15b2f91a…c2594` — the **same** key the previous releases used |
@@ -148,7 +148,7 @@ Steps:
 2. Upload the AAB.
 3. Confirm the console shows:
    * Application ID: `com.zypherlabs.weekend`
-   * Version: `2.8.5` (`18`)
+   * Version: `2.9.1` (`21`)
    * Target SDK: 36
    * Signing certificate: the enrolled key from §3
 4. Play may also offer a **"Use app bundle"** prompt if it detects an APK

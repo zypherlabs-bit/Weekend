@@ -2,14 +2,15 @@
   "schema_version": 1,
   "timezone": "UTC",
   "tracking_started": "2026-09-23",
-  "generated_at": "2026-12-05T06:00:18Z",
+  "generated_at": "2026-12-06T05:49:55Z",
   "apk": {
-    "live_downloads": 170,
+    "live_downloads": 179,
     "archived_downloads": 3,
-    "total_downloads": 173,
+    "total_downloads": 182,
     "asset_counts": {
-      "Weekend-v2.9.0-release.apk": 4,
-      "app-release.apk": 72,
+      "Weekend-v2.9.1-release.apk": 2,
+      "Weekend-v2.9.0-release.apk": 8,
+      "app-release.apk": 75,
       "Weekend-v2.8.2-fullscreen-photo.apk": 2,
       "Weekend-v2.8.2-release.apk": 16,
       "Weekend-v2.8.1-release.apk": 6,
@@ -26,12 +27,12 @@
     "archived_note": "Weekend-v2.2.0-supabase.apk had download_count=3 when it was removed from release v2.2.0 on 2026-09-23; the count is kept here so cumulative totals stay accurate."
   },
   "release": {
-    "tag": "v2.9.0",
-    "version": "2.9.0",
-    "published_at": "2026-12-03T16:08:38Z",
-    "apk_asset": "Weekend-v2.9.0-release.apk",
-    "apk_downloads": 4,
-    "sha256": "0018d0eef0f53f2a39c9690e144daa01547866c35dae5b5a8e32b4900a780085"
+    "tag": "v2.9.1",
+    "version": "2.9.1",
+    "published_at": "2026-12-05T10:52:30Z",
+    "apk_asset": "Weekend-v2.9.1-release.apk",
+    "apk_downloads": 2,
+    "sha256": "99d4675a365fbe1ff966204bc8e4179432970c544a66e7183bcc7a21a664cf8f"
   },
   "days": [
     {
@@ -819,8 +820,8 @@
     },
     {
       "date": "2026-12-04",
-      "repository_views": null,
-      "repository_unique_visitors": null,
+      "repository_views": 0,
+      "repository_unique_visitors": 0,
       "repository_clones": null,
       "repository_unique_cloners": null,
       "apk_downloads_daily": 0,
@@ -834,11 +835,20 @@
       "repository_unique_cloners": null,
       "apk_downloads_daily": 1,
       "apk_downloads_cumulative": 173
+    },
+    {
+      "date": "2026-12-06",
+      "repository_views": null,
+      "repository_unique_visitors": null,
+      "repository_clones": null,
+      "repository_unique_cloners": null,
+      "apk_downloads_daily": 9,
+      "apk_downloads_cumulative": 182
     }
   ],
   "traffic_window_totals": {
-    "views": 37,
-    "unique_visitors": 25
+    "views": 34,
+    "unique_visitors": 24
   },
-  "traffic_fetched_at": "2026-12-05T06:00:16Z"
+  "traffic_fetched_at": "2026-12-06T05:49:54Z"
 }

@@ -63,6 +63,9 @@ __pycache__/
 build_*.log
 release_report.txt
 
+# Accidental git log capture
+Weekend
+
 # JVM crash dumps. One of these (hs_err_pid13844.log) was committed by
 # accident: it is a 2 MB native-memory crash trace, and it was produced by the
 # -Xmx8G setting that android/gradle.properties no longer uses. Deleting it

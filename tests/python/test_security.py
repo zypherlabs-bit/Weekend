@@ -25,6 +25,12 @@ EXCLUDED_DIRS = {
     "__pycache__",
     ".idea",
     "node_modules",
+    # Admin-dashboard build outputs. These are gitignored and never shipped;
+    # they are scan targets only because they happen to live in the repo tree,
+    # and they regularly contain coincidental PEM/JWT-shaped byte sequences.
+    ".next",
+    "playwright-report",
+    "test-results",
     # Local Python virtualenvs. They are untracked and never shipped, and they
     # vendor third-party CA bundles whose base64 blobs match the JWT shape.
     ".venv",

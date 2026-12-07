@@ -39,6 +39,20 @@ export default async function ReadinessPage() {
         </SectionCard>
       ) : (
         <div className="space-y-5">
+          {data.stale && (
+            <SectionCard
+              title="Evidence is stale"
+              description={
+                data.stalenessReasons?.length
+                  ? data.stalenessReasons.join(' ')
+                  : 'Re-run the evidence collector so readiness reflects the current repository state.'
+              }
+            >
+              <code className="mt-3 block rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 font-mono text-[0.76rem]">
+                cd admin && npm run evidence
+              </code>
+            </SectionCard>
+          )}
           <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-6">
             {[
               { label: 'Total', value: readiness.checks.length, status: null },

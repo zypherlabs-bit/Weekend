@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Child Safety Standards — Weekend</title>
+<link rel="stylesheet" href="policy.css">
+<meta name="description" content="Weekend Child Safety Standards — age gating, minor detection, and child safety reporting.">
+</head>
+<body>
+<div class="container">
+<header>
+<a class="logo" href="/">Weekend<span class="mark">.app</span></a>
+<div class="desc">Child Safety Standards for the Weekend dating &amp; social discovery app.</div>
+<nav>
+<a href="privacy.html">Privacy Policy</a>
+<a href="terms.html">Terms of Service</a>
+<a href="community-guidelines.html">Community Guidelines</a>
+<a href="dating-safety.html">Dating Safety Policy</a>
+<a href="child-safety.html">Child Safety Standards</a>
+<a href="delete-account.html">Request Account Deletion</a>
+</nav>
+</header>
+
+<h1>Child Safety Standards</h1>
+<p class="updated">Last updated: 2026-12-07</p>
+
+<p>Weekend is for adults 18 and older. This document describes our age-gating, minor-detection, and child-safety reporting measures, consistent with Google Play&rsquo;s Age-restricted content policy and Child safety policy.</p>
+
+<h2>1. Age gate</h2>
+<ul>
+<li><strong>Minimum age: 18.</strong> You must be 18 or older to register.</li>
+<li>The sign-up flow requires a date of birth, and the picker prevents selecting a birth date that would make you under 18.</li>
+<li>Age is enforced server-side: an under-18 date of birth cannot be stored, cannot be discovered, and cannot match or message — across the app, the REST API, and direct RPC calls.</li>
+<li>There is no under-18 mode and no age-gate bypass.</li>
+</ul>
+
+<h2>2. No minor data collection</h2>
+<p>Weekend collects nothing from users under 18, because an under-18 date of birth cannot be stored and a profile with no date of birth is not discoverable and cannot match. We do not knowingly process COPPA-covered data from minors.</p>
+
+<h2>3. Minor detection and reporting</h2>
+<p>If you believe someone on the platform is a minor, report that profile:</p>
+<ol>
+<li>Open the user&rsquo;s profile or chat.</li>
+<li>Select <strong>Report</strong>, then choose <strong>&ldquo;Underage / minor&rdquo;</strong> as the reason.</li>
+<li>The report is submitted server-side, validated, rate-limited, and de-duplicated.</li>
+</ol>
+<p>All underage reports are escalated for immediate human review. Upon confirmation, the profile is suspended pending age verification; if age cannot be verified, the account is permanently deleted.</p>
+
+<h2>4. Safety Centre</h2>
+<p>The in-app Safety Centre provides:</p>
+<ul>
+<li>Blocked users — list and remove blocks.</li>
+<li>Report a user — guided report submission with category selection.</li>
+<li>Photo verification.</li>
+<li>Dating safety guide and safety tips.</li>
+</ul>
+
+<h2>5. Photo verification</h2>
+<p>Photo verification matches a live camera selfie against submitted material. Only approved photos are visible to other users; pending and rejected photos are hidden from discovery.</p>
+
+<h2>6. Related policies</h2>
+<ul>
+<li><a href="dating-safety.html">Dating Safety Policy</a></li>
+<li><a href="terms.html">Terms of Service</a> (includes the age requirement)</li>
+<li><a href="community-guidelines.html">Community Guidelines</a></li>
+<li><a href="privacy.html">Privacy Policy</a></li>
+</ul>
+
+<div class="contact">
+<h2>Contact</h2>
+<p>Child safety concerns: report using <strong>&ldquo;Underage / minor&rdquo;</strong> in the app, or contact <span id="contact-email">safety@weekend.app</span> (owner: confirm this mailbox).</p>
+<p>If a child is in immediate danger, contact local emergency services (for example, 911 in the US) immediately.</p>
+</div>
+
+<footer>
+© Weekend. Package ID: <code>com.zypherlabs.weekend</code>. Served without authentication.
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dating Safety Policy — Weekend</title>
+<link rel="stylesheet" href="policy.css">
+<meta name="description" content="Weekend Dating Safety Policy — safety measures for adult users 18+.">
+</head>
+<body>
+<div class="container">
+<header>
+<a class="logo" href="/">Weekend<span class="mark">.app</span></a>
+<div class="desc">Dating Safety Policy for the Weekend dating &amp; social discovery app.</div>
+<nav>
+<a href="privacy.html">Privacy Policy</a>
+<a href="terms.html">Terms of Service</a>
+<a href="community-guidelines.html">Community Guidelines</a>
+<a href="dating-safety.html">Dating Safety Policy</a>
+<a href="child-safety.html">Child Safety Standards</a>
+<a href="delete-account.html">Request Account Deletion</a>
+</nav>
+</header>
+
+<h1>Dating Safety Policy</h1>
+<p class="updated">Last updated: 2026-12-07</p>
+
+<p>Weekend is a dating and social-discovery app for adults 18 and older. This policy sets out the safety measures built into the app and the rules users must follow.</p>
+
+<h2>1. Age requirement</h2>
+<ul>
+<li><strong>Minimum age: 18.</strong> You must be 18 or older to register.</li>
+<li>The date-of-birth picker at sign-up prevents selecting a birth date that would make you under 18.</li>
+<li>Age is enforced at multiple layers: the sign-up picker, client validation, and server-side database constraints.</li>
+<li>An under-18 date of birth cannot be stored, cannot be discovered, and cannot match or message on Weekend.</li>
+</ul>
+
+<h2>2. Blocking</h2>
+<ul>
+<li>You can block any other user. Blocking is mutual: a blocked user cannot see your profile, message you, or appear in your discovery deck.</li>
+<li>Blocks are enforced in both directions at the database level.</li>
+<li>Blocking is reversible from the Safety Centre.</li>
+</ul>
+
+<h2>3. Reporting</h2>
+<p>Report a user for any of the following:</p>
+<table>
+<thead><tr><th>Category</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><td>Harassment / bullying</td><td>Repeated unwanted messages, threats, hate</td></tr>
+<tr><td>Spam / scam</td><td>Fake profiles, phishing, financial fraud</td></tr>
+<tr><td>Impersonation / fake</td><td>Stolen photos, pretending to be someone else</td></tr>
+<tr><td>Inappropriate photo</td><td>Non-consensual, explicit, or policy-violating images</td></tr>
+<tr><td>Underage / minor</td><td>Any user suspected of being under 18</td></tr>
+<tr><td>Unsafe behavior</td><td>Threats of violence or self-harm</td></tr>
+<tr><td>Message</td><td>A single message that violates policy</td></tr>
+<tr><td>Inappropriate content</td><td>Bio, prompt answer, or shared link</td></tr>
+<tr><td>Other</td><td>Anything not listed above</td></tr>
+</tbody>
+</table>
+<p>Reports are submitted through the app, are immutable once created, and are rate-limited to prevent abuse.</p>
+
+<h2>4. Photo moderation</h2>
+<ul>
+<li>Every photo goes through moderation before it is visible to others.</li>
+<li>Status values: <code>pending</code> &rarr; <code>approved</code> or <code>rejected</code>.</li>
+<li>Only <code>approved</code> photos appear in discovery or on your profile.</li>
+<li>Users cannot set their own moderation status — it is enforced server-side.</li>
+</ul>
+
+<h2>5. Self-harm and crisis</h2>
+<p>If a user indicates intent to harm themselves or others, report it using the <strong>Unsafe behavior</strong> category. Weekend does not provide emergency services or monitoring. If someone&rsquo;s life is in danger, contact local emergency services (for example, 911 in the US) immediately.</p>
+
+<h2>6. Account security</h2>
+<ul>
+<li>Password authentication is backed by Supabase Auth.</li>
+<li>Two-factor authentication (TOTP) is available under Security settings.</li>
+<li>Biometric app lock is available for supported devices.</li>
+<li>Passkey authentication (native WebAuthn / Credential Manager) is available for supported devices.</li>
+</ul>
+
+<h2>7. Violations and consequences</h2>
+<ul>
+<li>First offense: warning or temporary restriction.</li>
+<li>Repeat offenses or serious violations (harassment, scams, impersonation): account suspension.</li>
+<li>Underage accounts: immediate suspension pending verification; if age cannot be confirmed, the account is permanently deleted.</li>
+<li>Legal violations: account terminated and reported to authorities.</li>
+</ul>
+
+<h2>8. Data and safety</h2>
+<ul>
+<li>Your exact GPS coordinates are never shared with other users. Only rounded distances and city/locality are visible.</li>
+<li>Your coordinates are stored only on your own profile row for server-side distance computation.</li>
+<li>See the <a href="privacy.html">Privacy Policy</a> for full data-handling details.</li>
+</ul>
+
+<div class="contact">
+<h2>Contact</h2>
+<p>Safety concerns: use <strong>Safety Centre &rarr; Contact Support</strong> in the app.</p>
+<p>General questions: <span id="contact-email">safety@weekend.app</span> (owner: confirm this mailbox).</p>
+</div>
+
+<footer>
+© Weekend. Package ID: <code>com.zypherlabs.weekend</code>. Served without authentication.
+</footer>
+</div>
+</body>
+</html>

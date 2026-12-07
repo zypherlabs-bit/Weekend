@@ -4,7 +4,7 @@
 **Commit:** `e3a404ef88d5b1a20c3b7f65267e3bbb5d4e9c2d`
 **Date:** Tue Dec 08 2026
 **Application ID:** `com.zypherlabs.weekend`
-**Version:** 2.9.1+21
+**Version:** 2.9.2+22
 
 ## 1. Build environment
 
@@ -82,8 +82,8 @@ Command: `flutter build appbundle --release --dart-define=SUPABASE_URL=... --dar
 
 | Artifact | SHA-256 |
 |----------|---------|
-| `release/Weekend-v2.9.1-release.aab` | `b6b9574daafcfe3250b3d601026a7e846492600a8c8b786802e6f248c38abd84` |
-| `release/Weekend-v2.9.1-release.apk` | `e866cc016a5ff3bb2f378a9951da79cf6845a0cab3e425e622bbeb5a1e867fd6` |
+| `release/Weekend-v2.9.2-release.aab` | `c7e8ff6592b87ad89d38ac0121640209bce3b5f7382009b1bf0acd80b7d4b8df` |
+| `release/Weekend-v2.9.2-release.apk` | `7111304ece8a352a80d350166586bb0b185882ff34ad7ac1636c324f70973c1f` |
 
 See `release/SHA256SUMS.txt`.
 
@@ -91,9 +91,9 @@ See `release/SHA256SUMS.txt`.
 
 | Field | Value | Monotonic check |
 |-------|-------|-----------------|
-| Version name | `2.9.1` | New (v2.9.0 was latest published tag; 2.9.1+21 not yet published) |
-| Version code | `21` | New (v2.9.0 = code 20; 21 > 20) |
-| Previous published tag | `v2.9.0` | 2.9.0+20 — not reused |
+| Version name | `2.9.2` | New (v2.9.1+21 already published as GitHub Release v2.9.1; 2.9.2+22 not yet published) |
+| Version code | `22` | New (v2.9.1 = code 21 already published; 22 > 21 — not reused) |
+| Previous published tag | `v2.9.1` | 2.9.1+21 — already published; code 21 not reused |
 
 ## 7. Signing certificate
 

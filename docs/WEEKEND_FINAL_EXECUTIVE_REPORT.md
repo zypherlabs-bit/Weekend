@@ -4,7 +4,7 @@
 **Final commit:** `e3a404ef88d5b1a20c3b7f65267e3bbb5d4e9c2d`
 **Date:** Tue Dec 08 2026
 **Application ID:** `com.zypherlabs.weekend`
-**Version:** 2.9.1+21
+**Version:** 2.9.2+22
 
 ---
 
@@ -89,15 +89,15 @@ Full report: `docs/WEEKEND_GOOGLE_PLAY_COMPLIANCE_REPORT.md`.
 |------|-------|
 | AAB location | `release/Weekend-v2.9.1-release.aab` |
 | APK location | `release/Weekend-v2.9.1-release.apk` |
-| Version name | `2.9.1` |
-| Version code | `21` |
+| Version name | `2.9.2` |
+| Version code | `22` |
 | Package ID | `com.zypherlabs.weekend` |
 | Certificate fingerprint (SHA-256) | `15b2f91aebc85bb26b647e94f9b3223689410b8ecf29dde798f9c5b0cc8c2594` |
 | Certificate subject | `CN=Weekend, OU=Weekend, O=ZypherLabs` |
-| AAB file size | 87,279,264 bytes (83.2 MB) |
+| AAB file size | 87,279,283 bytes (83.2 MB) |
 | APK file size | 108,682,463 bytes (103.6 MB) |
-| AAB SHA-256 | `b6b9574daafcfe3250b3d601026a7e846492600a8c8b786802e6f248c38abd84` |
-| APK SHA-256 | `e866cc016a5ff3bb2f378a9951da79cf6845a0cab3e425e622bbeb5a1e867fd6` |
+| AAB SHA-256 | `c7e8ff6592b87ad89d38ac0121640209bce3b5f7382009b1bf0acd80b7d4b8df` |
+| APK SHA-256 | `7111304ece8a352a80d350166586bb0b185882ff34ad7ac1636c324f70973c1f` |
 | Checksum file | `release/SHA256SUMS.txt` |
 | Release manifest | `release/RELEASE_MANIFEST.md` |
 

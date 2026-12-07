@@ -4,7 +4,7 @@
 **Final commit:** `e3a404ef88d5b1a20c3b7f65267e3bbb5d4e9c2d`
 **Date:** Tue Dec 08 2026
 **Application ID:** `com.zypherlabs.weekend`
-**Version:** 2.9.1+21
+**Version:** 2.9.2+22
 **Flutter / Dart:** 3.41.9 / 3.11.5
 
 ## 1. Certification summary
@@ -35,8 +35,8 @@ Overall: The application is **build-ready and signed**, but is **NOT yet cleared
 | No critical build defects | PASS | — |
 
 **Decision A: GO.** Build and artifact readiness satisfied. Release artifacts are in `release/`:
-- `release/Weekend-v2.9.1-release.aab` (Google Play submission)
-- `release/Weekend-v2.9.1-release.apk` (direct install)
+- `release/Weekend-v2.9.2-release.aab` (Google Play submission)
+- `release/Weekend-v2.9.2-release.apk` (direct install)
 - `release/SHA256SUMS.txt`
 - `release/RELEASE_MANIFEST.md`
 

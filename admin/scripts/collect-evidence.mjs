@@ -43,7 +43,9 @@ function log(message) {
 }
 
 function run(command, args, options = {}) {
-  const result = spawnSync(command, args, {
+  // On Windows, .bat files are not directly executable; run them through cmd.
+  const useShell = process.platform === 'win32' && String(command).toLowerCase().endsWith('.bat');
+  const result = spawnSync(useShell ? 'cmd' : command, useShell ? ['/c', command, ...args] : args, {
     cwd: options.cwd || REPO_ROOT,
     encoding: options.encoding === 'buffer' ? 'buffer' : 'utf8',
     timeout: options.timeout || 120_000,
@@ -910,9 +912,23 @@ async function getSecurityFacts(repoFacts, releaseArtifact, tools) {
 
   const pubspecLock = await readText(path.join(REPO_ROOT, 'pubspec.lock'));
   const packages = [];
-  const packagePattern = /^  ([a-zA-Z0-9_]+):\n(?:    .*\n)*?    version: "([^"]+)"/gm;
-  for (const match of pubspecLock.matchAll(packagePattern)) {
-    packages.push({ name: match[1], version: match[2] });
+  // pubspec.lock lists each package as a `  name:` header followed by indented
+  // fields; the `version:` field is a direct child of the package header. Parse
+  // line-by-line so nested blocks (e.g. `description:` with deeper indentation)
+  // do not break the scan, and so SDK entries without a version are skipped.
+  let currentPackage = null;
+  for (const rawLine of pubspecLock.split(/\r?\n/)) {
+    const header = rawLine.match(/^  ([A-Za-z0-9_][A-Za-z0-9_-]*):\s*$/);
+    if (header) {
+      currentPackage = header[1];
+      continue;
+    }
+    const version = rawLine.match(
+      /^    version:\s*(?:"([^"]+)"|([^\s]+))\s*$/,
+    );
+    if (version && currentPackage) {
+      packages.push({ name: currentPackage, version: version[1] ?? version[2] });
+    }
   }
   let vulnerabilities = [];
   let dependencyStatus = 'BLOCKED';

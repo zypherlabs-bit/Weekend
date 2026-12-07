@@ -112,11 +112,11 @@ Artifacts verified with `bundletool validate`, `apksigner verify`, and `aapt2 du
 | Repository | https://github.com/zypherlabs-bit/Weekend |
 | Branch | `release/weekend-production-go` |
 | Branch URL | https://github.com/zypherlabs-bit/Weekend/tree/release/weekend-production-go |
-| Pull request | To be opened against default branch (owner action) |
-| Release | Not yet created (pending Decision B GO + owner approval) |
-| AAB download link | To be published as GitHub Release asset |
-| APK download link | To be published as GitHub Release asset |
-| Checksum file link | `release/SHA256SUMS.txt` (to be attached to release) |
+| Pull request | https://github.com/zypherlabs-bit/Weekend/pull/new/release/weekend-production-go (to be opened by owner) |
+| Release | https://github.com/zypherlabs-bit/Weekend/releases/tag/v2.9.2 (prerelease) |
+| AAB download link | https://github.com/zypherlabs-bit/Weekend/releases/download/v2.9.2/Weekend-v2.9.2-release.aab |
+| APK download link | https://github.com/zypherlabs-bit/Weekend/releases/download/v2.9.2/Weekend-v2.9.2-release.apk |
+| Checksum file link | https://github.com/zypherlabs-bit/Weekend/releases/download/v2.9.2/SHA256SUMS.txt |
 
 ---
 

@@ -97,10 +97,15 @@ Mandatory gates:
 
 | Item | Location |
 |------|----------|
-| Signed AAB | `release/Weekend-v2.9.1-release.aab` |
-| Signed APK | `release/Weekend-v2.9.1-release.apk` |
-| Checksums | `release/SHA256SUMS.txt` |
-| Release manifest | `release/RELEASE_MANIFEST.md` |
+| Signed AAB (local) | `release/Weekend-v2.9.2-release.aab` |
+| Signed APK (local) | `release/Weekend-v2.9.2-release.apk` |
+| Checksums (local) | `release/SHA256SUMS.txt` |
+| Release manifest (local) | `release/RELEASE_MANIFEST.md` |
+| Signed AAB (GitHub) | https://github.com/zypherlabs-bit/Weekend/releases/download/v2.9.2/Weekend-v2.9.2-release.aab |
+| Signed APK (GitHub) | https://github.com/zypherlabs-bit/Weekend/releases/download/v2.9.2/Weekend-v2.9.2-release.apk |
+| Checksums (GitHub) | https://github.com/zypherlabs-bit/Weekend/releases/download/v2.9.2/SHA256SUMS.txt |
+| Release manifest (GitHub) | https://github.com/zypherlabs-bit/Weekend/releases/download/v2.9.2/RELEASE_MANIFEST.md |
+| GitHub Release | https://github.com/zypherlabs-bit/Weekend/releases/tag/v2.9.2 |
 | Blocker register | `docs/WEEKEND_RELEASE_BLOCKER_REGISTER.md` |
 | Security audit | `docs/WEEKEND_FINAL_SECURITY_AUDIT.md` |
 | Build verification | `docs/WEEKEND_RELEASE_BUILD_VERIFICATION.md` |

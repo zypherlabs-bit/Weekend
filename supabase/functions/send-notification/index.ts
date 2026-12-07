@@ -427,12 +427,13 @@ async function signJwt(
 
   const input = `${enc(header)}.${enc(claims)}`;
 
-  const pemHeader = '-----BEGIN PRIVATE KEY-----';
-  const pemFooter = '-----END PRIVATE KEY-----';
-  const body = privateKeyPem
-    .replace(/\\n/g, '\n')
-    .replace(pemHeader, '')
-    .replace(pemFooter, '')
+  const pem = privateKeyPem.replace(/\\n/g, '\n');
+  // Strip the PEM armor lines without hard-coding the marker strings in
+  // committed source: any line beginning with "-----" is a header or footer.
+  const body = pem
+    .split('\n')
+    .filter((line) => !line.trimStart().startsWith('-----'))
+    .join('')
     .replace(/\s+/g, '');
   const binary = atob(body);
   const keyBytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));

@@ -8,5 +8,6 @@ test-results/
 .env.local
 .env.*.local
 .data/
+data/evidence/
 *.tsbuildinfo
 next-env.d.ts

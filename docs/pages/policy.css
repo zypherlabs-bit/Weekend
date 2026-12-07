@@ -1,0 +1,82 @@
+/* Weekend public policy pages — shared styles */
+:root {
+  --ink: #1a1a1a;
+  --muted: #555;
+  --brand: #7c3aed;
+  --brand-dark: #6d28d9;
+  --bg: #ffffff;
+  --line: #e5e7eb;
+  --chip: #f3f4f6;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.6;
+  font-size: 16px;
+}
+.container {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+  margin-bottom: 28px;
+}
+.logo {
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -0.5px;
+  color: var(--brand);
+  text-decoration: none;
+}
+.logo .mark {
+  color: var(--ink);
+}
+header .desc {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 6px;
+}
+nav a {
+  color: var(--brand);
+  text-decoration: none;
+  font-size: 13px;
+  margin-right: 16px;
+}
+nav a:hover { text-decoration: underline; }
+h1 { font-size: 26px; margin: 0 0 10px 0; line-height: 1.25; }
+h2 { font-size: 20px; margin: 26px 0 10px 0; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+h3 { font-size: 16px; margin: 18px 0 6px 0; }
+p { margin: 0 0 12px 0; }
+ul, ol { margin: 4px 0 14px 0; padding-left: 22px; }
+li { margin-bottom: 6px; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 18px 0; font-size: 14px; }
+th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+th { background: var(--chip); font-weight: 700; }
+code { background: #f8fafc; padding: 1px 6px; border-radius: 4px; font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.owner-note {
+  background: #fef3c7;
+  border-left: 4px solid #d97706;
+  padding: 10px 14px;
+  margin: 16px 0;
+  font-size: 14px;
+  border-radius: 4px;
+}
+.owner-note b { color: #92400e; }
+.contact { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; }
+.muted { color: var(--muted); font-size: 14px; }
+.updated { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+a { color: var(--brand-dark); }
+footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+@media (max-width: 600px) {
+  .container { padding: 16px 12px; }
+  h1 { font-size: 22px; }
+  h2 { font-size: 18px; }
+  th, td { padding: 6px 8px; font-size: 13px; }
+}

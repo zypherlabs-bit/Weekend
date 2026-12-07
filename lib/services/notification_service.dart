@@ -330,7 +330,9 @@ class NotificationService {
         _persistentDeviceId = null;
       }
     } catch (e) {
-      debugPrint('Failed to revoke device token: $e');
+      // Never echo the raw error here: it may carry the FCM device token,
+      // which is personal identifier data and must not be logged.
+      debugPrint('Device registration revocation failed.');
     }
   }
 

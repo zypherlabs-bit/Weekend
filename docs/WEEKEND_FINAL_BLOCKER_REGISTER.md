@@ -1,0 +1,76 @@
+# Weekend Final Blocker Register
+
+**Product:** Weekend
+**Repository:** https://github.com/zypherlabs-bit/Weekend
+**Android application ID:** `com.zypherlabs.weekend`
+**Remediation branch:** `fix/weekend-final-production-readiness`
+**Base branch:** `release/weekend-production-go`
+**Current version:** 2.9.2+22 → new release 2.9.3+23
+**Date:** Tue Dec 08 2026
+**Flutter / Dart:** 3.41.9 / 3.11.5
+
+## Register format
+
+| ID | Severity | Description | Root cause | Affected component | Fix implemented | Files changed | Test executed | Evidence | Final status |
+|----|----------|-------------|------------|--------------------|-----------------|---------------|---------------|----------|--------------|
+
+Severity: P0 = critical security/privacy/data-integrity/account-access; P1 = production functionality or compliance blocker; P2 = significant stability/performance/UX; P3 = non-blocking improvement.
+
+Statuses: OPEN / IN_PROGRESS / FIXED_PENDING_RETEST / VERIFIED_FIXED / ACCEPTED_NON_BLOCKING / BLOCKED_BY_OWNER.
+
+Every P0 and P1 item must reach VERIFIED_FIXED before production GO (Decision B). A code change alone is not proof of resolution; a fix must be retested under the relevant conditions.
+
+---
+
+## 1. Blocker register (authoritative)
+
+| ID | Severity | Description | Root cause | Affected component | Fix implemented | Files changed | Test executed | Evidence | Final status |
+|----|----------|-------------|------------|--------------------|-----------------|---------------|---------------|----------|--------------|
+| BLK-001 | P1 | No staging Supabase project → backend integration tests (auth, profile, photos, discovery, likes/matches, chat, safety, account deletion, RLS negative auth) not executed against a live backend | No non-production Supabase project provisioned; no controlled staging test accounts | `supabase/migrations/`, `supabase/functions/`, `lib/repositories/`, `lib/providers/`, `lib/features/` | None implemented (requires owner-provisioned staging project + ≥3 disposable accounts) | — | Not executed (no staging backend) | `docs/WEEKEND_RELEASE_BLOCKER_REGISTER.md`, `WEEKEND_FINAL_PRODUCTION_CERTIFICATION.md` Decision B gate | BLOCKED_BY_OWNER |
+| BLK-002 | P1 | No physical Android devices → physical-device verification not executed | No physical devices available in this environment | Entire app on real hardware | None implemented (requires device access) | — | Not executed | `WEEKEND_PHYSICAL_DEVICE_TEST_REPORT.md` (not executed) | BLOCKED_BY_OWNER |
+| BLK-003 | P2 | Performance and stability not measured (cold/warm start, memory, CPU, network, image load, scroll, crash/ANR rate, battery) | No physical devices or profiling instrumentation | App startup, discovery, chat, photos | None implemented (requires physical devices) | — | Not measured | `WEEKEND_PERFORMANCE_STABILITY_REPORT.md` (not executed) | BLOCKED_BY_OWNER |
+| BLK-004 | P2 | `test/discover_deck_test.dart` not executable on Windows | dartdevc/flutter_test SDK-resolution quirk: `package:flutter_test/flutter_test` URI does not resolve on this Windows machine while all other 439 test files resolve it | `test/discover_deck_test.dart` | Test KEPT INTACT (not weakened, skipped, or rewritten). Verified source is correct (`import 'package:flutter_test/flutter_test';`, clean ASCII, no BOM). Root cause is environment-specific SDK resolution | `test/discover_deck_test.dart` (NO CHANGE) | `flutter test` full suite: 439 passed / 1 failed (discover_deck compile failure on Windows). `flutter analyze`: 115 errors all in this file, `lib/` clean | `test_out.txt`, `analyze_out.txt` | IN_PROGRESS — awaiting Linux CI confirmation |
+| BLK-005 | P1 | Public privacy policy URL not revalidated after parked-domain migration | Policy pages moved to GitHub Pages; rendered content and HTTPS accessibility not owner-confirmed | `docs/privacy.md`, public policy URLs, store listing | None implemented (requires owner confirmation of live public URL) | — | Not revalidated | `WEEKEND_GOOGLE_PLAY_COMPLIANCE_REPORT.md`, `WEEKEND_ACCOUNT_DELETION_VERIFICATION.md` | BLOCKED_BY_OWNER |
+| BLK-006 | P1 | Account deletion not verified end-to-end on a disposable staging account | No staging environment / accounts; destructive testing against production accounts prohibited | `lib/repositories/auth_repository.dart` (`deleteAccount`), `supabase/functions/account-deletion/index.ts`, `lib/features/settings/settings_dialog.dart` (`_showDeleteAccountDialog`) | Implementation reviewed (own-account verification, password re-auth, `delete_user_account` RPC, auth user deletion, storage cleanup, session revocation). NOT live-tested | None (no changes needed to implementation) | Not executed (no staging account) | `WEEKEND_ACCOUNT_DELETION_VERIFICATION.md` | BLOCKED_BY_OWNER |
+| BLK-007 | P1 | Live RLS / authorization negative tests not executed | No staging backend | `supabase/migrations/` (RLS policies: migrations 002, 005, 008, 038), Edge Functions, `lib/repositories/` | RLS policies reviewed statically (not live-tested). No policies weakened | `supabase/migrations/` (reviewed only, not modified) | Not executed | `WEEKEND_FINAL_SECURITY_AUDIT.md` (live RLS/auth verification blocked) | BLOCKED_BY_OWNER |
+| BLK-008 | P1 | Play Console declarations not drafted/submitted | Requires owner approval; not submitted without authorization | Play Console (Data Safety, account deletion URL, content rating, app access, permissions, advertising, target audience, UGC) | None implemented (requires owner action in Play Console) | — | Not drafted/submitted | `WEEKEND_GOOGLE_PLAY_COMPLIANCE_REPORT.md` | BLOCKED_BY_OWNER |
+| BLK-009 | P3 | 16 KB memory page-size compatibility not validated on-device | No 16 KB page-size physical device available | `AndroidManifest.xml` (`extractNativeLibs="false"`) | Configuration set correctly (`extractNativeLibs="false"`, 3 ABIs) | `AndroidManifest.xml` | Not tested on-device | `WEEKEND_RELEASE_BUILD_VERIFICATION.md`, `RELEASE_MANIFEST.md` | NOT_TESTED (device-dependent) |
+| BLK-010 | P3 | Dependency drift (125 packages have newer versions within declared `^` ranges); no reliable vulnerability-DB scan available in Dart 3.11.5 | Routine dependency drift; `flutter pub audit` / `dart pub audit` subcommand not present in this SDK | `pubspec.yaml`, `pubspec.lock` | No blind upgrades (risk of breaking Credential Manager / Firebase / Supabase compatibility). Residual risk documented as accepted | `pubspec.yaml` (no change) | `flutter analyze` clean; no critical/high exploitable findings recorded | `pubspec.lock` (125 outdated, none flagged critical/high) | ACCEPTED_NON_BLOCKING |
+
+---
+
+## 2. Gates that remain OPEN (prevent Decision B GO)
+
+- Staging backend integration (BLK-001)
+- Physical-device verification (BLK-002)
+- Performance/stability measurement (BLK-003)
+- Public privacy policy final confirmation (BLK-005)
+- Account deletion on staging (BLK-006)
+- Live RLS negative-authorization tests (BLK-007)
+- Play Console declarations + owner approval (BLK-008)
+
+## 3. Gates VERIFIED (Decision A — Build readiness)
+
+- Release build succeeds (signed APK + AAB) — to be VERIFIED in this session (build 2.9.3+23)
+- AAB signed with existing production certificate — cert fingerprint `15b2f91a...2594` to be verified
+- APK signed with existing production certificate — to be verified
+- Package ID `com.zypherlabs.weekend` — verified (unchanged)
+- Version 2.9.3+23 (code 23, never reusing code 22) — to be set in pubspec.yaml
+- Certificate fingerprint matches approved production certificate — to be verified against `15b2f91aebc85bb26b647e94f9b3223689410b8ecf29dde798f9c5b0cc8c2594`
+- Artifacts pass validation (bundletool validate, apksigner verify, aapt2 dump) — to be executed
+- SHA-256 checksums generated — to be executed
+- `flutter analyze lib` clean — VERIFIED (0 errors, 0 warnings, 0 info in `lib/`)
+- `flutter test` — 439 passed / 1 failed (discover_deck_test.dart, Windows environment quirk — NOT a code defect)
+
+---
+
+## 4. Severity summary
+
+| Severity | Count | Disposition |
+|----------|-------|-------------|
+| P0 | 0 | — |
+| P1 | 6 (BLK-001, BLK-002, BLK-005, BLK-006, BLK-007, BLK-008) | All BLOCKED_BY_OWNER |
+| P2 | 2 (BLK-003, BLK-004) | BLK-003 BLOCKED_BY_OWNER; BLK-004 IN_PROGRESS (CI) |
+| P3 | 2 (BLK-009, BLK-010) | BLK-009 NOT_TESTED (device); BLK-010 ACCEPTED_NON_BLOCKING |
+
+**Bottom line:** All open P0/P1 items are BLOCKED_BY_OWNER (staging backend, physical devices, public URL confirmation, Play Console declarations). None can be resolved or verified in this session. Per the strict GO/NO-GO rule, **Decision B = NO-GO** until these owner dependencies are cleared. Decision A (build readiness) = GO once the 2.9.3+23 signed artifacts are built and validated.

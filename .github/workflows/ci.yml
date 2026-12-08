@@ -1,9 +1,25 @@
 name: CI
 
+# Weekend continuous integration.
+#
+# Runs on push to the release and remediation branches and on every pull
+# request targeting master. Production signing secrets (ANDROID_KEYSTORE_*) are
+# required for a release-signed build; when absent the job builds a
+# debug-signed verification APK only (the Gradle release guard prevents a
+# debug-signed artifact from ever being confused with a production release) and
+# never publishes anything.
+#
+# No secrets are ever printed to logs. Production credentials are never exposed
+# to pull-request workflows from untrusted forks.
+
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, release/weekend-production-go, fix/weekend-final-production-readiness ]
   pull_request:
+    branches: [ master ]
+
+permissions:
+  contents: read
 
 jobs:
   build-and-test:
@@ -13,22 +29,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Pin the JDK before anything else runs Gradle.
-      #
-      # The `ubuntu-latest` runner image moved to Ubuntu 26.04 on 2026-11-01
-      # (image 20261101.186.1), and its default JDK changed from 17 to 25.0.5.
-      # AGP 8.11.1 does not support Java 25, so the build fails during
-      # configuration with the bare version string as the whole error message:
-      #
-      #   FAILURE: Build failed with an exception.
-      #   * What went wrong:
-      #   25.0.5
-      #
-      # Nothing in this repository changed at that point - it is the runner
-      # image moving underneath us. Pinning the JDK keeps the build
-      # reproducible regardless of which image `ubuntu-latest` points at, and
-      # matches the JDK the project actually builds with (JDK 17, see
-      # `android/app/build.gradle.kts`).
+      # Pin JDK 17: the ubuntu-latest runner image moved to Ubuntu 26.04
+      # (2026-11-01) whose default JDK is 25.0.5, which AGP 8.11.1 rejects.
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -44,21 +46,53 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Analyze
+      - name: Validate Dart/Flutter formatting
+        run: flutter format --set-exit-if-changed lib test
+
+      - name: Static analysis
         run: flutter analyze
 
-      - name: Run tests
+      - name: Run unit and widget tests
         run: flutter test
 
-      - name: Build release APK
+      - name: Record dependency drift
+        run: |
+          echo "### Dependency drift (`flutter pub outdated`)" >> "$GITHUB_STEP_SUMMARY"
+          flutter pub outdated >> "$GITHUB_STEP_SUMMARY" 2>&1 || true
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Note: `dart pub audit` / `flutter pub audit` are not available in the pinned Dart 3.11.5 SDK. Dependency-vulnerability scanning via a network vulnerability database (e.g. Dependabot / `dart pub audit` on a newer SDK) is an owner action." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build release APK (verification)
         env:
-          # CI has no keystore: the signing guard would refuse the build
-          # otherwise. The artifact CI produces is explicitly a development-key
-          # verification build, never published directly as a release.
+          # No keystore in CI: the Gradle signing guard refuses a release build
+          # without key.properties. ALLOW_DEBUG_SIGNING produces a
+          # debug-signed verification artifact that is NEVER published and can
+          # never be uploaded to Play.
           ALLOW_DEBUG_SIGNING: "true"
         run: flutter build apk --release
 
-      - name: Verify APK exists
+      - name: Verify APK package metadata
         run: |
-          test -f build/app/outputs/flutter-apk/app-release.apk
-          ls -lh build/app/outputs/flutter-apk/app-release.apk
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          test -f "$APK"
+          echo "APK size: $(stat -c %s "$APK") bytes"
+          aapt2 dump badging "$APK" | grep -E 'package:|versionCode|versionName|targetSdk|minSdk' || true
+          unzip -p "$APK" AndroidManifest.xml > /dev/null && echo "APK is a valid ZIP with AndroidManifest.xml"
+
+      - name: Generate artifact checksums
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          test -f "$APK"
+          sha256sum "$APK" > apk.sha256
+          cat apk.sha256
+          echo "apk-sha256=$(sha256sum "$APK" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+        id: checksums
+
+      - name: Upload verification artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekend-ci-apk
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            apk.sha256
+          retention-days: 7

@@ -153,7 +153,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y postgresql-17 postgresql-17-postgis-3 postgresql-client-17 xz-utils
           sudo pg_ctlcluster 17 main start || sudo pg_createcluster 17 main --start
-          sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
+          PGPORT=$(pg_lsclusters -h | awk '$1==17 && $2=="main" {print $3}')
+          echo "PostgreSQL 17 listening on port $PGPORT"
+          sudo -u postgres psql -p "$PGPORT" -c "ALTER USER postgres PASSWORD 'postgres';"
+          echo "PGPORT=$PGPORT" >> "$GITHUB_ENV"
 
       - name: Download PostgREST
         run: |
@@ -165,8 +168,8 @@ jobs:
 
       - name: Write PostgREST config
         run: |
-          cat > weekend-ci.conf <<'EOF'
-          db-uri = "postgres://authenticator:local-postgrest@127.0.0.1:5432/weekend_local"
+          cat > weekend-ci.conf <<EOF
+          db-uri = "postgres://authenticator:local-postgrest@127.0.0.1:${PGPORT}/weekend_local"
           db-schemas = "public"
           db-anon-role = "anon"
           db-extra-search-path = "public,extensions"
@@ -183,7 +186,7 @@ jobs:
         run: |
           mkdir -p reports/release_v2.10
           pwsh -NoProfile -File supabase/test/local/run_local_real_schema.ps1 \
-            -Psql psql -Port 5432 \
+            -Psql psql -Port "$PGPORT" \
             -PostgrestExe "$PWD/postgrest" \
             -PostgrestConf "$PWD/weekend-ci.conf" \
             -Python python3 \

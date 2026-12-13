@@ -70,7 +70,13 @@ export function getAdminEnv(): AdminEnv {
   return {
     sessionSecret: process.env.ADMIN_SESSION_SECRET?.trim() || null,
     accounts,
-    dataDir: path.resolve(process.env.ADMIN_DATA_DIR || path.join(process.cwd(), '.data')),
+    // ADMIN_DATA_DIR is a runtime deployment setting, so this path cannot be
+    // statically traced at build time. The opt-out below keeps Turbopack from
+    // tracing the whole project; the path is still resolved at runtime.
+    dataDir: path.resolve(
+      /* turbopackIgnore: true */ process.env.ADMIN_DATA_DIR ||
+        path.join(process.cwd(), '.data'),
+    ),
     githubToken: process.env.GITHUB_TOKEN?.trim() || null,
     githubRepo: process.env.GITHUB_REPO?.trim() || 'zypherlabs-bit/Weekend',
     supabaseUrl: process.env.SUPABASE_URL?.trim().replace(/\/$/, '') || null,

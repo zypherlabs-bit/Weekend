@@ -19,7 +19,7 @@
 
 ## Verification
 
-- Local real-schema suite: **252 SQL checks passed, 0 failed**; 12 PostgREST
+- Local real-schema suite: **255 SQL checks passed, 0 failed**; 12 PostgREST
   assertions passed. Full migration chain 001→045 replayed; 045 re-applied for
   idempotency.
 - Flutter: `flutter analyze` clean; **543 tests passed, 36 skipped**.

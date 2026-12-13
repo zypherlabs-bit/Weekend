@@ -23,6 +23,9 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    # Requires the protected `production` environment (reviewers configured in
+    # repository settings) before any signing secret is released to this job.
+    environment: production
 
     steps:
       - name: Checkout

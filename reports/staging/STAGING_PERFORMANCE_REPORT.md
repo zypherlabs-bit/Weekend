@@ -28,7 +28,7 @@ if they were measured.
 ## Known local-only observations
 
 The local suite (`reports/release_v2.10/local_real_schema_suite_045.txt`) runs
-the full chain and 252 SQL checks on a disposable PostgreSQL 17 database. That
+the full chain and 255 SQL checks on a disposable PostgreSQL 17 database. That
 proves correctness, not capacity; it is not a performance measurement.
 
 ## Blockers and open risks to measure

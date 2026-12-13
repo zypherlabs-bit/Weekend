@@ -61,7 +61,18 @@ Recommendation: pin third-party actions to SHAs. Owner: maintainers.
 | Signing | production identity, verified (see SIGNING_VERIFICATION.md) |
 | Minify/shrink | R8 enabled in release build |
 
-## 6. Remaining actions
+## 6. Secret scan of the tracked tree
+
+Scanning tracked files for the local credential values found **no** passwords,
+access tokens, service-role/anon keys or signing passwords. Expected, non-secret
+strings appear in documentation: the production project URL, the keystore alias
+and the keystore filename. Pre-existing probe-account **email addresses** appear
+in `tool/create_probe_account.py`, `tool/privacy_bypass_probe.py` and
+`docs/live-backend-audit-2026-10-19.md`; their passwords are not present.
+Recommendation: remove those probe emails from tracked files. Owner:
+maintainers.
+
+## 7. Remaining actions
 
 1. Major-upgrade plan for `next`, `zod`, `vitest` with regression evidence.
 2. Enable GitHub Dependabot alerts (currently disabled; `gh api` returns 403).

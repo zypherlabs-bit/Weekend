@@ -151,7 +151,7 @@ Reviewed all 38 migration files for `DROP TABLE`, `TRUNCATE`, and bulk `DELETE F
 - `009_account_deletion_service_role.sql` and `003_database_functions.sql` define `delete_user_account` (a server-side cleanup RPC) — this is **intended** to delete a user's own data when invoked, but it does not run automatically on migration apply.
 - **Migration 029 (held)** requires `supabase_admin` ownership of `public.spatial_ref_sys`; no Supabase role/dashboard path provides this. It is **blocked by vendor action** and contains zero user data. Do not apply it in this session.
 
-**Apply order:** 001 → 040 in sequence, skipping 029 (held). Run each file against staging only after confirming the project is empty (fresh staging project).
+**Apply order:** 001 → 045 in sequence, skipping 029 (held). Run each file against staging only after confirming the project is empty (fresh staging project). The repeatable staging harness now lives in `supabase/test/staging/` (see its README and `docs/ENVIRONMENT_AND_DATA_SAFETY.md`).
 
 ---
 

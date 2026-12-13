@@ -37,6 +37,7 @@ the staging-only allowlist and refuse otherwise (`supabase/test/staging/`).
 | HEAD commit | `c5b8b58` |
 | Commits after baseline | none at start |
 | PR #6 checks | `admin` PASS; `build-and-test` in progress |
+| Follow-up PR | #7 (draft) from `release/staging-live-verification-v2.10.0` |
 | Latest completed CI | run `49138078351` SUCCESS (prior commit) |
 | Migrations | 001–044 present; 029 held in `supabase/migrations-held/` |
 | Signing keystore | present locally, gitignored (`android/weekend-release-keystore.jks`) |
@@ -63,42 +64,43 @@ the staging-only allowlist and refuse otherwise (`supabase/test/staging/`).
 ## 4. Work plan and status
 
 ### Phase 2 — Database security completion
-- [ ] V-05 profile INSERT privilege: effective privilege audit, column-scoped INSERT, regression tests.
-- [ ] V-06 approved-photo read scope: restrict anonymous access, verify path/owner rules, align Edge Function authorization with account state.
+- [x] V-05 profile INSERT privilege: effective privilege audit, column-scoped INSERT, regression tests (migration 045).
+- [x] V-06 approved-photo read scope: anonymous access removed, owner-state/block predicate, Edge Function authorization aligned, path validation.
 - [x] V-03 ownership investigation (local owner `postgres`; production vendor-owned) → accepted exception with held 029.
-- [ ] Migration 045 additive and idempotent; full chain 001–045 replayed on disposable DB.
-- [ ] Local real-schema suite (SQL + PostgREST) green including new regression checks.
+- [x] Migration 045 additive and idempotent; full chain 001–045 replayed on disposable DB.
+- [x] Local real-schema suite green: 255 SQL checks + 12 PostgREST assertions, including 30 new V-05/V-06 checks.
 
 ### Phase 3–5 — Staging and live integration
 - [ ] Staging identity verification + baseline snapshot. **Blocked by B1.**
-- [ ] Incremental migration deployment report.
+- [ ] Incremental migration deployment report (`reports/staging/STAGING_MIGRATION_EXECUTION_REPORT.md` records BLOCKED).
 - [ ] Auth, profile, discovery, matching, messaging/realtime, storage, Edge Functions, account deletion suites.
-- [x] Staging harness skeleton with production-refusal guard (can be built without staging).
+- [x] Staging harness with production-refusal guard (`supabase/test/staging/`; guard 8/8 tests pass locally).
 
 ### Phase 6 — CI
-- [ ] Database security suite job in GitHub Actions (PostgreSQL 17 + PostGIS).
-- [ ] Environment-protected staging workflow (manual approval only).
+- [x] Database security suite job in GitHub Actions (PostgreSQL 17 + PostGIS, full chain, SQL + PostgREST).
+- [x] Environment-protected staging workflow (`staging.yml`, manual dispatch only).
 
 ### Phase 7–8 — Flutter/Admin and performance
-- [ ] `flutter analyze`, `flutter test`.
-- [ ] Admin typecheck, unit tests, production build.
-- [ ] Android debug + release builds.
-- [ ] Device validation (emulator as representative; physical devices blocked by B5).
+- [x] `flutter analyze` clean; `flutter test` 543 passed / 36 skipped.
+- [x] Admin typecheck, unit tests and production build.
+- [x] Android release AAB + APK built and signed.
+- [x] Emulator launch smoke test (Android 16). Physical devices blocked by B5.
 - [ ] Staging performance measurements. **Blocked by B1.**
 
 ### Phase 9 — Dependency/application security
-- [ ] Dependency audit (Flutter/Dart, npm, Edge Functions, Actions).
-- [ ] SBOM.
-- [ ] Security findings register.
+- [x] Dependency audit (Flutter outdated, npm audit, Actions, Edge imports).
+- [x] SBOM (`reports/release_v2.10/sbom.cdx.json`, 565 components).
+- [x] Security findings register (`reports/release_v2.10/DEPENDENCY_SECURITY_REGISTER.md`).
+- [ ] Major upgrades of `next`, `zod`, `vitest` with regression evidence.
 
 ### Phase 10–12 — Deployment, signing, release
-- [ ] Production readiness checklist. **Blocked by B2.**
-- [ ] Signed AAB/APK with the established identity, verified with `apksigner`.
-- [ ] SHA-256 checksums, provenance, release notes, SBOM.
+- [ ] Production readiness checklist. **Blocked by B2** (`reports/release_v2.10/PRODUCTION_DEPLOYMENT_READINESS.md`).
+- [x] Signed AAB/APK with the established identity, verified with `apksigner`, `jarsigner` and `bundletool`.
+- [x] SHA-256 checksums, release manifest and notes.
 - [ ] GitHub release and tag. **Blocked until all gates pass.**
 
 ### Phase 13 — Final report
-- [ ] `docs/WEEKEND_STAGING_LIVE_RELEASE_FINAL_REPORT.md`.
+- [x] `docs/WEEKEND_STAGING_LIVE_RELEASE_FINAL_REPORT.md`.
 
 ---
 

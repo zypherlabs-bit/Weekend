@@ -4,6 +4,7 @@
 **Repository:** https://github.com/zypherlabs-bit/Weekend
 **Branch:** `release/staging-live-verification-v2.10.0`
 **Code baseline:** `c1314c8` (after `a567929` admin dependency upgrade)
+**Evidence commit / CI:** `54352b6` / run 49161787012 (success)
 **App version:** `2.10.0+24`
 **Android application ID:** `com.zypherlabs.weekend`
 **Flutter / Dart:** 3.41.9 / 3.11.5
@@ -96,6 +97,7 @@ All commands below were run on 2026-12-14 in this workspace.
 | Staging target guard | `node --test supabase/test/staging/guard.test.mjs` | **14 passed** |
 | Production deploy guard | `node --test supabase/test/production/guard.test.mjs` | **9 passed** |
 | SBOM | `node scripts/generate_sbom.mjs` | Regenerated, **526 components** (Dart + npm) |
+| GitHub Actions CI (`54352b6`) | PR #7 CI run 49161787012 | **SUCCESS** — `admin`, `db-security`, `build-and-test` all passed |
 
 The **36 skipped Flutter tests** are the staging-gated integration harness. They
 are **not** counted as passes. No live staging test ran.
@@ -246,7 +248,7 @@ production history must first be read and reconciled against the whole
 | Established signing identity verified | **YES** (certificate continuity confirmed) |
 | Signed APK verified and installable | **PARTIAL** (verified; emulator only, not physical device) |
 | Signed AAB verified | **YES** (validated; stale dependency tree) |
-| Mandatory CI checks | **NOT COMPLETE** for current commits |
+| Mandatory CI checks | **PASS** for code commit `54352b6` (run 49161787012); release/deployment checks remain blocked |
 | No critical/high vulnerability | **YES for npm/Pub/Maven** after remediation; Edge Function lockfile exception remains |
 | Release documentation complete | **IN PROGRESS** |
 | GitHub release published | **NO new release**; a mislabeled `v2.10.0` release already exists |
@@ -326,15 +328,17 @@ the data-safety rules.
 
 CI references:
 
-- Current pushed baseline `9211117` (success):
+- Current code commit `54352b6` on PR #7 (**success**):
+  https://github.com/zypherlabs-bit/Weekend/actions/runs/49161787012
+  - `admin`: SUCCESS
+  - `db-security`: SUCCESS
+  - `build-and-test`: SUCCESS
+- Prior pushed baseline `9211117` (success):
   https://github.com/zypherlabs-bit/Weekend/actions/runs/49154705335
 - PR #6 baseline `c5b8b58` (success):
   https://github.com/zypherlabs-bit/Weekend/actions/runs/49144675176
 - Failed `v2.10.0` Release run:
   https://github.com/zypherlabs-bit/Weekend/actions/runs/48130664992
-
-Commits `a567929` and `c1314c8` are local at the time of writing; no CI run
-exists for them yet.
 
 ---
 

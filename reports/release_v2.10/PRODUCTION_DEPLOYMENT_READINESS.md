@@ -16,7 +16,7 @@ any production change.
 | Downtime assessment | No downtime expected for privilege/RLS-only migrations; not reviewed by owner | Migration comments |
 | Rollback / forward-fix instructions | In each migration header | 043, 044, 045 |
 | Staging passed all gates | **NO** | Staging not provisioned |
-| No unresolved critical/high findings | **NO** | Admin dependency register (major upgrades pending) |
+| No unresolved critical/high findings | **PARTIAL** | npm/Pub/resolved Maven OSV scans are clean as of 2026-12-14; signed artifacts must be rebuilt and the Edge Function lockfile exception remains (`DEPENDENCY_AUDIT_2026-12-14.md`) |
 
 ## Migration set awaiting authorization
 

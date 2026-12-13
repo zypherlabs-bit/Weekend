@@ -214,3 +214,17 @@ The two high-severity database findings are fixed and proven on the real
 migration chain with reproducible tests, but production/staging verification,
 live integration testing and signed release artifacts are owner-dependent
 gates that were not satisfied in this environment.
+
+## Update 2026-12-14
+
+- The full local real-schema suite was independently rerun on disposable
+  PostgreSQL 17 + PostGIS + PostgREST: **PASS**, 255 SQL assertions and 12
+  PostgREST assertions, 0 failures
+  (`reports/release_v2.10/local_real_schema_suite_045_rerun_2026-12-14.txt`).
+- Dependency remediation is complete for npm, Pub and resolved Android Maven
+  coordinates (0 known OSV advisories); see
+  `reports/release_v2.10/DEPENDENCY_AUDIT_2026-12-14.md`.
+- No staging or production database was contacted. `spatial_ref_sys` remains a
+  vendor-owned exception (held migration 029).
+- Production release remains **NO-GO**; the authoritative status is
+  `docs/WEEKEND_FINAL_PRODUCTION_RELEASE_REPORT.md`.

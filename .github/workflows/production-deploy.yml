@@ -1,0 +1,95 @@
+name: Production Deployment
+
+# Manual, environment-protected production migration workflow.
+#
+# This workflow is intentionally fail-closed:
+#   * it only runs on explicit workflow_dispatch,
+#   * the `production` GitHub environment must exist with required reviewers,
+#   * PRODUCTION_DB_URL is a protected environment secret,
+#   * PRODUCTION_PROJECT_REF is a protected environment variable,
+#   * a recent verified backup, STAGING GO evidence and the exact project ref
+#     must be attested before any migration command runs,
+#   * the default is a dry run; migrations are applied only when the operator
+#     types APPLY.
+#
+# It does not create users, modify profiles or run destructive tests.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_project_ref:
+        description: 'Production project ref (must equal the PRODUCTION_PROJECT_REF variable)'
+        required: true
+        type: string
+      backup_verified_at:
+        description: 'UTC timestamp of the verified backup (ISO 8601, within 24 hours)'
+        required: true
+        type: string
+      staging_go_evidence:
+        description: 'URL or commit identifying the STAGING GO evidence'
+        required: true
+        type: string
+      apply:
+        description: 'Type APPLY to push migrations; any other value is a dry run'
+        required: true
+        default: 'DRY_RUN'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Verify authorization inputs
+        env:
+          PRODUCTION_DB_URL: ${{ secrets.PRODUCTION_DB_URL }}
+          PRODUCTION_PROJECT_REF: ${{ vars.PRODUCTION_PROJECT_REF }}
+          BACKUP_VERIFIED_AT: ${{ inputs.backup_verified_at }}
+          STAGING_GO_EVIDENCE: ${{ inputs.staging_go_evidence }}
+          TARGET_PROJECT_REF: ${{ inputs.target_project_ref }}
+        run: |
+          set -euo pipefail
+          if [ "$TARGET_PROJECT_REF" != "$PRODUCTION_PROJECT_REF" ]; then
+            echo "::error title=Refused::target_project_ref does not match PRODUCTION_PROJECT_REF"
+            exit 2
+          fi
+          node supabase/test/production/verify_target.mjs
+
+      - name: Show migration history and pending plan (read-only)
+        env:
+          PRODUCTION_DB_URL: ${{ secrets.PRODUCTION_DB_URL }}
+        run: supabase migration list --db-url "$PRODUCTION_DB_URL"
+
+      - name: Dry run pending migrations
+        env:
+          PRODUCTION_DB_URL: ${{ secrets.PRODUCTION_DB_URL }}
+        run: supabase db push --db-url "$PRODUCTION_DB_URL" --dry-run
+
+      - name: Apply approved migrations
+        if: ${{ inputs.apply == 'APPLY' }}
+        env:
+          PRODUCTION_DB_URL: ${{ secrets.PRODUCTION_DB_URL }}
+        run: supabase db push --db-url "$PRODUCTION_DB_URL"
+
+      - name: Post-deployment verification reminder
+        run: |
+          echo "### Production deployment step finished" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Run the approved non-destructive smoke tests and monitoring checks before recording PRODUCTION DEPLOYMENT GO." >> "$GITHUB_STEP_SUMMARY"

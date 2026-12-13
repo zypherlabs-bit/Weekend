@@ -4,6 +4,23 @@
 **Scope:** Flutter/Dart packages, admin npm packages, Edge Function imports,
 GitHub Actions, Android release manifest.
 
+## 0. Update 2026-12-14 (supersedes the open items below)
+
+The three major admin upgrades have landed and the Android Guava finding is
+fixed in source. Current evidence:
+`reports/release_v2.10/DEPENDENCY_AUDIT_2026-12-14.md`.
+
+| Area | Result |
+|---|---|
+| `npm audit` (admin) | **0 vulnerabilities** — Next 16.5.1, Zod 4.6.7, Vitest 5.1.2 |
+| Admin verification | `npm run verify` passes (typecheck, 9 tests, production build) |
+| Pub packages (211) | **0** known OSV advisories |
+| Resolved Android Maven (174) | **0** known OSV advisories after pinning Guava 33.7.2-android |
+| SBOM | Regenerated: 526 components |
+
+Sections 1–2 below are kept as historical evidence of the pre-remediation
+state. The release-gate impact in section 1 no longer applies to npm.
+
 ## 1. npm advisories (`admin`)
 
 `npm audit` before remediation: **7** (2 critical, 3 high, 2 moderate).
@@ -74,7 +91,10 @@ maintainers.
 
 ## 7. Remaining actions
 
-1. Major-upgrade plan for `next`, `zod`, `vitest` with regression evidence.
+1. ~~Major-upgrade plan for `next`, `zod`, `vitest` with regression evidence.~~
+   **Done 2026-12-14** (see section 0).
 2. Enable GitHub Dependabot alerts (currently disabled; `gh api` returns 403).
 3. Pin GitHub Actions to commit SHAs.
 4. Add `deno.lock` for Edge Functions.
+5. Rebuild and re-verify the signed APK/AAB so they include the Guava
+   33.7.2-android constraint.

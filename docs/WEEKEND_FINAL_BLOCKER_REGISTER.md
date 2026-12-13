@@ -95,3 +95,24 @@ where they conflict.
 Migrations 039–042 are not applied to production. Applying them requires an
 explicit owner approval and valid Supabase credentials; nothing was deployed in
 this session.
+
+## 6. Release-readiness update (2026-12-14)
+
+Current branch is `release/staging-live-verification-v2.10.0` at code baseline
+`c1314c8`; v2.10.0+24. Authoritative report:
+`docs/WEEKEND_FINAL_PRODUCTION_RELEASE_REPORT.md`.
+
+| ID | Severity | Description | Status | Evidence |
+|----|----------|-------------|--------|----------|
+| BLK-001 | P1 | No live staging project/credentials | **BLOCKED_BY_OWNER**; harness and DB-target guard ready (14 tests) | No GitHub `staging` environment; no staging secrets |
+| BLK-002 | P1 | No physical Android device | **BLOCKED_BY_OWNER**; `adb devices` empty, emulator does not count | `docs/WEEKEND_PHYSICAL_DEVICE_TEST_REPORT.md` |
+| BLK-006/007 | P1 | Live account deletion and RLS negatives | **BLOCKED_BY_OWNER**; local real-schema rerun PASS (255 SQL + 12 REST) | `reports/release_v2.10/local_real_schema_suite_045_rerun_2026-12-14.txt` |
+| BLK-008 | P1 | Play Console declarations | **BLOCKED_BY_OWNER** | No Play Console access |
+| REL-01 | P1 | Public `v2.10.0` release contains `2.9.3+23` APK/AAB | **OPEN**; documented, not modified | APK/AAB inspected 2026-12-14 |
+| REL-02 | P1 | Version code 24 Play history unknown | **BLOCKED_BY_OWNER** | No Play Console access |
+| REL-03 | P1 | Signed artifacts predate Guava 33.7.2 pin | **OPEN**; rebuild required | `reports/release_v2.10/DEPENDENCY_AUDIT_2026-12-14.md` |
+| DEP-01 | P2 | Edge Function remote imports lack `deno.lock` | **ACCEPTED RISK** | Dependency audit |
+| V-03 | P2 | `spatial_ref_sys` vendor-owned | **BLOCKED_BY_VENDOR**; held migration 029 | Migration 044 + backend security report |
+
+Resolved since the prior register: admin Next.js/Zod/Vitest upgrades (0 npm
+advisories), Pub OSV scan (0), resolved Maven OSV scan (0 after Guava pin).

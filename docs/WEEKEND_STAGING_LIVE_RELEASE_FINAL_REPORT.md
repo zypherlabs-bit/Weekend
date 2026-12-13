@@ -237,3 +237,22 @@ confirm code `24` was never uploaded before publishing.
 9. **Passkeys on a live project**: manifest RP ID is now correct
    (`ocypgybqfushqfzisnvs.supabase.co`), but registration/authentication was not
    exercised live.
+
+## Update 2026-12-14
+
+No live staging release occurred. The GitHub `staging` environment, staging
+Supabase project and credentials still do not exist. What changed since the
+original report:
+
+- The staging guard now also validates the database URL target (14 tests pass).
+- Admin dependencies are fully remediated (Next 16.5.1, Zod 4.6.7, Vitest
+  5.1.2, `npm audit` 0); Pub and resolved Maven OSV scans are clean after a
+  Guava 33.7.2-android pin.
+- The local real-schema suite was independently rerun: 255 SQL + 12 PostgREST
+  assertions, all passed.
+- A pre-existing public `v2.10.0` GitHub release was found to contain
+  `2.9.3+23` assets, not `2.10.0+24`; the Release workflow for it failed.
+- The signed `2.10.0+24` artifacts predate the Guava pin and must be rebuilt.
+
+Authoritative status: `docs/WEEKEND_FINAL_PRODUCTION_RELEASE_REPORT.md`
+(STAGING GO AMBER, PRODUCTION GO RED, PUBLIC RELEASE GO RED).

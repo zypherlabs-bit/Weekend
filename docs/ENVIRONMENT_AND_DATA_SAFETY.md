@@ -83,3 +83,15 @@ Stop and investigate before running anything else if:
   execution plan blocker register).
 - Production: identified; the local `.env` points at it and is therefore
   treated as production credentials. No command in this work targeted it.
+
+## Update 2026-12-14
+
+- The staging guard now validates `STAGING_DB_URL` against the verified staging
+  project ref (direct `db.<ref>.supabase.co` and pooler
+  `postgres.<ref>` forms), refuses the production project, and is re-run
+  immediately before `supabase db push`. Regression tests: 14/14 pass.
+- No GitHub `staging` or `production` environment exists; only `github-pages`
+  is configured. No staging credentials are present.
+- `.env` was not loaded or read during this work. All local tests used a
+  disposable PostgreSQL cluster on port 55432.
+- Authoritative status: `docs/WEEKEND_FINAL_PRODUCTION_RELEASE_REPORT.md`.

@@ -114,3 +114,16 @@ the staging-only allowlist and refuse otherwise (`supabase/test/staging/`).
 
 Each decision is recorded independently. Success in one gate never substitutes
 for a failed gate.
+
+## Execution update 2026-12-14
+
+| Gate | Status | Evidence |
+|---|---|---|
+| STAGING GO | **AMBER** | Harness + fail-closed guards green; no staging project or GitHub `staging` environment/credentials, so no live run |
+| PRODUCTION DEPLOYMENT GO | **RED** | No owner authorization, verified backup or production history access; staging not green |
+| PUBLIC RELEASE GO | **RED** | Production not deployed; Play version code unconfirmed; signed artifacts predate the Guava fix |
+
+Additional work completed: staging DB-target validation, production deployment
+guard/workflow, Next/Zod/Vitest upgrades (0 npm advisories), Guava pin, and an
+independent 255 SQL + 12 PostgREST real-schema rerun. See
+`docs/WEEKEND_FINAL_PRODUCTION_RELEASE_REPORT.md`.

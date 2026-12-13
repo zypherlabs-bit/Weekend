@@ -745,7 +745,7 @@ class WeekendLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final image = Image.asset(
-      'assets/icons/weekend_logo.png',
+      'assets/icons/weekend_logo.webp',
       width: size,
       height: size,
       fit: BoxFit.contain,

@@ -27,6 +27,13 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen>
   final AdService _adService = AdService(repository: AdRepository());
   final Set<String> _impressionSubmitted = {};
 
+  /// Whether the match-celebration [ref.listen] has been registered.
+  ///
+  /// [ref.listen] must be called during `build` (debugDoingBuild == true), so
+  /// we register it exactly once on the first build rather than in initState,
+  /// where Riverpod rejects it in debug mode.
+  bool _celebrationListenerRegistered = false;
+
   @override
   bool get wantKeepAlive => true;
 
@@ -37,13 +44,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _adService.startActiveDiscoveryTimer();
-    });
-    ref.listen<WeekendState>(weekendProvider, (previous, next) {
-      if (previous?.recentMatchCelebration == null &&
-          next.recentMatchCelebration != null &&
-          mounted) {
-        _showMatchCelebration(next.recentMatchCelebration!);
-      }
     });
   }
 
@@ -125,6 +125,22 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen>
   Widget build(BuildContext context) {
     super.build(context);
     final state = ref.watch(weekendProvider);
+
+    // Register the match-celebration listener exactly once. `ref.listen` is
+    // only valid during `build` (debugDoingBuild == true), so it cannot live
+    // in initState. Riverpod does not dedupe identical listeners, so we guard
+    // with a flag to avoid registering a new listener on every rebuild.
+    if (!_celebrationListenerRegistered) {
+      ref.listen<WeekendState>(weekendProvider, (previous, next) {
+        if (previous?.recentMatchCelebration == null &&
+            next.recentMatchCelebration != null &&
+            mounted) {
+          _showMatchCelebration(next.recentMatchCelebration!);
+        }
+      });
+      _celebrationListenerRegistered = true;
+    }
+
     final profiles = state.deckProfiles;
     final topProfile = profiles.isEmpty ? null : profiles.last;
 
@@ -158,6 +174,17 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen>
                 age: profile.age,
                 photoUrls: profile.photos,
                 subtitle: profile.bio.isEmpty ? null : profile.bio,
+                distanceDisplay: profile.distanceDisplay.isNotEmpty
+                    ? profile.distanceDisplay
+                    : null,
+                city: profile.city.isNotEmpty ? profile.city : null,
+                isPhotoVerified: profile.isPhotoVerified,
+                relationshipIntent: profile.relationshipIntent.isNotEmpty
+                    ? profile.relationshipIntent
+                    : null,
+                interests: profile.commonInterests.isNotEmpty
+                    ? profile.commonInterests
+                    : profile.interests,
               );
             }).toList(),
             onAction: (SwipeProfile profile, SwipeDirection direction) async {
@@ -270,9 +297,9 @@ class _DiscoveryHeader extends ConsumerWidget {
                 ),
                 radius: 14,
                 blurSigma: 12,
-                child: const Text(
+                child: Text(
                   'Swipe surge active',
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -448,16 +475,19 @@ class _Tag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
+        color: theme.colorScheme.primary.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+        border: Border.all(
+          color: theme.colorScheme.primary.withValues(alpha: 0.5),
+        ),
       ),
       child: Text(
         label,
-        style: const TextStyle(color: Colors.white70, fontSize: 12),
+        style: const TextStyle(color: Colors.white, fontSize: 12),
       ),
     );
   }
@@ -469,6 +499,8 @@ class _SheetHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final age = profile.age > 0 ? profile.age : null;
     final photo = profile.photos.isNotEmpty ? profile.photos.first : null;
     return Column(
@@ -490,9 +522,8 @@ class _SheetHeader extends StatelessWidget {
             Expanded(
               child: Text(
                 profile.name,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 26,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: scheme.onSurface,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -501,15 +532,17 @@ class _SheetHeader extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 '$age',
-                style: const TextStyle(color: Colors.white70, fontSize: 20),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
             ],
             if (profile.isPhotoVerified) ...[
               const SizedBox(width: 8),
-              const Icon(
-                Icons.verified_rounded,
-                color: Color(0xFF6FD08C),
-                size: 20,
+              ProfileBadge(
+                icon: Icons.verified_rounded,
+                label: 'Verified',
+                color: AppTheme.onlineGreen,
               ),
             ],
           ],
@@ -524,7 +557,7 @@ class _SheetHeader extends StatelessWidget {
                 profile.distanceDisplay,
             ].join('  ·  '),
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.7),
+              color: scheme.onSurfaceVariant,
               fontSize: 14,
             ),
           ),
@@ -541,6 +574,7 @@ class _SheetSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: 20),
       child: Column(
@@ -548,10 +582,9 @@ class _SheetSection extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: theme.colorScheme.onSurface,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 12),
@@ -574,12 +607,13 @@ class _DetailRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 16, color: Colors.white38),
+          Icon(icon, size: 16, color: theme.colorScheme.onSurfaceVariant),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -588,14 +622,19 @@ class _DetailRow extends StatelessWidget {
                 Text(
                   label,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: theme.colorScheme.onSurfaceVariant.withValues(
+                      alpha: 0.7,
+                    ),
                     fontSize: 12,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: const TextStyle(color: Colors.white70, fontSize: 14),
+                  style: TextStyle(
+                    color: theme.colorScheme.onSurface,
+                    fontSize: 14,
+                  ),
                 ),
               ],
             ),
@@ -612,6 +651,7 @@ class _ProfileDetailSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return DraggableScrollableSheet(
       initialChildSize: 0.66,
       minChildSize: 0.5,
@@ -619,8 +659,8 @@ class _ProfileDetailSheet extends StatelessWidget {
       expand: false,
       builder: (context, scrollController) {
         return Container(
-          decoration: const BoxDecoration(
-            color: Color(0xFF1C162E),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
             borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
           ),
           child: Column(
@@ -630,7 +670,9 @@ class _ProfileDetailSheet extends StatelessWidget {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white24,
+                  color: theme.colorScheme.onSurfaceVariant.withValues(
+                    alpha: 0.28,
+                  ),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -645,9 +687,8 @@ class _ProfileDetailSheet extends StatelessWidget {
                         title: 'About',
                         child: Text(
                           profile.bio.trim(),
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 15,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
                             height: 1.5,
                           ),
                         ),

@@ -1,9 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+
+import '../../../theme/app_theme.dart';
 
 enum SwipeDirection { like, pass, superLike }
 
+/// A single candidate shown in the discovery deck, enriched with the display
+/// fields the premium card needs.
 class SwipeProfile {
   const SwipeProfile({
     required this.id,
@@ -11,6 +16,11 @@ class SwipeProfile {
     required this.age,
     required this.photoUrls,
     this.subtitle,
+    this.distanceDisplay,
+    this.city,
+    this.isPhotoVerified = false,
+    this.relationshipIntent,
+    this.interests = const [],
   });
 
   final String id;
@@ -18,6 +28,162 @@ class SwipeProfile {
   final int age;
   final List<String> photoUrls;
   final String? subtitle;
+  /// Privacy-safe distance label from the server (e.g. "12 km away", "Nearby").
+  /// Never raw coordinates.
+  final String? distanceDisplay;
+  final String? city;
+  final bool isPhotoVerified;
+  final String? relationshipIntent;
+  final List<String> interests;
+}
+
+/// Verification / presence badge shown on the discovery card.
+class ProfileBadge extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  const ProfileBadge({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(WeekendRadius.pill),
+        border: Border.all(color: color.withValues(alpha: 0.45), width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: color),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.2,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Interest chip shown on the discovery card.
+class InterestChip extends StatelessWidget {
+  final String label;
+  const InterestChip({super.key, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primary.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(WeekendRadius.pill),
+        border: Border.all(
+          color: theme.colorScheme.primary.withValues(alpha: 0.5),
+          width: 1,
+        ),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+/// Filter chip used by Explore and the filter sheets.
+class WeekendFilterChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+  const WeekendFilterChip({
+    super.key,
+    required this.label,
+    this.selected = false,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      button: onTap != null,
+      selected: selected,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(WeekendRadius.pill),
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: WeekendMotion.quick,
+            curve: WeekendMotion.curve,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            decoration: BoxDecoration(
+              color: selected
+                  ? theme.colorScheme.primary.withValues(alpha: 0.16)
+                  : (theme.brightness == Brightness.dark
+                      ? Colors.white.withValues(alpha: 0.06)
+                      : Colors.white.withValues(alpha: 0.68)),
+              borderRadius: BorderRadius.circular(WeekendRadius.pill),
+              border: Border.all(
+                color: selected
+                    ? theme.colorScheme.primary.withValues(alpha: 0.55)
+                    : theme.colorScheme.outlineVariant.withValues(alpha: 0.55),
+              ),
+            ),
+            child: Text(
+              label,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: selected
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurfaceVariant,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Loading skeleton shown while a discovery card's content resolves.
+class LoadingSkeleton extends StatelessWidget {
+  final double height;
+  final double width;
+  const LoadingSkeleton(
+      {super.key, this.height = 14, this.width = double.infinity});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      height: height,
+      width: width,
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(WeekendRadius.sm),
+      ),
+    );
+  }
 }
 
 class SwipeDeck extends StatefulWidget {
@@ -32,7 +198,7 @@ class SwipeDeck extends StatefulWidget {
   final List<SwipeProfile> profiles;
 
   final Future<bool> Function(SwipeProfile profile, SwipeDirection direction)
-  onAction;
+      onAction;
 
   final ValueChanged<SwipeProfile>? onProfileTap;
   final VoidCallback? onEmpty;
@@ -82,6 +248,20 @@ class _SwipeDeckState extends State<SwipeDeck>
       _queue = List.of(widget.profiles);
       _error = null;
       _dragOffset = Offset.zero;
+    }
+
+    // Preload the next card's primary photo so the transition is instant.
+    if (newIds.length > 1) {
+      final next = widget.profiles.firstWhere(
+        (p) => p.id == newIds[1],
+        orElse: () => widget.profiles.first,
+      );
+      if (next.photoUrls.isNotEmpty) {
+        precacheImage(
+          CachedNetworkImageProvider(next.photoUrls.first),
+          context,
+        );
+      }
     }
   }
 
@@ -300,8 +480,8 @@ class _SwipeDeckState extends State<SwipeDeck>
                         child: Transform.rotate(
                           angle:
                               (_dragOffset.dx /
-                                  math.max(constraints.maxWidth, 1)) *
-                              0.32,
+                                      math.max(constraints.maxWidth, 1)) *
+                                  0.32,
                           child: Stack(
                             children: [
                               Positioned.fill(
@@ -327,8 +507,8 @@ class _SwipeDeckState extends State<SwipeDeck>
                                             ? 'LIKE'
                                             : 'NOPE',
                                         color: _dragOffset.dx > 0
-                                            ? Colors.greenAccent
-                                            : Colors.redAccent,
+                                            ? AppTheme.onlineGreen
+                                            : AppTheme.errorRed,
                                       ),
                                     ),
                                   ),
@@ -362,7 +542,7 @@ class _SwipeDeckState extends State<SwipeDeck>
           children: [
             _ActionButton(
               icon: Icons.close_rounded,
-              color: Colors.redAccent,
+              color: Theme.of(context).colorScheme.error,
               size: 60,
               onPressed: _busy
                   ? null
@@ -371,7 +551,7 @@ class _SwipeDeckState extends State<SwipeDeck>
             const SizedBox(width: 20),
             _ActionButton(
               icon: Icons.star_rounded,
-              color: Colors.blueAccent,
+              color: Theme.of(context).colorScheme.primary,
               size: 52,
               onPressed: _busy
                   ? null
@@ -380,7 +560,7 @@ class _SwipeDeckState extends State<SwipeDeck>
             const SizedBox(width: 20),
             _ActionButton(
               icon: Icons.favorite_rounded,
-              color: Colors.pinkAccent,
+              color: AppTheme.sunsetCoral,
               size: 72,
               onPressed: _busy
                   ? null
@@ -403,11 +583,15 @@ class _ProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final imageUrl = profile.photoUrls.isEmpty ? null : profile.photoUrls.first;
+    final hasMultiplePhotos = profile.photoUrls.length > 1;
+    final ageDisplay = profile.age > 0 ? profile.age : null;
 
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.circular(WeekendRadius.xl),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -415,57 +599,200 @@ class _ProfileCard extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             if (imageUrl != null)
-              Image.network(
-                imageUrl,
+              CachedNetworkImage(
+                imageUrl: imageUrl,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const _PhotoPlaceholder(),
-                loadingBuilder: (context, child, progress) {
-                  if (progress == null) return child;
-                  return const _PhotoPlaceholder(loading: true);
-                },
+                width: double.infinity,
+                height: double.infinity,
+                placeholder: (context, url) => Container(
+                  color: scheme.surfaceContainerHighest,
+                  child: const Icon(Icons.image_outlined, size: 48),
+                ),
+                errorWidget: (context, url, error) => Container(
+                  color: scheme.surfaceContainerHighest,
+                  child: const Icon(Icons.person_outline, size: 48),
+                ),
               )
             else
-              const _PhotoPlaceholder(),
+              Container(
+                color: scheme.surfaceContainerHighest,
+                child: const Icon(Icons.person_outline, size: 48),
+              ),
 
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.transparent,
-                    Color(0x11000000),
-                    Color(0xDD000000),
-                  ],
-                  stops: [0.35, 0.62, 1],
+            // Bottom gradient scrim so text reads over the photo.
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: 0.25),
+                      Colors.black.withValues(alpha: 0.75),
+                    ],
+                    stops: const [0.35, 0.62, 1.0],
+                  ),
                 ),
               ),
             ),
 
-            Positioned(
-              left: 22,
-              right: 22,
-              bottom: 24,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${profile.name}, ${profile.age}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+            // Top-left: verification badge.
+            if (profile.isPhotoVerified)
+              Positioned(
+                top: 16,
+                left: 16,
+                child: ProfileBadge(
+                  icon: Icons.verified_rounded,
+                  label: 'Verified',
+                  color: AppTheme.onlineGreen,
+                ),
+              ),
+
+            // Top-right: photo indicator (i/n) when multiple photos.
+            if (hasMultiplePhotos)
+              Positioned(
+                top: 16,
+                right: 16,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.45),
+                    borderRadius: BorderRadius.circular(WeekendRadius.pill),
+                  ),
+                  child: Text(
+                    '${1} / ${profile.photoUrls.length}',
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 29,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  if (profile.subtitle?.isNotEmpty == true) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      profile.subtitle!,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 15),
+                ),
+              ),
+
+            Positioned(
+              left: 20,
+              right: 20,
+              bottom: 22,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${profile.name}${ageDisplay != null ? ', $ageDisplay' : ''}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.4,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  // Distance + city line.
+                  if (profile.distanceDisplay != null ||
+                      profile.city != null) ...[
+                    Row(
+                      children: [
+                        if (profile.distanceDisplay != null) ...[
+                          Icon(
+                            Icons.location_on_rounded,
+                            size: 13,
+                            color: Colors.white.withValues(alpha: 0.85),
+                          ),
+                          const SizedBox(width: 5),
+                          Flexible(
+                            child: Text(
+                              profile.distanceDisplay!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                        if (profile.city != null &&
+                            profile.distanceDisplay != null) ...[
+                          const SizedBox(width: 6),
+                          Text(
+                            '·',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.5),
+                              fontSize: 13,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                        ],
+                        if (profile.city != null) ...[
+                          Flexible(
+                            child: Text(
+                              profile.city!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  // Relationship intent chip.
+                  if (profile.relationshipIntent != null &&
+                      profile.relationshipIntent!.isNotEmpty) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: scheme.primary.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(WeekendRadius.pill),
+                        border: Border.all(
+                          color: scheme.primary.withValues(alpha: 0.5),
+                          width: 1,
+                        ),
+                      ),
+                      child: Text(
+                        profile.relationshipIntent!,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  // Interest chips.
+                  if (profile.interests.isNotEmpty) ...[
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: profile.interests
+                          .take(4)
+                          .map(
+                            (interest) => InterestChip(label: interest),
+                          )
+                          .toList(),
                     ),
                   ],
                 ],
@@ -473,24 +800,6 @@ class _ProfileCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _PhotoPlaceholder extends StatelessWidget {
-  const _PhotoPlaceholder({this.loading = false});
-
-  final bool loading;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      alignment: Alignment.center,
-      child: Icon(
-        loading ? Icons.image_outlined : Icons.person_outline,
-        size: 64,
       ),
     );
   }
@@ -552,10 +861,16 @@ class _ActionButton extends StatelessWidget {
           color: Theme.of(context).colorScheme.surface,
           shape: const CircleBorder(),
           elevation: 5,
-          child: IconButton(
-            onPressed: onPressed,
-            icon: Icon(icon, color: color, size: size * 0.48),
-            tooltip: icon == Icons.close_rounded ? 'Pass' : 'Like',
+          child: InkWell(
+            borderRadius: BorderRadius.circular(size / 2),
+            onTap: onPressed,
+            child: Center(
+              child: Icon(
+                icon,
+                color: color,
+                size: size * 0.48,
+              ),
+            ),
           ),
         ),
       ),

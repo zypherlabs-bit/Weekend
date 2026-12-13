@@ -60,6 +60,18 @@ class WeekendState {
   final List<Advertisement?> feedItems;
   final List<CrossedPath> crossedPaths;
 
+  /// Async state for the three list surfaces backed by this notifier
+  /// (F-004/F-008). Previously these loads swallowed failures with a
+  /// `debugPrint` and cleared their lists, so Discover/Matches/Plans could
+  /// not distinguish "still loading" and "load failed" from "genuinely
+  /// empty" and rendered their empty states for all three.
+  final bool isLoadingDiscovery;
+  final String? discoveryError;
+  final bool isLoadingMatches;
+  final String? matchesError;
+  final bool isLoadingPlans;
+  final String? plansError;
+
   const WeekendState({
     required this.currentUser,
     this.deckProfiles = const [],
@@ -78,6 +90,12 @@ class WeekendState {
     this.locationPreferences = const LocationPreferences(),
     this.feedItems = const [],
     this.crossedPaths = const [],
+    this.isLoadingDiscovery = false,
+    this.discoveryError,
+    this.isLoadingMatches = false,
+    this.matchesError,
+    this.isLoadingPlans = false,
+    this.plansError,
   });
 
   factory WeekendState.initial() {
@@ -136,6 +154,15 @@ class WeekendState {
     LocationPreferences? locationPreferences,
     List<Advertisement?>? feedItems,
     List<CrossedPath>? crossedPaths,
+    bool? isLoadingDiscovery,
+    String? discoveryError,
+    bool clearDiscoveryError = false,
+    bool? isLoadingMatches,
+    String? matchesError,
+    bool clearMatchesError = false,
+    bool? isLoadingPlans,
+    String? plansError,
+    bool clearPlansError = false,
   }) {
     return WeekendState(
       currentUser: currentUser ?? this.currentUser,
@@ -157,6 +184,16 @@ class WeekendState {
       locationPreferences: locationPreferences ?? this.locationPreferences,
       feedItems: feedItems ?? this.feedItems,
       crossedPaths: crossedPaths ?? this.crossedPaths,
+      isLoadingDiscovery: isLoadingDiscovery ?? this.isLoadingDiscovery,
+      discoveryError: clearDiscoveryError
+          ? null
+          : (discoveryError ?? this.discoveryError),
+      isLoadingMatches: isLoadingMatches ?? this.isLoadingMatches,
+      matchesError: clearMatchesError
+          ? null
+          : (matchesError ?? this.matchesError),
+      isLoadingPlans: isLoadingPlans ?? this.isLoadingPlans,
+      plansError: clearPlansError ? null : (plansError ?? this.plansError),
     );
   }
 }
@@ -227,24 +264,48 @@ class WeekendNotifier extends StateNotifier<WeekendState> {
   /// Load the signed-in user's real matches from Supabase.
   Future<void> loadMatches() async {
     if (!_hasBackend) return;
+    state = state.copyWith(isLoadingMatches: true, clearMatchesError: true);
     final userId = SupabaseConfig.currentUserId;
     try {
       final matches = await _matchRepo.fetchMatches(userId);
-      state = state.copyWith(matches: matches);
+      if (!mounted) return;
+      state = state.copyWith(
+        matches: matches,
+        isLoadingMatches: false,
+        clearMatchesError: true,
+      );
     } catch (e) {
       debugPrint('Failed to load matches: $e');
+      if (!mounted) return;
+      state = state.copyWith(
+        isLoadingMatches: false,
+        matchesError:
+            'Your matches could not be loaded. Check your connection.',
+      );
     }
   }
 
   /// Load the signed-in user's real Weekend Plans from Supabase.
   Future<void> loadPlans() async {
     if (!_hasBackend) return;
+    state = state.copyWith(isLoadingPlans: true, clearPlansError: true);
     final userId = SupabaseConfig.currentUserId;
     try {
       final plans = await _planRepo.fetchPlans(userId);
-      state = state.copyWith(plans: plans);
+      if (!mounted) return;
+      state = state.copyWith(
+        plans: plans,
+        isLoadingPlans: false,
+        clearPlansError: true,
+      );
     } catch (e) {
       debugPrint('Failed to load plans: $e');
+      if (!mounted) return;
+      state = state.copyWith(
+        isLoadingPlans: false,
+        plansError:
+            'Your Weekend Plans could not be loaded. Check your connection.',
+      );
     }
   }
 
@@ -259,9 +320,12 @@ class WeekendNotifier extends StateNotifier<WeekendState> {
       state = state.copyWith(
         deckProfiles: const [],
         swipedProfileIds: const [],
+        isLoadingDiscovery: false,
+        clearDiscoveryError: true,
       );
       return;
     }
+    state = state.copyWith(isLoadingDiscovery: true, clearDiscoveryError: true);
     final userId = SupabaseConfig.currentUserId;
 
     final prefs = state.locationPreferences;
@@ -270,7 +334,10 @@ class WeekendNotifier extends StateNotifier<WeekendState> {
 
     final client = _client;
 
-    if (client == null) return;
+    if (client == null) {
+      state = state.copyWith(isLoadingDiscovery: false);
+      return;
+    }
 
     try {
       final profiles = await _discoveryRepo.loadDiscoveryProfiles(
@@ -290,13 +357,21 @@ class WeekendNotifier extends StateNotifier<WeekendState> {
         }),
       );
 
+      if (!mounted) return;
       state = state.copyWith(
         deckProfiles: enriched,
         swipedProfileIds: const [],
+        isLoadingDiscovery: false,
+        clearDiscoveryError: true,
       );
     } catch (e) {
       debugPrint('Failed to load discovery profiles: $e');
-      state = state.copyWith(deckProfiles: const []);
+      if (!mounted) return;
+      state = state.copyWith(
+        deckProfiles: const [],
+        isLoadingDiscovery: false,
+        discoveryError: 'Profiles could not be loaded. Check your connection.',
+      );
     }
   }
 

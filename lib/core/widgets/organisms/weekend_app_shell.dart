@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../molecules/swipe_action_bar.dart';
-import '../../theme/app_radii.dart';
-
 /// App shell with session-aware routing, safe areas, and navigation state.
 class WeekendAppShell extends StatefulWidget {
   final Widget child;

@@ -17,6 +17,7 @@ import '../../repositories/auth_repository.dart';
 import '../../config/supabase_config.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/weekend_design_system.dart';
+import '../../core/theme/app_colors.dart';
 
 /// Weekend account settings: privacy toggles, biometric app lock,
 /// account security (2FA / change password / sessions / delete).
@@ -605,6 +606,23 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
                         },
                       ),
                       tile(
+                        icon: Icons.notifications_none_rounded,
+                        title: 'Notifications',
+                        subtitle:
+                            'Matches, likes, messages and plan activity '
+                            'for your account',
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          color: muted,
+                        ),
+                        onTap: () {
+                          Navigator.pop(context);
+                          if (context.mounted) {
+                            context.push('/notifications');
+                          }
+                        },
+                      ),
+                      tile(
                         icon: Icons.admin_panel_settings_outlined,
                         title: 'App permissions',
                         subtitle:
@@ -1052,7 +1070,7 @@ class _AppearanceCard extends StatelessWidget {
                       end: Alignment.bottomRight,
                       colors: [
                         theme.colorScheme.primary.withValues(alpha: 0.22),
-                        AppTheme.violet.withValues(alpha: 0.16),
+                        AppColors.violet.withValues(alpha: 0.16),
                       ],
                     )
                   : null,

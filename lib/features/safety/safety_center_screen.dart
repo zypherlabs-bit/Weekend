@@ -6,7 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../providers/weekend_provider.dart';
 import '../../config/supabase_config.dart';
 import '../settings/settings_dialog.dart';
-import '../../theme/app_theme.dart';
+import '../../core/theme/app_colors.dart';
 
 /// The privacy flags stored on the user's live `user_settings` row.
 class _PrivacySettings {
@@ -67,7 +67,7 @@ class _SafetyCenterScreenState extends ConsumerState<SafetyCenterScreen> {
                   gradient: LinearGradient(
                     colors: [
                       Theme.of(context).colorScheme.primary,
-                      Color(0xFFFF6B45),
+                      AppColors.goldenPeach,
                     ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -146,7 +146,7 @@ class _SafetyCenterScreenState extends ConsumerState<SafetyCenterScreen> {
                 icon: Icons.flag_rounded,
                 title: 'Report a User',
                 subtitle: 'Report inappropriate behavior',
-                color: Colors.red,
+                color: AppColors.errorRed,
                 onTap: () => _showReportDialog(context),
               ),
               _SafetyToolCard(
@@ -160,21 +160,21 @@ class _SafetyCenterScreenState extends ConsumerState<SafetyCenterScreen> {
                 icon: Icons.verified_user_rounded,
                 title: 'Photo Verification',
                 subtitle: 'Verify your profile photo',
-                color: AppTheme.onlineGreen,
+                color: AppColors.onlineGreen,
                 onTap: () => _showVerificationDialog(context),
               ),
               _SafetyToolCard(
                 icon: Icons.security_rounded,
                 title: 'Account Security',
                 subtitle: 'Manage sessions and passwords',
-                color: const Color(0xFF9C27B0),
+                color: AppColors.violet,
                 onTap: () => _showAccountSecurity(context),
               ),
               _SafetyToolCard(
                 icon: Icons.privacy_tip_rounded,
                 title: 'Privacy Controls',
                 subtitle: 'Manage your visibility and data',
-                color: const Color(0xFF00BCD4),
+                color: AppColors.violet,
                 onTap: () => _showPrivacyControls(context),
               ),
               const SizedBox(height: 24),
@@ -254,7 +254,7 @@ class _SafetyCenterScreenState extends ConsumerState<SafetyCenterScreen> {
                 description:
                     'Verified profiles show a green badge. Request verification from matches.',
                 icon: Icons.verified_rounded,
-                color: AppTheme.onlineGreen,
+                color: AppColors.onlineGreen,
               ),
               _FeatureCard(
                 title: 'Trust Score',
@@ -268,14 +268,14 @@ class _SafetyCenterScreenState extends ConsumerState<SafetyCenterScreen> {
                 description:
                     'Location data is converted to geohash buckets — exact coordinates never shared.',
                 icon: Icons.location_on_rounded,
-                color: const Color(0xFF00BCD4),
+                color: AppColors.violet,
               ),
               _FeatureCard(
                 title: 'In-App Reporting',
                 description:
                     'Report any profile, message, or photo directly from the app.',
                 icon: Icons.flag_rounded,
-                color: Colors.red,
+                color: AppColors.errorRed,
               ),
               const SizedBox(height: 40),
             ],
@@ -300,120 +300,8 @@ class _SafetyCenterScreenState extends ConsumerState<SafetyCenterScreen> {
   void _showBlockedUsers(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => FutureBuilder<List<String>>(
-        future: _blockedUserIds(),
-        builder: (context, snapshot) {
-          final blocked = snapshot.data ?? const <String>[];
-          return AlertDialog(
-            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-            title: Text(
-              'Blocked Users',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-            ),
-            content: snapshot.connectionState == ConnectionState.waiting
-                ? Center(
-                    child: CircularProgressIndicator(
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                  )
-                : snapshot.hasError
-                // A failed read must never be rendered as "you have not
-                // blocked anyone".
-                ? Text(
-                    'Could not load your blocked users.\n'
-                    '${snapshot.error}',
-                    style: TextStyle(color: Colors.redAccent),
-                  )
-                : blocked.isEmpty
-                ? Text(
-                    'No blocked users yet. Use the block button on any profile or in chat.',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  )
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${blocked.length} blocked',
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      SizedBox(height: 8),
-                      ...blocked.map(
-                        (id) => ListTile(
-                          title: Text(
-                            id,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                          ),
-                          trailing: IconButton(
-                            icon: Icon(
-                              Icons.lock_open_rounded,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
-                            ),
-                            onPressed: () async {
-                              try {
-                                await ref
-                                    .read(weekendProvider.notifier)
-                                    .unblockUser(id);
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('Unblocked: $id'),
-                                      backgroundColor: AppTheme.onlineGreen,
-                                    ),
-                                  );
-                                }
-                              } catch (e) {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: const Text(
-                                        'Could not unblock this user. '
-                                        'Please try again.',
-                                      ),
-                                      backgroundColor: Colors.red,
-                                    ),
-                                  );
-                                }
-                              }
-                            },
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(
-                  'Close',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
-      ),
+      builder: (context) => const _BlockedUsersDialog(),
     );
-  }
-
-  Future<List<String>> _blockedUserIds() async {
-    // Rethrows so the dialog can show "could not load" instead of an empty
-    // list that looks like "nobody is blocked".
-    final blocked = await ref
-        .read(weekendProvider.notifier)
-        .loadBlockedUserIds();
-    if (blocked.isEmpty) return [];
-    return blocked;
   }
 
   void _showReportDialog(BuildContext context) {
@@ -508,7 +396,7 @@ class _SafetyCenterScreenState extends ConsumerState<SafetyCenterScreen> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text('Report submitted: $reason'),
-                              backgroundColor: AppTheme.onlineGreen,
+                              backgroundColor: AppColors.onlineGreen,
                             ),
                           );
                         }
@@ -522,7 +410,7 @@ class _SafetyCenterScreenState extends ConsumerState<SafetyCenterScreen> {
                                 'Your report could not be submitted. '
                                 'Please try again.',
                               ),
-                              backgroundColor: Colors.red,
+                              backgroundColor: AppColors.errorRed,
                             ),
                           );
                         }
@@ -861,7 +749,7 @@ class _SafetyCenterScreenState extends ConsumerState<SafetyCenterScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? Colors.red : AppTheme.onlineGreen,
+        backgroundColor: isError ? AppColors.errorRed : AppColors.onlineGreen,
         duration: Duration(seconds: isError ? 5 : 3),
       ),
     );
@@ -1118,6 +1006,148 @@ class _FeatureCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Blocked-users dialog (Stateful so the list future is created once and
+/// refreshed explicitly after an unblock — the previous FutureBuilder
+/// recreated its future in build, refetching in a loop and never
+/// reflecting unblocks, and rendered raw user ids as row titles.)
+class _BlockedUsersDialog extends ConsumerStatefulWidget {
+  const _BlockedUsersDialog();
+
+  @override
+  ConsumerState<_BlockedUsersDialog> createState() =>
+      _BlockedUsersDialogState();
+}
+
+class _BlockedUsersDialogState extends ConsumerState<_BlockedUsersDialog> {
+  late Future<Map<String, String>> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = _load();
+  }
+
+  Future<Map<String, String>> _load() async {
+    final ids = await ref.read(weekendProvider.notifier).loadBlockedUserIds();
+    final byId = <String, String>{for (final id in ids) id: id};
+    if (ids.isEmpty) return byId;
+    final client = SupabaseConfig.client;
+    if (client != null) {
+      try {
+        final rows = await client
+            .from('profiles')
+            .select('id, display_name')
+            .inFilter('id', ids);
+        for (final row in rows as List) {
+          final id = row['id']?.toString();
+          final name = row['display_name']?.toString();
+          if (id != null && name != null && name.isNotEmpty) {
+            byId[id] = name;
+          }
+        }
+      } catch (_) {
+        // Names are a nicety; falling back to ids keeps unblock usable.
+      }
+    }
+    return byId;
+  }
+
+  Future<void> _unblock(String id, String label) async {
+    try {
+      await ref.read(weekendProvider.notifier).unblockUser(id);
+      if (!mounted) return;
+      setState(() => _future = _load());
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Unblocked: $label'),
+          backgroundColor: AppColors.onlineGreen,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not unblock this user. Please try again.'),
+          backgroundColor: AppColors.errorRed,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return FutureBuilder<Map<String, String>>(
+      future: _future,
+      builder: (context, snapshot) {
+        final blocked = snapshot.data ?? const <String, String>{};
+        return AlertDialog(
+          backgroundColor: theme.colorScheme.surfaceContainerHigh,
+          title: Text(
+            'Blocked Users',
+            style: TextStyle(color: theme.colorScheme.onSurface),
+          ),
+          content: snapshot.connectionState == ConnectionState.waiting
+              ? Center(
+                  child: CircularProgressIndicator(
+                    color: theme.colorScheme.primary,
+                  ),
+                )
+              : snapshot.hasError
+              ? Text(
+                  'Could not load your blocked users.\n${snapshot.error}',
+                  style: TextStyle(color: AppColors.errorRed),
+                )
+              : blocked.isEmpty
+              ? Text(
+                  'No blocked users yet. Use the block button on any profile or in chat.',
+                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${blocked.length} blocked',
+                      style: TextStyle(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    ...blocked.entries.map(
+                      (e) => ListTile(
+                        title: Text(
+                          e.value,
+                          style: TextStyle(color: theme.colorScheme.onSurface),
+                        ),
+                        trailing: TextButton.icon(
+                          icon: Icon(
+                            Icons.lock_open_rounded,
+                            color: theme.colorScheme.onSurfaceVariant,
+                            size: 18,
+                          ),
+                          label: const Text('Unblock'),
+                          onPressed: () => _unblock(e.key, e.value),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                'Close',
+                style: TextStyle(color: theme.colorScheme.primary),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

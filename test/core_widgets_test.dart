@@ -6,46 +6,54 @@ import 'package:weekend/core/widgets/atoms/weekend_chip.dart';
 import 'package:weekend/core/widgets/atoms/weekend_text_field.dart';
 import 'package:weekend/core/widgets/atoms/weekend_avatar.dart';
 import 'package:weekend/core/widgets/atoms/weekend_badge.dart';
-import 'package:weekend/core/widgets/molecules/discovery_card.dart';
 import 'package:weekend/core/widgets/molecules/swipe_action_bar.dart';
-import 'package:weekend/core/widgets/molecules/chat_message_bubble.dart';
-import 'package:weekend/core/widgets/molecules/chat_composer.dart';
-import 'package:weekend/core/widgets/molecules/match_celebration.dart';
-import 'package:weekend/core/widgets/molecules/filter_sheet.dart';
-import 'package:weekend/core/widgets/organisms/weekend_app_shell.dart';
 import 'package:weekend/core/widgets/organisms/weekend_dialog.dart';
-import 'package:weekend/core/widgets/organisms/weekend_glass_sheet.dart';
 
 void main() {
   testWidgets('WeekendButton renders correctly', (WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: WeekendButton(
-            label: 'Test',
-            onPressed: () {},
-          ),
+          body: WeekendButton(label: 'Test', onPressed: () {}),
         ),
       ),
     );
     expect(find.text('Test'), findsOneWidget);
+  });
+
+  testWidgets('WeekendButton expanded inside a Row does not throw', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Row(
+            children: [
+              const Expanded(child: Text('code')),
+              WeekendButton(label: 'Copy', onPressed: () {}),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Copy'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('WeekendChip renders correctly', (WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: WeekendChip(
-            label: 'Test',
-            onTap: () {},
-          ),
+          body: WeekendChip(label: 'Test', onTap: () {}),
         ),
       ),
     );
     expect(find.text('Test'), findsOneWidget);
   });
 
-  testWidgets('WeekendTextField renders correctly', (WidgetTester tester) async {
+  testWidgets('WeekendTextField renders correctly', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -62,9 +70,7 @@ void main() {
   testWidgets('WeekendAvatar renders correctly', (WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: WeekendAvatar(name: 'John Doe', radius: 24),
-        ),
+        home: Scaffold(body: WeekendAvatar(name: 'John Doe', radius: 24)),
       ),
     );
     expect(find.byType(WeekendAvatar), findsOneWidget);
@@ -72,11 +78,7 @@ void main() {
 
   testWidgets('WeekendBadge renders correctly', (WidgetTester tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: WeekendBadge.verified(),
-        ),
-      ),
+      MaterialApp(home: Scaffold(body: WeekendBadge.verified())),
     );
     expect(find.text('Verified'), findsOneWidget);
   });
@@ -96,7 +98,9 @@ void main() {
     expect(find.byType(SwipeActionBar), findsOneWidget);
   });
 
-  testWidgets('WeekendDialog confirmation renders', (WidgetTester tester) async {
+  testWidgets('WeekendDialog confirmation renders', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
@@ -106,8 +110,14 @@ void main() {
               title: 'Test',
               content: const Text('Content'),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-                FilledButton(onPressed: () => Navigator.pop(context), child: const Text('OK')),
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('OK'),
+                ),
               ],
             ),
             child: const Text('Open'),

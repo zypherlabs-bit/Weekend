@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'dart:ui' show ImageFilter;
 
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_radii.dart';
 
 /// Glass dialog shell for confirmations, destructive actions, errors, and success states.
 class WeekendDialog extends StatelessWidget {
@@ -132,9 +131,6 @@ class WeekendDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,

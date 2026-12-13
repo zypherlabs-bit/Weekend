@@ -99,7 +99,6 @@ class WeekendBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     final badgeColor = color ??
         (type == WeekendBadgeType.verified

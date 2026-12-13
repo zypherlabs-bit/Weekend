@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../../models/models.dart';
-import '../atoms/weekend_avatar.dart';
 import '../atoms/weekend_badge.dart';
 import '../atoms/weekend_chip.dart';
 import '../../../core/theme/app_colors.dart';
@@ -153,41 +152,22 @@ class _ProfileViewerSheetState extends State<ProfileViewerSheet> {
                     _buildActionButtons(theme, scheme),
                   ],
                 ),
-              );
-            },
-          );
-        },
-      );
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   Widget _buildHeader(ThemeData theme, ColorScheme scheme) {
-    final photos = widget.profile.photos;
-    final hasPhotos = photos.isNotEmpty;
     final ageDisplay = widget.profile.age > 0 ? widget.profile.age : null;
 
     return Column(
       children: [
-        if (hasPhotos) ...[
-          ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: CachedNetworkImage(
-              imageUrl: photos[_currentIndex],
-              height: 140,
-              width: double.infinity,
-              fit: BoxFit.cover,
-              placeholder: (context, url) => Container(
-                height: 140,
-                color: scheme.surfaceContainerHighest,
-              ),
-              errorWidget: (context, url, error) => Container(
-                height: 140,
-                color: scheme.surfaceContainerHighest,
-                child: const Icon(Icons.person_outline, size: 48),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
+        // No second copy of the current photo here: the PageView gallery
+        // above already shows it full-bleed (the duplicate 140dp banner
+        // repeated the same image directly under the fold).
         Row(
           children: [
             Expanded(

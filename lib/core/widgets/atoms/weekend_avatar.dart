@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../theme/app_colors.dart';
-import '../../theme/app_radii.dart';
 
 /// Profile avatar with fallback initials, loading/error states, and optional indicators.
 class WeekendAvatar extends StatelessWidget {
@@ -28,7 +27,6 @@ class WeekendAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     Widget avatar;
 

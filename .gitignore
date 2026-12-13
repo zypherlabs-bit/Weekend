@@ -83,3 +83,9 @@ assets/videos/source/
 #   python tool/readme_capture/render_readme_preview.py
 docs/readme/_preview.html
 
+# OpenCode development-provider credentials (never application runtime config)
+.opencode/.env
+.opencode/.env.local
+.opencode/*.local.json
+
+apk_analysis/

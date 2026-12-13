@@ -1,0 +1,1900 @@
+
+[22:25:45] Weekend local real-schema verification
+[22:25:45] Repository: E:\Projects\Weekend
+[22:25:46] psql: psql (PostgreSQL) 17.11
+[22:25:46] Database: weekend_local on 127.0.0.1:55432
+[22:25:46] Mode: disposable local PostgreSQL + PostGIS, no Supabase or production access
+[22:25:46] --- rebuild database ---
+[22:25:46] SQL: drop/create weekend_local
+ pg_terminate_backend 
+----------------------
+(0 rows)
+
+DROP DATABASE
+CREATE DATABASE
+[22:25:52] SQL: Supabase-compatible bootstrap
+DO
+GRANT ROLE
+psql:E:/Projects/Weekend/supabase/test/local/00_bootstrap.sql:40: NOTICE:  role "authenticator" has already been granted membership in role "anon" by role "postgres"
+psql:E:/Projects/Weekend/supabase/test/local/00_bootstrap.sql:40: NOTICE:  role "authenticator" has already been granted membership in role "authenticated" by role "postgres"
+psql:E:/Projects/Weekend/supabase/test/local/00_bootstrap.sql:40: NOTICE:  role "authenticator" has already been granted membership in role "service_role" by role "postgres"
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+CREATE SCHEMA
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE SCHEMA
+GRANT
+GRANT
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+GRANT
+DO
+psql:E:/Projects/Weekend/supabase/test/local/00_bootstrap.sql:218: WARNING:  "wal_level" is insufficient to publish logical changes
+HINT:  Set "wal_level" to "logical" before creating subscriptions.
+bootstrap: roles, auth, storage and realtime publication ready
+ postgres_version | available_postgis_version 
+------------------+---------------------------
+ 17.11            | 3.7.0
+(1 row)
+
+[22:25:55] --- replay migrations 001-038 ---
+[22:25:56] SQL: 001_initial_schema.sql
+CREATE EXTENSION
+CREATE EXTENSION
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+[22:26:06] SQL: 002_rls_policies.sql
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+[22:26:09] SQL: 003_database_functions.sql
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+[22:26:09] SQL: 004_storage_policies.sql
+INSERT 0 1
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+[22:26:10] SQL: 005_security_hardening.sql
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE FUNCTION
+DROP TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/005_security_hardening.sql:29: NOTICE:  trigger "on_verification_change" for relation "public.profiles" does not exist, skipping
+CREATE TRIGGER
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+psql:E:/Projects/Weekend/supabase/migrations/005_security_hardening.sql:59: NOTICE:  trigger "on_profile_column_protection" for relation "public.profiles" does not exist, skipping
+CREATE FUNCTION
+GRANT
+GRANT
+[22:26:10] SQL: replay compatibility before 006
+DROP FUNCTION
+DROP FUNCTION
+ALTER TABLE
+[22:26:11] SQL: 006_security_fixes.sql
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DROP TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/006_security_fixes.sql:442: NOTICE:  trigger "on_photo_moderation_change" for relation "public.profile_photos" does not exist, skipping
+CREATE TRIGGER
+DROP POLICY
+DROP POLICY
+psql:E:/Projects/Weekend/supabase/migrations/006_security_fixes.sql:452: NOTICE:  policy "plans are visible per privacy level" for relation "public.plans" does not exist, skipping
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+CREATE FUNCTION
+DROP TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/006_security_fixes.sql:527: NOTICE:  trigger "on_message_insert_rules" for relation "public.messages" does not exist, skipping
+CREATE TRIGGER
+REVOKE
+REVOKE
+GRANT
+GRANT
+DROP POLICY
+CREATE POLICY
+CREATE FUNCTION
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+[22:26:12] SQL: 007_advertisements_and_location.sql
+CREATE EXTENSION
+psql:E:/Projects/Weekend/supabase/migrations/007_advertisements_and_location.sql:7: NOTICE:  extension "uuid-ossp" already exists, skipping
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 1
+ALTER TABLE
+DO
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE FUNCTION
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/007_advertisements_and_location.sql:207: NOTICE:  trigger "ad_campaigns_updated_at_trigger" for relation "public.ad_campaigns" does not exist, skipping
+psql:E:/Projects/Weekend/supabase/migrations/007_advertisements_and_location.sql:213: NOTICE:  trigger "advertisements_updated_at_trigger" for relation "public.advertisements" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+DROP TRIGGER
+CREATE TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/007_advertisements_and_location.sql:219: NOTICE:  trigger "ad_config_updated_at_trigger" for relation "public.ad_config" does not exist, skipping
+[22:26:14] SQL: 008_advertisements_rls_and_functions.sql
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE FUNCTION
+GRANT
+CREATE FUNCTION
+GRANT
+CREATE FUNCTION
+GRANT
+[22:26:15] SQL: 009_account_deletion_service_role.sql
+CREATE FUNCTION
+GRANT
+[22:26:15] SQL: 010_realtime_and_notifications.sql
+DO
+DO
+CREATE POLICY
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/010_realtime_and_notifications.sql:64: NOTICE:  trigger "on_message_bump_unread" for relation "public.messages" does not exist, skipping
+psql:E:/Projects/Weekend/supabase/migrations/010_realtime_and_notifications.sql:81: NOTICE:  trigger "on_member_read_reset" for relation "public.conversation_members" does not exist, skipping
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/010_realtime_and_notifications.sql:165: NOTICE:  trigger "on_like_created" for relation "public.likes" does not exist, skipping
+CREATE FUNCTION
+DROP TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/010_realtime_and_notifications.sql:202: NOTICE:  trigger "on_message_notify" for relation "public.messages" does not exist, skipping
+CREATE TRIGGER
+[22:26:17] SQL: 011_photo_visibility.sql
+CREATE FUNCTION
+DROP TRIGGER
+DROP TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/011_photo_visibility.sql:50: NOTICE:  trigger "enforce_photo_moderation_trigger" for relation "public.profile_photos" does not exist, skipping
+CREATE TRIGGER
+DROP FUNCTION
+DROP FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+[22:26:17] SQL: 012_profile_fields.sql
+ALTER TABLE
+psql:E:/Projects/Weekend/supabase/migrations/012_profile_fields.sql:14: NOTICE:  column "occupation" of relation "profiles" already exists, skipping
+psql:E:/Projects/Weekend/supabase/migrations/012_profile_fields.sql:14: NOTICE:  column "education" of relation "profiles" already exists, skipping
+psql:E:/Projects/Weekend/supabase/migrations/012_profile_fields.sql:14: NOTICE:  column "favorite_music" of relation "profiles" already exists, skipping
+psql:E:/Projects/Weekend/supabase/migrations/012_profile_fields.sql:14: NOTICE:  column "ideal_weekend" of relation "profiles" already exists, skipping
+GRANT
+GRANT
+[22:26:18] SQL: 013_plans_rls_recursion_fix.sql
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+GRANT
+GRANT
+DROP POLICY
+DROP POLICY
+psql:E:/Projects/Weekend/supabase/migrations/013_plans_rls_recursion_fix.sql:71: NOTICE:  policy "public plans are visible to authenticated users" for relation "public.plans" does not exist, skipping
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+[22:26:18] SQL: 014_social_media_policy.sql
+CREATE FUNCTION
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+GRANT
+COMMENT
+COMMENT
+psql:E:/Projects/Weekend/supabase/migrations/014_social_media_policy.sql:125: NOTICE:  trigger "validate_profile_bio_trigger" for relation "public.profiles" does not exist, skipping
+[22:26:19] SQL: 015_signup_profile_fields.sql
+UPDATE 0
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+[22:26:20] SQL: 016_user_settings_persisted_columns.sql
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+GRANT
+ALTER TABLE
+psql:E:/Projects/Weekend/supabase/migrations/016_user_settings_persisted_columns.sql:81: NOTICE:  constraint "user_settings_weekend_availability_shape" of relation "user_settings" does not exist, skipping
+ALTER TABLE
+[22:26:21] SQL: 017_referral_integrity.sql
+CREATE FUNCTION
+DO
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+[22:26:21] SQL: 018_edit_profile_live_fixes.sql
+GRANT
+GRANT
+ALTER TABLE
+DROP POLICY
+psql:E:/Projects/Weekend/supabase/migrations/018_edit_profile_live_fixes.sql:56: NOTICE:  policy "authenticated users can read interests" for relation "public.interests" does not exist, skipping
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+psql:E:/Projects/Weekend/supabase/migrations/018_edit_profile_live_fixes.sql:63: NOTICE:  policy "authenticated users can add interests" for relation "public.interests" does not exist, skipping
+psql:E:/Projects/Weekend/supabase/migrations/018_edit_profile_live_fixes.sql:70: NOTICE:  policy "authenticated users can link existing interests" for relation "public.interests" does not exist, skipping
+GRANT
+GRANT
+INSERT 0 1
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+[22:26:22] SQL: 019_weekend_availability_shape_fix.sql
+CREATE FUNCTION
+ALTER TABLE
+ALTER TABLE
+COMMENT
+[22:26:23] SQL: 020_orphan_profile_repair.sql
+CREATE FUNCTION
+REVOKE
+COMMENT
+INSERT 0 0
+INSERT 0 0
+DO
+CREATE FUNCTION
+COMMENT
+DROP TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+[22:26:24] SQL: 021_referral_code_on_insert.sql
+DO
+CREATE FUNCTION
+DROP TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/021_referral_code_on_insert.sql:106: NOTICE:  trigger "on_profile_referral_code" for relation "public.profiles" does not exist, skipping
+CREATE TRIGGER
+[22:26:24] SQL: 022_advanced_search.sql
+ALTER TABLE
+ALTER TABLE
+psql:E:/Projects/Weekend/supabase/migrations/022_advanced_search.sql:70: NOTICE:  constraint "profiles_smoking_check" of relation "profiles" does not exist, skipping
+ALTER TABLE
+ALTER TABLE
+psql:E:/Projects/Weekend/supabase/migrations/022_advanced_search.sql:74: NOTICE:  constraint "profiles_drinking_check" of relation "profiles" does not exist, skipping
+ALTER TABLE
+ALTER TABLE
+psql:E:/Projects/Weekend/supabase/migrations/022_advanced_search.sql:78: NOTICE:  constraint "profiles_exercise_check" of relation "profiles" does not exist, skipping
+ALTER TABLE
+ALTER TABLE
+psql:E:/Projects/Weekend/supabase/migrations/022_advanced_search.sql:82: NOTICE:  constraint "profiles_pets_check" of relation "profiles" does not exist, skipping
+ALTER TABLE
+ALTER TABLE
+psql:E:/Projects/Weekend/supabase/migrations/022_advanced_search.sql:86: NOTICE:  constraint "profiles_children_check" of relation "profiles" does not exist, skipping
+ALTER TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE VIEW
+REVOKE
+CREATE FUNCTION
+REVOKE
+DROP FUNCTION
+CREATE FUNCTION
+DROP FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+GRANT
+GRANT
+[22:26:25] SQL: 023_hard_filters_and_photo_minimum.sql
+psql:E:/Projects/Weekend/supabase/migrations/023_hard_filters_and_photo_minimum.sql:64: NOTICE:  column "height_cm" of relation "profiles" already exists, skipping
+psql:E:/Projects/Weekend/supabase/migrations/023_hard_filters_and_photo_minimum.sql:64: NOTICE:  column "languages" of relation "profiles" already exists, skipping
+psql:E:/Projects/Weekend/supabase/migrations/023_hard_filters_and_photo_minimum.sql:64: NOTICE:  column "smoking" of relation "profiles" already exists, skipping
+psql:E:/Projects/Weekend/supabase/migrations/023_hard_filters_and_photo_minimum.sql:64: NOTICE:  column "drinking" of relation "profiles" already exists, skipping
+psql:E:/Projects/Weekend/supabase/migrations/023_hard_filters_and_photo_minimum.sql:64: NOTICE:  column "exercise" of relation "profiles" already exists, skipping
+psql:E:/Projects/Weekend/supabase/migrations/023_hard_filters_and_photo_minimum.sql:64: NOTICE:  column "pets" of relation "profiles" already exists, skipping
+psql:E:/Projects/Weekend/supabase/migrations/023_hard_filters_and_photo_minimum.sql:64: NOTICE:  column "children" of relation "profiles" already exists, skipping
+psql:E:/Projects/Weekend/supabase/migrations/023_hard_filters_and_photo_minimum.sql:64: NOTICE:  column "prompts" of relation "profiles" already exists, skipping
+ALTER TABLE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/023_hard_filters_and_photo_minimum.sql:135: NOTICE:  trigger "on_photo_count_change" for relation "public.profile_photos" does not exist, skipping
+UPDATE 0
+CREATE FUNCTION
+REVOKE
+GRANT
+DROP FUNCTION
+psql:E:/Projects/Weekend/supabase/migrations/023_hard_filters_and_photo_minimum.sql:216: NOTICE:  function public.search_profiles(uuid,text[],pg_catalog.int4,pg_catalog.int4,pg_catalog.float8,text,text[],text[],text[],jsonb,text,pg_catalog.int4,pg_catalog.int4) does not exist, skipping
+CREATE FUNCTION
+REVOKE
+GRANT
+DROP FUNCTION
+CREATE FUNCTION
+GRANT
+GRANT
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+psql:E:/Projects/Weekend/supabase/migrations/023_hard_filters_and_photo_minimum.sql:688: NOTICE:  relation "idx_profiles_relationship_intent" already exists, skipping
+psql:E:/Projects/Weekend/supabase/migrations/023_hard_filters_and_photo_minimum.sql:691: NOTICE:  relation "idx_profiles_gender" already exists, skipping
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE FUNCTION
+REVOKE
+GRANT
+[22:26:26] SQL: 024_pin_search_path.sql
+DO
+DO
+[22:26:27] SQL: 025_profile_experience_and_mfa_recovery.sql
+CREATE EXTENSION
+ALTER TABLE
+COMMENT
+UPDATE 0
+CREATE INDEX
+CREATE TABLE
+INSERT 0 1
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+ALTER TABLE
+CREATE FUNCTION
+DROP TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/025_profile_experience_and_mfa_recovery.sql:138: NOTICE:  trigger "trg_sync_profile_photo_counters" for relation "public.profile_photos" does not exist, skipping
+CREATE TRIGGER
+UPDATE 0
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE INDEX
+CREATE FUNCTION
+REVOKE
+GRANT
+ALTER TABLE
+psql:E:/Projects/Weekend/supabase/migrations/025_profile_experience_and_mfa_recovery.sql:286: NOTICE:  constraint "profile_prompts_shape" of relation "profiles" does not exist, skipping
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+INSERT 0 47
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+REVOKE
+DROP POLICY
+psql:E:/Projects/Weekend/supabase/migrations/025_profile_experience_and_mfa_recovery.sql:389: NOTICE:  policy "mfa_recovery_codes_own_select" for relation "public.mfa_recovery_codes" does not exist, skipping
+CREATE POLICY
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+[22:26:28] SQL: 026_dating_platform_completion.sql
+DO
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+psql:E:/Projects/Weekend/supabase/migrations/026_dating_platform_completion.sql:107: NOTICE:  relation "idx_matches_user_a" already exists, skipping
+psql:E:/Projects/Weekend/supabase/migrations/026_dating_platform_completion.sql:109: NOTICE:  relation "idx_matches_user_b" already exists, skipping
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+psql:E:/Projects/Weekend/supabase/migrations/026_dating_platform_completion.sql:115: NOTICE:  relation "idx_conversations_match" already exists, skipping
+CREATE INDEX
+DO
+ALTER PUBLICATION
+ALTER PUBLICATION
+ALTER PUBLICATION
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+DROP TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/026_dating_platform_completion.sql:271: NOTICE:  trigger "on_block_created_unwind" for relation "public.blocks" does not exist, skipping
+psql:E:/Projects/Weekend/supabase/migrations/026_dating_platform_completion.sql:360: NOTICE:  trigger "on_like_rate_limit" for relation "public.likes" does not exist, skipping
+psql:E:/Projects/Weekend/supabase/migrations/026_dating_platform_completion.sql:366: NOTICE:  trigger "on_pass_rate_limit" for relation "public.passes" does not exist, skipping
+CREATE TRIGGER
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+DROP TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/026_dating_platform_completion.sql:429: NOTICE:  trigger "on_like_notify" for relation "public.likes" does not exist, skipping
+psql:E:/Projects/Weekend/supabase/migrations/026_dating_platform_completion.sql:474: NOTICE:  trigger "on_profile_completion_sync" for relation "public.profiles" does not exist, skipping
+CREATE TRIGGER
+DROP TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/026_dating_platform_completion.sql:480: NOTICE:  trigger "on_profile_completion_sync_insert" for relation "public.profiles" does not exist, skipping
+CREATE TRIGGER
+DROP FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+DROP POLICY
+REVOKE
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+DROP POLICY
+psql:E:/Projects/Weekend/supabase/migrations/026_dating_platform_completion.sql:1312: NOTICE:  trigger "on_interest_name_immutable" for relation "public.interests" does not exist, skipping
+psql:E:/Projects/Weekend/supabase/migrations/026_dating_platform_completion.sql:1358: NOTICE:  trigger "on_verification_verdict_protected" for relation "public.verification_requests" does not exist, skipping
+CREATE POLICY
+CREATE POLICY
+REVOKE
+REVOKE
+REVOKE
+GRANT
+GRANT
+UPDATE 0
+[22:26:30] SQL: 027_device_tokens_and_mode_queries.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+DROP FUNCTION
+psql:E:/Projects/Weekend/supabase/migrations/027_device_tokens_and_mode_queries.sql:76: NOTICE:  function public.get_nearby_profiles(uuid,pg_catalog.int4,pg_catalog.int4,pg_catalog.numeric,text,text[],pg_catalog.int4,pg_catalog.int4) does not exist, skipping
+CREATE FUNCTION
+REVOKE
+GRANT
+[22:26:31] SQL: 028_adult_only_enforcement.sql
+DO
+psql:E:/Projects/Weekend/supabase/migrations/028_adult_only_enforcement.sql:62: NOTICE:  Weekend age audit: 0 profile(s) under 18, 0 profile(s) with no date of birth.
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+DROP TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/028_adult_only_enforcement.sql:114: NOTICE:  trigger "on_adult_date_of_birth" for relation "public.profiles" does not exist, skipping
+psql:E:/Projects/Weekend/supabase/migrations/028_adult_only_enforcement.sql:150: NOTICE:  trigger "on_freeze_date_of_birth" for relation "public.profiles" does not exist, skipping
+CREATE TRIGGER
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+[22:26:32] SQL: 030_fix_advanced_search_score_type.sql
+CREATE FUNCTION
+REVOKE
+GRANT
+[22:26:32] SQL: 031_unified_discovery_entitlements_and_modes.sql
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+DROP POLICY
+psql:E:/Projects/Weekend/supabase/migrations/031_unified_discovery_entitlements_and_modes.sql:53: NOTICE:  policy "user_entitlements_select_own" for relation "public.user_entitlements" does not exist, skipping
+CREATE POLICY
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/031_unified_discovery_entitlements_and_modes.sql:88: NOTICE:  trigger "on_profile_insert_entitlements" for relation "public.profiles" does not exist, skipping
+INSERT 0 0
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+DROP POLICY
+CREATE POLICY
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+psql:E:/Projects/Weekend/supabase/migrations/031_unified_discovery_entitlements_and_modes.sql:202: NOTICE:  policy "spotlight_windows_select_own" for relation "public.spotlight_windows" does not exist, skipping
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+DROP POLICY
+psql:E:/Projects/Weekend/supabase/migrations/031_unified_discovery_entitlements_and_modes.sql:428: NOTICE:  policy "photo_impressions_select_own" for relation "public.photo_impressions" does not exist, skipping
+CREATE POLICY
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+DROP FUNCTION
+REVOKE
+GRANT
+DROP FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+ALTER TABLE
+ALTER TABLE
+[22:26:33] SQL: 032_like_priority_and_match_lifecycle.sql
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+DROP FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+ALTER FUNCTION
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+REVOKE
+GRANT
+psql:E:/Projects/Weekend/supabase/migrations/032_like_priority_and_match_lifecycle.sql:447: NOTICE:  trigger "on_message_first_settles_window" for relation "public.messages" does not exist, skipping
+DROP FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+DROP FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE TABLE
+ALTER TABLE
+DROP POLICY
+psql:E:/Projects/Weekend/supabase/migrations/032_like_priority_and_match_lifecycle.sql:884: NOTICE:  policy "opening_moves_select_own" for relation "public.opening_moves" does not exist, skipping
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+REVOKE
+GRANT
+psql:E:/Projects/Weekend/supabase/migrations/032_like_priority_and_match_lifecycle.sql:889: NOTICE:  policy "opening_moves_insert_own" for relation "public.opening_moves" does not exist, skipping
+psql:E:/Projects/Weekend/supabase/migrations/032_like_priority_and_match_lifecycle.sql:894: NOTICE:  policy "opening_moves_update_own" for relation "public.opening_moves" does not exist, skipping
+psql:E:/Projects/Weekend/supabase/migrations/032_like_priority_and_match_lifecycle.sql:900: NOTICE:  policy "opening_moves_delete_own" for relation "public.opening_moves" does not exist, skipping
+psql:E:/Projects/Weekend/supabase/migrations/032_like_priority_and_match_lifecycle.sql:945: NOTICE:  trigger "on_opening_move_validate" for relation "public.opening_moves" does not exist, skipping
+[22:26:34] SQL: 033_support_and_message_risk.sql
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+psql:E:/Projects/Weekend/supabase/migrations/033_support_and_message_risk.sql:33: NOTICE:  policy "support_tickets_select_own" for relation "public.support_tickets" does not exist, skipping
+psql:E:/Projects/Weekend/supabase/migrations/033_support_and_message_risk.sql:38: NOTICE:  policy "support_tickets_insert_own" for relation "public.support_tickets" does not exist, skipping
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+REVOKE
+GRANT
+ALTER TABLE
+psql:E:/Projects/Weekend/supabase/migrations/033_support_and_message_risk.sql:75: NOTICE:  trigger "on_support_ticket_validate" for relation "public.support_tickets" does not exist, skipping
+psql:E:/Projects/Weekend/supabase/migrations/033_support_and_message_risk.sql:105: NOTICE:  trigger "on_support_ticket_ack" for relation "public.support_tickets" does not exist, skipping
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/033_support_and_message_risk.sql:172: NOTICE:  trigger "on_message_risk_score" for relation "public.messages" does not exist, skipping
+[22:26:34] SQL: 034_fix_spotlight_lateral_alias.sql
+CREATE FUNCTION
+REVOKE
+GRANT
+[22:26:35] SQL: 035_search_profiles_legacy_overload_privacy_wrapper.sql
+CREATE FUNCTION
+REVOKE
+GRANT
+[22:26:35] SQL: 036_harden_helper_function_grants.sql
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+DROP FUNCTION
+GRANT
+GRANT
+psql:E:/Projects/Weekend/supabase/migrations/036_harden_helper_function_grants.sql:48: NOTICE:  function public.tmp_probe_dollar() does not exist, skipping
+[22:26:36] SQL: 037_notification_preferences.sql
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+[22:26:36] SQL: 038_security_advisor_remediation.sql
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:  Current grants on spatial_ref_sys:
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    PUBLIC: SELECT
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    service_role: INSERT
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    service_role: SELECT
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    service_role: UPDATE
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    service_role: DELETE
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    service_role: TRUNCATE
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    service_role: REFERENCES
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    service_role: TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    authenticated: INSERT
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    authenticated: SELECT
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    authenticated: UPDATE
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    authenticated: DELETE
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    authenticated: TRUNCATE
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    authenticated: REFERENCES
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    authenticated: TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    anon: INSERT
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    anon: SELECT
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    anon: UPDATE
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    anon: DELETE
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    anon: TRUNCATE
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    anon: REFERENCES
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    anon: TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    postgres: INSERT
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    postgres: SELECT
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    postgres: UPDATE
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    postgres: DELETE
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    postgres: TRUNCATE
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    postgres: REFERENCES
+psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    postgres: TRIGGER
+DO
+REVOKE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+REVOKE
+GRANT
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+REVOKE
+GRANT
+GRANT
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+DO
+DO
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+DO
+DO
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+[22:26:38] SQL: fixture
+DROP SCHEMA
+psql:E:/Projects/Weekend/supabase/test/local/10_fixture.sql:16: NOTICE:  schema "harness" does not exist, skipping
+CREATE SCHEMA
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+REVOKE
+GRANT
+GRANT
+INSERT 0 12
+UPDATE 10
+UPDATE 1
+UPDATE 1
+UPDATE 1
+UPDATE 1
+INSERT 0 40
+INSERT 0 2
+UPDATE 2
+INSERT 0 1
+INSERT 0 12
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+DO
+fixture: 12 identities, 10 activated profiles, A-B match/conversation/message, plans and safety data ready
+[22:26:42] SQL: pre-fix probes
+--- PRE-FIX: SEC-01 grants ---
+DO
+--- PRE-FIX: A reads B raw coordinates ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+--- PRE-FIX: A reports active B (F-022 reproduced) ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+pre-fix probes complete
+[22:26:43] --- REST pre-fix reproduction (039/040 not applied yet) ---
+[22:28:17] PostgREST ready (pid 792)
+[22:28:17] SQL: PostgREST schema reload
+NOTIFY
+[22:28:20] REST pre-fix A reads B coordinates -> HTTP 200 | [{"latitude":12.972,"longitude":77.595}]
+[22:28:20] PASS PRE-FIX REST SEC-01 reproduced (A reads B coordinates) (HTTP 200)
+[22:28:20] REST pre-fix anon reads coordinates -> HTTP 401 | {"code":"42501","details":null,"hint":null,"message":"permission denied for table profiles"}
+[22:28:20] PASS PRE-FIX REST anon already denied coordinates (HTTP 401)
+[22:28:20] REST pre-fix B reports C -> HTTP 400 | {"code":"P0001","details":null,"hint":null,"message":"Profile unavailable"}
+[22:28:20] PASS PRE-FIX REST F-022 reproduced (active report rejected) (HTTP 400)
+[22:28:20] --- apply 039 and 040 ---
+[22:28:20] SQL: 039_profile_coordinate_column_grants.sql
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+GRANT
+GRANT
+DO
+DO
+[22:28:20] SQL: 040_submit_report_target_eligibility.sql
+CREATE FUNCTION
+REVOKE
+GRANT
+COMMENT
+[22:28:20] SQL: after 040 / before 041 probes
+--- AFTER 040 / BEFORE 041: active B is reportable (040 fix) ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+--- AFTER 040 / BEFORE 041: expired-ban G is rejected (041 defect) ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+DO
+after-040 / pre-041 probe complete
+RESET
+DELETE 1
+[22:28:21] --- apply 041 and 042 ---
+[22:28:21] SQL: 041_auth_user_state_active_bans_only.sql
+CREATE VIEW
+COMMENT
+REVOKE
+DO
+[22:28:21] SQL: 042_discovery_ban_exclusion.sql
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+COMMENT
+COMMENT
+[22:28:21] --- idempotency: re-apply 039-042 ---
+[22:28:21] SQL: idempotency re-apply 039_profile_coordinate_column_grants.sql
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+GRANT
+GRANT
+DO
+DO
+[22:28:22] SQL: idempotency re-apply 040_submit_report_target_eligibility.sql
+CREATE FUNCTION
+REVOKE
+GRANT
+COMMENT
+[22:28:22] SQL: idempotency re-apply 041_auth_user_state_active_bans_only.sql
+CREATE VIEW
+COMMENT
+REVOKE
+DO
+[22:28:22] SQL: idempotency re-apply 042_discovery_ban_exclusion.sql
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+COMMENT
+COMMENT
+[22:28:23] SQL: PostgREST schema reload
+NOTIFY
+[22:28:24] --- REST post-fix verification ---
+[22:28:24] REST post-fix A reads B coordinates -> HTTP 403 | {"code":"42501","details":null,"hint":null,"message":"permission denied for table profiles"}
+[22:28:24] PASS POST-FIX REST SEC-01 (A denied coordinates) (HTTP 403)
+[22:28:24] REST post-fix A reads B public columns -> HTTP 200 | [{"display_name":"Account B","city":"Bengaluru"}]
+[22:28:24] PASS POST-FIX REST public columns still readable (HTTP 200)
+[22:28:24] REST post-fix anon reads coordinates -> HTTP 401 | {"code":"42501","details":null,"hint":null,"message":"permission denied for table profiles"}
+[22:28:24] PASS POST-FIX REST anon denied coordinates (HTTP 401)
+[22:28:24] REST post-fix B reports C -> HTTP 200 | {"submitted": true, "already_open": false}
+[22:28:24] PASS POST-FIX REST F-022 (active report accepted) (HTTP 200)
+[22:28:24] --- SQL suites on the fixed real schema ---
+[22:28:24] SQL: SEC-01 + F-022 + 041 assertions
+--- SEC-01: result-shape audit ---
+DO
+--- SEC-01: privilege checks ---
+DO
+--- SEC-01: authenticated cross-account reads ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+--- SEC-01: writes and RLS ---
+DO
+--- SEC-01: RPC ownership guards ---
+DO
+RESET
+--- SEC-01: anon is denied ---
+SET
+DO
+RESET
+--- SEC-01: owner write actually persisted ---
+DO
+--- F-022: active target accepted ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+DO
+DO
+ act 
+-----
+ 
+(1 row)
+
+DO
+ act 
+-----
+ 
+(1 row)
+
+DO
+--- 041: expired temporary ban is no longer permanent ---
+RESET
+DO
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+DO
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+--- F-022: anon denied ---
+SET
+DO
+RESET
+--- F-022: per-reporter rate limit ---
+DO
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+security suite complete
+[22:28:25] SQL: RLS / authorization matrix
+--- RLS: profiles ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+DO
+RESET
+--- RLS: likes and passes ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+--- RLS: matches and conversations ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+--- RLS: messages ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+DO
+RESET
+--- RLS: photos ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+DO
+RESET
+--- RLS: plans ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+INSERT 0 1
+--- RLS: settings, notifications, device tokens ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+--- RLS: interests ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+DO
+RESET
+RLS matrix complete
+[22:28:25] SQL: discovery safety / 042
+--- 042: banned/deleted/inactive accounts are absent from discovery ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+--- 042: a like cannot reach banned or deleted accounts ---
+DO
+RESET
+--- 042: elapsed ban is restored when the ban clears ---
+DO
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+UPDATE 1
+--- blocks are mutual in discovery ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+DO
+RESET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+ act 
+-----
+ 
+(1 row)
+
+DELETE 1
+DO
+RESET
+discovery safety suite complete
+[22:28:26] SQL: blocks / unmatch
+--- block unwinds the match, conversation, likes and passes ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+--- unblock restores visibility, not the match ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+--- a blocked target remains reportable (safety policy) ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+--- unmatch ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+block and unmatch suite complete
+[22:28:27] SQL: account deletion
+--- seed deletion-specific rows for K ---
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+DO
+--- ownership and authentication guards ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+DO
+RESET
+--- K deletes their own account (SQL step) ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+DO
+--- trusted Admin API step: auth.users delete cascades ---
+DELETE 1
+DO
+--- deleted account is unreachable afterwards ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+account deletion suite complete
+[22:28:27] SQL: aggregate summary
+--- result summary by section ---
+  section  | checks | passed | failed 
+-----------+--------+--------+--------
+ AFTER-040 |      3 |      3 |      0
+ BLOCKS    |     22 |     22 |      0
+ DELETION  |     27 |     27 |      0
+ DISCOVERY |     17 |     17 |      0
+ F-022     |     21 |     21 |      0
+ PRE-FIX   |      4 |      4 |      0
+ RLS       |     68 |     68 |      0
+ SEC-01    |     27 |     27 |      0
+ UNMATCH   |      6 |      6 |      0
+(9 rows)
+
+--- failed checks (must be empty) ---
+ section | name | detail 
+---------+------+--------
+(0 rows)
+
+DO
+LOCAL REAL-SCHEMA SUITE: PASS
+[22:28:28] LOCAL REAL-SCHEMA SUITE: PASS
+[22:28:28] Evidence: E:\Projects\Weekend\reports\phase_k\evidence\local_real_schema_suite.txt

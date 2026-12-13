@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
-import '../../../core/theme/app_radii.dart';
 
 /// Swipe action bar with Pass, Like, Super Like buttons and accessible alternatives.
 class SwipeActionBar extends StatelessWidget {

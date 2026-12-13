@@ -8,7 +8,11 @@ import '../../models/models.dart';
 import '../../services/ad_service.dart';
 import '../../repositories/ad_repository.dart';
 import '../../widgets/location_radius_filter.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/molecules/profile_viewer_sheet.dart';
 import '../../widgets/weekend_design_system.dart';
+import '../../widgets/weekend_states.dart';
 
 class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key});
@@ -79,6 +83,17 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
           Row(
             children: [
               IconButton(
+                tooltip: 'Search',
+                onPressed: () {
+                  context.push('/search');
+                },
+                icon: Icon(
+                  Icons.search_rounded,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              IconButton(
+                tooltip: 'Discovery filters',
                 onPressed: () {
                   _showFilters(context);
                 },
@@ -87,8 +102,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: WeekendSpacing.xs),
               IconButton(
+                tooltip: 'Location settings',
                 onPressed: () {
                   _showLocationSettings(context);
                 },
@@ -211,14 +227,44 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
     );
   }
 
+  /// Loading/error placeholder for a deck-backed preview section
+  /// (F-004/F-008); returns null when neither applies.
+  Widget? _deckPlaceholder(
+    WeekendState state, {
+    required IconData icon,
+    required String emptyMessage,
+  }) {
+    if (state.isLoadingDiscovery) {
+      return const SizedBox(
+        height: 120,
+        child: WeekendLoadingState(message: 'Loading profiles…'),
+      );
+    }
+    if (state.discoveryError != null) {
+      return const _EmptyPreview(
+        icon: Icons.cloud_off_rounded,
+        message: 'Could not load profiles. Open Discover to try again.',
+      );
+    }
+    if (state.deckProfiles.isEmpty) {
+      return _EmptyPreview(icon: icon, message: emptyMessage);
+    }
+    return null;
+  }
+
   Widget _buildNearbyPreview(BuildContext context) {
     final state = ref.watch(weekendProvider);
     final nearbyProfiles = state.deckProfiles.take(3).toList();
     if (nearbyProfiles.isEmpty) {
-      return const _EmptyPreview(
-        icon: Icons.place_rounded,
-        message: 'Enable location to discover people nearby',
-      );
+      return _deckPlaceholder(
+            state,
+            icon: Icons.place_rounded,
+            emptyMessage: 'Enable location to discover people nearby',
+          ) ??
+          const _EmptyPreview(
+            icon: Icons.place_rounded,
+            message: 'Enable location to discover people nearby',
+          );
     }
     return _ProfileHorizontalList(profiles: nearbyProfiles);
   }
@@ -234,10 +280,17 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
         .take(3)
         .toList();
     if (weekendProfiles.isEmpty) {
-      return const _EmptyPreview(
-        icon: Icons.calendar_today_rounded,
-        message: 'No plans yet. Be the first to set your weekend availability!',
-      );
+      return _deckPlaceholder(
+            state,
+            icon: Icons.calendar_today_rounded,
+            emptyMessage:
+                'No plans yet. Be the first to set your weekend availability!',
+          ) ??
+          const _EmptyPreview(
+            icon: Icons.calendar_today_rounded,
+            message:
+                'No plans yet. Be the first to set your weekend availability!',
+          );
     }
     return _ProfileHorizontalList(profiles: weekendProfiles);
   }
@@ -260,48 +313,89 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
         itemBuilder: (context, index) {
           final cp = crossed[index];
           final theme = Theme.of(context);
-          return Container(
-            width: 160,
-            margin: const EdgeInsets.only(right: 12),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(16),
-              image: const DecorationImage(
-                image: AssetImage('assets/images/placeholder_avatar.png'),
-                fit: BoxFit.cover,
-                colorFilter: ColorFilter.mode(Colors.black45, BlendMode.darken),
-              ),
-            ),
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.black.withValues(alpha: 0.7),
-                      Colors.transparent,
-                    ],
-                    begin: Alignment.bottomCenter,
-                    end: Alignment.topCenter,
-                  ),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '${cp.crossCount}x',
-                      style: const TextStyle(
-                        color: Color(0xFFFF9966),
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
+          final profile = cp.userProfile;
+          final photoUrl = (profile != null && profile.photos.isNotEmpty)
+              ? profile.photos.first
+              : null;
+          return Semantics(
+            button: profile != null,
+            label: profile != null
+                ? 'View ${profile.name}\'s profile, crossed ${cp.crossCount} times'
+                : 'Crossed ${cp.crossCount} times',
+            child: GestureDetector(
+              onTap: profile == null
+                  ? null
+                  : () => showModalBottomSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (sheetContext) =>
+                          ProfileViewerSheet(profile: profile),
                     ),
-                    Text(
-                      'crossed',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.6),
-                        fontSize: 10,
+              child: Container(
+                width: 160,
+                margin: const EdgeInsets.only(right: 12),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(16),
+                  image: photoUrl != null
+                      ? DecorationImage(
+                          image: CachedNetworkImageProvider(photoUrl),
+                          fit: BoxFit.cover,
+                          colorFilter: const ColorFilter.mode(
+                            Colors.black45,
+                            BlendMode.darken,
+                          ),
+                        )
+                      : null,
+                ),
+                child: Stack(
+                  children: [
+                    if (photoUrl == null)
+                      Center(
+                        child: Icon(
+                          Icons.person_rounded,
+                          size: 44,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Colors.black.withValues(alpha: 0.7),
+                              Colors.transparent,
+                            ],
+                            begin: Alignment.bottomCenter,
+                            end: Alignment.topCenter,
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${cp.crossCount}x',
+                              style: const TextStyle(
+                                color: AppColors.goldenPeach,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              'crossed',
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.6),
+                                fontSize: 10,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -318,10 +412,15 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
     final state = ref.watch(weekendProvider);
     final cityProfiles = state.deckProfiles.take(3).toList();
     if (cityProfiles.isEmpty) {
-      return const _EmptyPreview(
-        icon: Icons.location_city_rounded,
-        message: 'No profiles in your city yet',
-      );
+      return _deckPlaceholder(
+            state,
+            icon: Icons.location_city_rounded,
+            emptyMessage: 'No profiles in your city yet',
+          ) ??
+          const _EmptyPreview(
+            icon: Icons.location_city_rounded,
+            message: 'No profiles in your city yet',
+          );
     }
     return _ProfileHorizontalList(profiles: cityProfiles);
   }
@@ -417,6 +516,16 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
 class _ProfileHorizontalList extends StatelessWidget {
   final List<UserProfile> profiles;
   const _ProfileHorizontalList({required this.profiles});
+
+  void _openProfile(BuildContext context, UserProfile profile) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => ProfileViewerSheet(profile: profile),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -428,63 +537,72 @@ class _ProfileHorizontalList extends StatelessWidget {
         itemCount: profiles.length,
         itemBuilder: (context, index) {
           final profile = profiles[index];
-          return Container(
-            width: 150,
-            margin: const EdgeInsets.only(right: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              image: profile.photos.isNotEmpty
-                  ? DecorationImage(
-                      image: CachedNetworkImageProvider(profile.photos.first),
-                      fit: BoxFit.cover,
-                    )
-                  : null,
-              color: theme.colorScheme.surfaceContainerHighest,
-            ),
-            child: Stack(
-              children: [
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.black.withValues(alpha: 0.8),
-                          Colors.black.withValues(alpha: 0.3),
-                        ],
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
-                      ),
-                    ),
-                    child: Text(
-                      profile.name,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
+          return Semantics(
+            button: true,
+            label: 'View ${profile.name}\'s profile',
+            child: GestureDetector(
+              onTap: () => _openProfile(context, profile),
+              child: Container(
+                width: 150,
+                margin: const EdgeInsets.only(right: 12),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  image: profile.photos.isNotEmpty
+                      ? DecorationImage(
+                          image: CachedNetworkImageProvider(
+                            profile.photos.first,
+                          ),
+                          fit: BoxFit.cover,
+                        )
+                      : null,
+                  color: theme.colorScheme.surfaceContainerHighest,
                 ),
-                if (profile.isPhotoVerified)
-                  const Positioned(
-                    top: 8,
-                    right: 8,
-                    child: Icon(
-                      Icons.verified_rounded,
-                      size: 18,
-                      color: Color(0xFF4CAF50),
+                child: Stack(
+                  children: [
+                    Positioned(
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Colors.black.withValues(alpha: 0.8),
+                              Colors.black.withValues(alpha: 0.3),
+                            ],
+                            begin: Alignment.bottomCenter,
+                            end: Alignment.topCenter,
+                          ),
+                        ),
+                        child: Text(
+                          profile.name,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                     ),
-                  ),
-              ],
+                    if (profile.isPhotoVerified)
+                      const Positioned(
+                        top: 8,
+                        right: 8,
+                        child: Icon(
+                          Icons.verified_rounded,
+                          size: 18,
+                          color: AppColors.onlineGreen,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
           );
         },

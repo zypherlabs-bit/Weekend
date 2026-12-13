@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '../../repositories/auth_repository.dart';
+import '../../core/theme/app_colors.dart';
+import '../../widgets/weekend_states.dart';
 
 /// Settings -> Security -> Two-Factor Authentication (Supabase MFA TOTP).
 class MfaEnrollmentScreen extends StatefulWidget {
@@ -346,7 +348,7 @@ class _MfaEnrollmentScreenState extends State<MfaEnrollmentScreen> {
         title: const Text('Two-Factor Authentication'),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const WeekendLoadingState(message: 'Loading security settings…')
           : ListView(
               padding: const EdgeInsets.all(20),
               children: [
@@ -355,12 +357,12 @@ class _MfaEnrollmentScreenState extends State<MfaEnrollmentScreen> {
                     margin: const EdgeInsets.only(bottom: 12),
                     padding: EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.red.withValues(alpha: 0.12),
+                      color: AppColors.errorRed.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       _error!,
-                      style: const TextStyle(color: Colors.red),
+                      style: const TextStyle(color: AppColors.errorRed),
                     ),
                   ),
                 _statusCard(),
@@ -403,8 +405,8 @@ class _MfaEnrollmentScreenState extends State<MfaEnrollmentScreen> {
                   OutlinedButton(
                     onPressed: _working ? null : _disable,
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.red,
-                      side: const BorderSide(color: Colors.red),
+                      foregroundColor: AppColors.errorRed,
+                      side: const BorderSide(color: AppColors.errorRed),
                       minimumSize: const Size.fromHeight(52),
                     ),
                     child: const Text('Disable 2FA'),
@@ -499,7 +501,10 @@ class _MfaEnrollmentScreenState extends State<MfaEnrollmentScreen> {
                   const Text(
                     'Save these somewhere safe now. They are shown once and '
                     'cannot be displayed again. Each code works only once.',
-                    style: TextStyle(color: Colors.orangeAccent, fontSize: 11),
+                    style: TextStyle(
+                      color: AppColors.warningAmber,
+                      fontSize: 11,
+                    ),
                   ),
                 ],
               ),
@@ -522,14 +527,18 @@ class _MfaEnrollmentScreenState extends State<MfaEnrollmentScreen> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: (_mfaEnabled ? Colors.green : Colors.orange).withValues(
-                alpha: 0.15,
-              ),
+              color:
+                  (_mfaEnabled
+                          ? AppColors.successGreen
+                          : AppColors.warningAmber)
+                      .withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
             child: Icon(
               _mfaEnabled ? Icons.verified_user_rounded : Icons.lock_rounded,
-              color: _mfaEnabled ? Colors.green : Colors.orange,
+              color: _mfaEnabled
+                  ? AppColors.successGreen
+                  : AppColors.warningAmber,
             ),
           ),
           const SizedBox(width: 12),

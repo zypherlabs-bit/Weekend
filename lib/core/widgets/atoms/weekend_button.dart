@@ -83,10 +83,7 @@ class _WeekendButtonState extends State<WeekendButton> {
         decoration = BoxDecoration(
           borderRadius: WeekendRadius.mdRadius,
           color: Colors.transparent,
-          border: Border.all(
-            color: theme.colorScheme.primary,
-            width: 1.5,
-          ),
+          border: Border.all(color: theme.colorScheme.primary, width: 1.5),
         );
         break;
       case WeekendButtonVariant.destructive:
@@ -123,39 +120,50 @@ class _WeekendButtonState extends State<WeekendButton> {
               onHighlightChanged: (value) => setState(() => _pressed = value),
               child: Ink(
                 decoration: decoration,
-                child: Container(
-                  height: widget.height,
-                  width: widget.expanded ? double.infinity : widget.width,
-                  padding: const EdgeInsets.symmetric(horizontal: 22),
-                  alignment: Alignment.center,
-                  child: Row(
-                    mainAxisSize: widget.expanded
-                        ? MainAxisSize.max
-                        : MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (widget.loading)
-                        SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: foreground,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    // Guard against unbounded width (Row/horizontal scroll):
+                    // double.infinity would throw BoxConstraints forces an
+                    // infinite width. Fall back to shrink-wrap in that case.
+                    final bounded = constraints.maxWidth.isFinite;
+                    final fillWidth = widget.expanded && bounded;
+                    return Container(
+                      height: widget.height,
+                      width: fillWidth
+                          ? constraints.maxWidth
+                          : (widget.expanded ? null : widget.width),
+                      padding: const EdgeInsets.symmetric(horizontal: 22),
+                      alignment: Alignment.center,
+                      child: Row(
+                        mainAxisSize: fillWidth
+                            ? MainAxisSize.max
+                            : MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (widget.loading)
+                            SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: foreground,
+                              ),
+                            )
+                          else if (widget.icon != null)
+                            Icon(widget.icon, size: 20, color: foreground),
+                          if (widget.loading || widget.icon != null)
+                            const SizedBox(width: 10),
+                          Text(
+                            widget.label,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: foreground,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                        )
-                      else if (widget.icon != null)
-                        Icon(widget.icon, size: 20, color: foreground),
-                      if (widget.loading || widget.icon != null)
-                        const SizedBox(width: 10),
-                      Text(
-                        widget.label,
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: foreground,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
               ),
             ),

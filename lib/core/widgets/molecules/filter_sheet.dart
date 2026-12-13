@@ -328,9 +328,6 @@ class _FilterSheetState extends State<FilterSheet> {
   }
 
   Widget _buildLifestyleChips() {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-
     return Column(
       children: [
         _buildSingleChoiceRow('Smoking', ['Never', 'Social', 'Regular', 'Former', 'Prefer not to say'],

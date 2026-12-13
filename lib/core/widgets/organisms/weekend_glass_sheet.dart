@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:ui' show ImageFilter;
 
-import '../../../core/theme/app_radii.dart';
+import '../../../core/theme/app_colors.dart';
 
 /// Reusable modal bottom sheet with glass morphism, drag handling, and keyboard compatibility.
 class WeekendGlassSheet extends StatelessWidget {
@@ -30,9 +30,8 @@ class WeekendGlassSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
 
     final sheet = _GlassSheetContent(
       title: title,
@@ -41,10 +40,7 @@ class WeekendGlassSheet extends StatelessWidget {
     );
 
     if (reduceMotion) {
-      return SafeArea(
-        top: false,
-        child: sheet,
-      );
+      return SafeArea(top: false, child: sheet);
     }
 
     return SafeArea(
@@ -79,7 +75,7 @@ class _GlassSheetContent extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: isDark
-            ? const Color(0xFF120B1E).withValues(alpha: 0.95)
+            ? AppColors.darkBackgroundAlt.withValues(alpha: 0.95)
             : Colors.white.withValues(alpha: 0.95),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         border: Border(
@@ -109,7 +105,9 @@ class _GlassSheetContent extends StatelessWidget {
                 height: 4,
                 margin: const EdgeInsets.only(top: 12, bottom: 8),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.28),
+                  color: theme.colorScheme.onSurfaceVariant.withValues(
+                    alpha: 0.28,
+                  ),
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),
@@ -131,10 +129,7 @@ class _GlassSheetContent extends StatelessWidget {
                 ),
               ),
             ],
-            Padding(
-              padding: padding,
-              child: child,
-            ),
+            Padding(padding: padding, child: child),
           ],
         ),
       ),
@@ -158,10 +153,7 @@ Future<T?> showWeekendGlassSheet<T>({
     barrierColor: barrierColor ?? Colors.black.withValues(alpha: 0.5),
     isDismissible: isDismissible,
     enableDrag: true,
-    builder: (context) => WeekendGlassSheet(
-      title: title,
-      child: child,
-    ),
+    builder: (context) => WeekendGlassSheet(title: title, child: child),
   );
 }
 
@@ -182,7 +174,8 @@ class WeekendGlassSheetStrong extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
 
     final surface = Container(
       padding: padding,
@@ -192,12 +185,10 @@ class WeekendGlassSheetStrong extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            (isDark ? theme.colorScheme.surface : theme.colorScheme.surface).withValues(
-              alpha: (isDark ? 0.21 : 0.67).clamp(0.0, 1.0),
-            ),
-            (isDark ? theme.colorScheme.surface : theme.colorScheme.surface).withValues(
-              alpha: isDark ? 0.16 : 0.62,
-            ),
+            (isDark ? theme.colorScheme.surface : theme.colorScheme.surface)
+                .withValues(alpha: (isDark ? 0.21 : 0.67).clamp(0.0, 1.0)),
+            (isDark ? theme.colorScheme.surface : theme.colorScheme.surface)
+                .withValues(alpha: isDark ? 0.16 : 0.62),
           ],
         ),
         border: Border.all(

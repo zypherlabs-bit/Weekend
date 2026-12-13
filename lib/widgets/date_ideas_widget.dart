@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/theme/app_colors.dart';
 import '../models/models.dart';
 import '../providers/weekend_provider.dart';
 
@@ -274,7 +275,7 @@ class _DateIdeaCard extends StatelessWidget {
         gradient: LinearGradient(
           colors: [
             Theme.of(context).colorScheme.surfaceContainerHigh,
-            Color(0xFF282534),
+            AppColors.darkSurfaceVariant,
           ],
         ),
         borderRadius: BorderRadius.circular(16),

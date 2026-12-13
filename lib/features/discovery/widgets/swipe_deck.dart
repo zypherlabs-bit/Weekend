@@ -3,189 +3,42 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import '../../../theme/app_theme.dart';
+import '../../../core/theme/app_colors.dart';
+import 'swipe_profile.dart';
+import 'swipe_profile_card.dart';
 
-enum SwipeDirection { like, pass, superLike }
+// Re-exported for backwards compatibility: existing callers and tests
+// import these types from `swipe_deck.dart` (F-007 split).
+export 'swipe_profile.dart';
+export 'swipe_profile_card.dart'
+    show ProfileBadge, InterestChip, WeekendFilterChip, LoadingSkeleton;
 
-/// A single candidate shown in the discovery deck, enriched with the display
-/// fields the premium card needs.
-class SwipeProfile {
-  const SwipeProfile({
-    required this.id,
-    required this.name,
-    required this.age,
-    required this.photoUrls,
-    this.subtitle,
-    this.distanceDisplay,
-    this.city,
-    this.isPhotoVerified = false,
-    this.relationshipIntent,
-    this.interests = const [],
-  });
-
-  final String id;
-  final String name;
-  final int age;
-  final List<String> photoUrls;
-  final String? subtitle;
-  /// Privacy-safe distance label from the server (e.g. "12 km away", "Nearby").
-  /// Never raw coordinates.
-  final String? distanceDisplay;
-  final String? city;
-  final bool isPhotoVerified;
-  final String? relationshipIntent;
-  final List<String> interests;
-}
-
-/// Verification / presence badge shown on the discovery card.
-class ProfileBadge extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  const ProfileBadge({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(WeekendRadius.pill),
-        border: Border.all(color: color.withValues(alpha: 0.45), width: 1),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: color),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.2,
-            ),
-          ),
-        ],
-      ),
-    );
+/// Decides the swipe direction for a finished drag, or `null` when the drag
+/// should snap back. Extracted as a pure function (F-007) so the threshold
+/// and velocity rules can be unit-tested without pumping the deck.
+///
+/// A drag counts when it travelled at least 120dp or flung at at least
+/// 700dp/s. When both are present the displacement decides, unless it is
+/// negligible (20dp or less), in which case the fling direction decides.
+SwipeDirection? swipeDirectionForDrag({
+  required double dragDx,
+  required double velocityPxPerSecond,
+}) {
+  const swipeThreshold = 120.0;
+  const velocityThreshold = 700.0;
+  if (dragDx.abs() < swipeThreshold &&
+      velocityPxPerSecond.abs() < velocityThreshold) {
+    return null;
   }
+  final intended = dragDx.abs() > 20 ? dragDx : velocityPxPerSecond;
+  return intended > 0 ? SwipeDirection.like : SwipeDirection.pass;
 }
 
-/// Interest chip shown on the discovery card.
-class InterestChip extends StatelessWidget {
-  final String label;
-  const InterestChip({super.key, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.primary.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(WeekendRadius.pill),
-        border: Border.all(
-          color: theme.colorScheme.primary.withValues(alpha: 0.5),
-          width: 1,
-        ),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
-/// Filter chip used by Explore and the filter sheets.
-class WeekendFilterChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback? onTap;
-  const WeekendFilterChip({
-    super.key,
-    required this.label,
-    this.selected = false,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Semantics(
-      button: onTap != null,
-      selected: selected,
-      label: label,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(WeekendRadius.pill),
-          onTap: onTap,
-          child: AnimatedContainer(
-            duration: WeekendMotion.quick,
-            curve: WeekendMotion.curve,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-            decoration: BoxDecoration(
-              color: selected
-                  ? theme.colorScheme.primary.withValues(alpha: 0.16)
-                  : (theme.brightness == Brightness.dark
-                      ? Colors.white.withValues(alpha: 0.06)
-                      : Colors.white.withValues(alpha: 0.68)),
-              borderRadius: BorderRadius.circular(WeekendRadius.pill),
-              border: Border.all(
-                color: selected
-                    ? theme.colorScheme.primary.withValues(alpha: 0.55)
-                    : theme.colorScheme.outlineVariant.withValues(alpha: 0.55),
-              ),
-            ),
-            child: Text(
-              label,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: selected
-                    ? theme.colorScheme.primary
-                    : theme.colorScheme.onSurfaceVariant,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Loading skeleton shown while a discovery card's content resolves.
-class LoadingSkeleton extends StatelessWidget {
-  final double height;
-  final double width;
-  const LoadingSkeleton(
-      {super.key, this.height = 14, this.width = double.infinity});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      height: height,
-      width: width,
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(WeekendRadius.sm),
-      ),
-    );
-  }
-}
-
+/// The swipe deck. Fills whatever bounds it is given edge-to-edge: the
+/// active photograph covers the whole area, stacked previews peek from
+/// behind it, and Pass / Super Like / Like float over the photo's bottom
+/// edge. Horizontal pans swipe profiles; taps in the outer thirds page
+/// the active profile's photographs and a centre tap opens the profile.
 class SwipeDeck extends StatefulWidget {
   const SwipeDeck({
     super.key,
@@ -198,7 +51,7 @@ class SwipeDeck extends StatefulWidget {
   final List<SwipeProfile> profiles;
 
   final Future<bool> Function(SwipeProfile profile, SwipeDirection direction)
-      onAction;
+  onAction;
 
   final ValueChanged<SwipeProfile>? onProfileTap;
   final VoidCallback? onEmpty;
@@ -210,7 +63,6 @@ class SwipeDeck extends StatefulWidget {
 class _SwipeDeckState extends State<SwipeDeck>
     with SingleTickerProviderStateMixin {
   static const double _swipeThreshold = 120;
-  static const double _velocityThreshold = 700;
 
   late final AnimationController _controller;
   Animation<Offset>? _positionAnimation;
@@ -218,7 +70,16 @@ class _SwipeDeckState extends State<SwipeDeck>
   List<SwipeProfile> _queue = [];
   Offset _dragOffset = Offset.zero;
 
-  bool _busy = false;
+  /// Which photograph of the active profile is showing. Owned here (not in
+  /// the card) so tap zones can page photos without the pan gesture that
+  /// swipes profiles ever seeing those taps; reset whenever the active
+  /// profile changes.
+  int _photoIndex = 0;
+
+  /// True from the moment a swipe action starts until the card has either
+  /// left the deck (success) or settled back (failure). One flag only: the
+  /// previous pair let the action buttons re-enable during the failure
+  /// return animation while taps were still being ignored.
   bool _actionInProgress = false;
   String? _error;
 
@@ -233,8 +94,6 @@ class _SwipeDeckState extends State<SwipeDeck>
       vsync: this,
       duration: const Duration(milliseconds: 240),
     )..addListener(_handleAnimation);
-
-    _controller.addStatusListener(_handleAnimationStatus);
   }
 
   @override
@@ -244,10 +103,11 @@ class _SwipeDeckState extends State<SwipeDeck>
     final oldIds = oldWidget.profiles.map((p) => p.id).toList();
     final newIds = widget.profiles.map((p) => p.id).toList();
 
-    if (!_busy && !_actionInProgress && !_sameIds(oldIds, newIds)) {
+    if (!_actionInProgress && !_sameIds(oldIds, newIds)) {
       _queue = List.of(widget.profiles);
       _error = null;
       _dragOffset = Offset.zero;
+      _photoIndex = 0;
     }
 
     // Preload the next card's primary photo so the transition is instant.
@@ -262,6 +122,17 @@ class _SwipeDeckState extends State<SwipeDeck>
           context,
         );
       }
+    }
+
+    // Preload the neighbouring photograph of the active profile so paging
+    // is instant.
+    final active = _queue.isEmpty ? null : _queue.first;
+    if (active != null && active.photoUrls.length > 1) {
+      final neighbour = (_photoIndex + 1).clamp(0, active.photoUrls.length - 1);
+      precacheImage(
+        CachedNetworkImageProvider(active.photoUrls[neighbour]),
+        context,
+      );
     }
   }
 
@@ -280,7 +151,7 @@ class _SwipeDeckState extends State<SwipeDeck>
   }
 
   void _onPanUpdate(DragUpdateDetails details) {
-    if (_busy || _actionInProgress) return;
+    if (_actionInProgress) return;
 
     setState(() {
       _dragOffset += details.delta;
@@ -288,18 +159,47 @@ class _SwipeDeckState extends State<SwipeDeck>
     });
   }
 
-  void _onPanEnd(DragEndDetails details) {
-    if (_busy || _actionInProgress || _active == null) return;
+  /// Tap-to-page: the outer thirds page the active profile's photographs,
+  /// the centre opens the full profile. Delivered via `onTapUp`, so it only
+  /// fires when the gesture arena decides this was a tap - a pan that pages
+  /// photos can never also swipe the profile, and vice versa.
+  void _onTapUp(TapUpDetails details, double width) {
+    if (_actionInProgress) return;
+    final profile = _active;
+    if (profile == null) return;
 
-    final velocity = details.velocity.pixelsPerSecond.dx;
-    final dx = _dragOffset.dx;
-
-    SwipeDirection? direction;
-
-    if (dx.abs() >= _swipeThreshold || velocity.abs() >= _velocityThreshold) {
-      final intendedDx = dx.abs() > 20 ? dx : velocity;
-      direction = intendedDx > 0 ? SwipeDirection.like : SwipeDirection.pass;
+    if (profile.photoUrls.length > 1 && width > 0) {
+      final fraction = details.localPosition.dx / width;
+      if (fraction < 0.3) {
+        setState(() {
+          _photoIndex = (_photoIndex - 1).clamp(
+            0,
+            profile.photoUrls.length - 1,
+          );
+        });
+        return;
+      }
+      if (fraction > 0.7) {
+        setState(() {
+          _photoIndex = (_photoIndex + 1).clamp(
+            0,
+            profile.photoUrls.length - 1,
+          );
+        });
+        return;
+      }
     }
+
+    widget.onProfileTap?.call(profile);
+  }
+
+  void _onPanEnd(DragEndDetails details) {
+    if (_actionInProgress || _active == null) return;
+
+    final direction = swipeDirectionForDrag(
+      dragDx: _dragOffset.dx,
+      velocityPxPerSecond: details.velocity.pixelsPerSecond.dx,
+    );
 
     if (direction == null) {
       _animateTo(
@@ -315,10 +215,9 @@ class _SwipeDeckState extends State<SwipeDeck>
 
   Future<void> _performAction(SwipeDirection direction) async {
     final profile = _active;
-    if (profile == null || _busy || _actionInProgress) return;
+    if (profile == null || _actionInProgress) return;
 
     _actionInProgress = true;
-    _busy = true;
     _error = null;
 
     final screenWidth = MediaQuery.sizeOf(context).width;
@@ -350,9 +249,9 @@ class _SwipeDeckState extends State<SwipeDeck>
         }
 
         _dragOffset = Offset.zero;
+        _photoIndex = 0;
         _positionAnimation = null;
         _error = null;
-        _busy = false;
         _actionInProgress = false;
       });
 
@@ -361,7 +260,6 @@ class _SwipeDeckState extends State<SwipeDeck>
       }
     } else {
       setState(() {
-        _busy = false;
         _error = 'Could not save your action. Please try again.';
       });
 
@@ -398,15 +296,10 @@ class _SwipeDeckState extends State<SwipeDeck>
     }
   }
 
-  void _handleAnimationStatus(AnimationStatus status) {
-    // The swipe transaction is completed in _performAction.
-  }
-
   @override
   void dispose() {
     _controller
       ..removeListener(_handleAnimation)
-      ..removeStatusListener(_handleAnimationStatus)
       ..dispose();
     super.dispose();
   }
@@ -431,376 +324,171 @@ class _SwipeDeckState extends State<SwipeDeck>
       );
     }
 
-    return Column(
-      children: [
-        Expanded(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  if (_queue.length > 2)
-                    Positioned.fill(
-                      child: Padding(
-                        padding: const EdgeInsets.only(
-                          top: 20,
-                          left: 16,
-                          right: 16,
-                          bottom: 0,
-                        ),
-                        child: Transform.scale(
-                          scale: 0.9,
-                          child: _ProfileCard(profile: _queue[2], onTap: null),
-                        ),
-                      ),
-                    ),
-                  if (_queue.length > 1)
-                    Positioned.fill(
-                      child: Padding(
-                        padding: const EdgeInsets.only(
-                          top: 10,
-                          left: 8,
-                          right: 8,
-                          bottom: 0,
-                        ),
-                        child: Transform.scale(
-                          scale: 0.95,
-                          child: _ProfileCard(profile: _queue[1], onTap: null),
-                        ),
-                      ),
-                    ),
-
-                  Positioned.fill(
-                    child: GestureDetector(
-                      onPanUpdate: _onPanUpdate,
-                      onPanEnd: _onPanEnd,
-                      onTap: () => widget.onProfileTap?.call(_active!),
-                      child: Transform.translate(
-                        offset: _dragOffset,
-                        child: Transform.rotate(
-                          angle:
-                              (_dragOffset.dx /
-                                      math.max(constraints.maxWidth, 1)) *
-                                  0.32,
-                          child: Stack(
-                            children: [
-                              Positioned.fill(
-                                child: _ProfileCard(
-                                  profile: _active!,
-                                  onTap: null,
-                                ),
-                              ),
-
-                              if (_dragOffset.dx.abs() > 8)
-                                Positioned(
-                                  top: 36,
-                                  left: _dragOffset.dx > 0 ? 24 : null,
-                                  right: _dragOffset.dx < 0 ? 24 : null,
-                                  child: Opacity(
-                                    opacity:
-                                        (_dragOffset.dx.abs() / _swipeThreshold)
-                                            .clamp(0.0, 1.0),
-                                    child: Transform.rotate(
-                                      angle: _dragOffset.dx > 0 ? -0.15 : 0.15,
-                                      child: _SwipeLabel(
-                                        label: _dragOffset.dx > 0
-                                            ? 'LIKE'
-                                            : 'NOPE',
-                                        color: _dragOffset.dx > 0
-                                            ? AppTheme.onlineGreen
-                                            : AppTheme.errorRed,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
-
-        if (_error != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Text(
-              _error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-              textAlign: TextAlign.center,
-            ),
-          ),
-
-        const SizedBox(height: 12),
-
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _ActionButton(
-              icon: Icons.close_rounded,
-              color: Theme.of(context).colorScheme.error,
-              size: 60,
-              onPressed: _busy
-                  ? null
-                  : () => _performAction(SwipeDirection.pass),
-            ),
-            const SizedBox(width: 20),
-            _ActionButton(
-              icon: Icons.star_rounded,
-              color: Theme.of(context).colorScheme.primary,
-              size: 52,
-              onPressed: _busy
-                  ? null
-                  : () => _performAction(SwipeDirection.superLike),
-            ),
-            const SizedBox(width: 20),
-            _ActionButton(
-              icon: Icons.favorite_rounded,
-              color: AppTheme.sunsetCoral,
-              size: 72,
-              onPressed: _busy
-                  ? null
-                  : () => _performAction(SwipeDirection.like),
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 12),
-      ],
-    );
-  }
-}
-
-class _ProfileCard extends StatelessWidget {
-  const _ProfileCard({required this.profile, required this.onTap});
-
-  final SwipeProfile profile;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final imageUrl = profile.photoUrls.isEmpty ? null : profile.photoUrls.first;
-    final hasMultiplePhotos = profile.photoUrls.length > 1;
-    final ageDisplay = profile.age > 0 ? profile.age : null;
-
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(WeekendRadius.xl),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Stack(
+    // Full-bleed: the deck occupies every pixel it is given, and the
+    // action buttons float over the photograph near its bottom edge
+    // instead of taking layout space below it. The active card reserves
+    // [actionSpace] at its bottom so its info overlay clears the buttons.
+    const actionSpace = 104.0;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final topPadding = MediaQuery.paddingOf(context).top;
+        return Stack(
           fit: StackFit.expand,
           children: [
-            if (imageUrl != null)
-              CachedNetworkImage(
-                imageUrl: imageUrl,
-                fit: BoxFit.cover,
-                width: double.infinity,
-                height: double.infinity,
-                placeholder: (context, url) => Container(
-                  color: scheme.surfaceContainerHighest,
-                  child: const Icon(Icons.image_outlined, size: 48),
+            // Stacked previews peek out from behind the active photo via a
+            // slight scale/offset only - no inset, no card margin.
+            if (_queue.length > 2)
+              Positioned.fill(
+                child: Transform.translate(
+                  offset: const Offset(0, 18),
+                  child: Transform.scale(
+                    scale: 0.94,
+                    child: RepaintBoundary(
+                      child: SwipeProfileCard(
+                        profile: _queue[2],
+                        onTap: null,
+                        bottomInset: actionSpace,
+                      ),
+                    ),
+                  ),
                 ),
-                errorWidget: (context, url, error) => Container(
-                  color: scheme.surfaceContainerHighest,
-                  child: const Icon(Icons.person_outline, size: 48),
+              ),
+            if (_queue.length > 1)
+              Positioned.fill(
+                child: Transform.translate(
+                  offset: const Offset(0, 10),
+                  child: Transform.scale(
+                    scale: 0.97,
+                    child: RepaintBoundary(
+                      child: SwipeProfileCard(
+                        profile: _queue[1],
+                        onTap: null,
+                        bottomInset: actionSpace,
+                      ),
+                    ),
+                  ),
                 ),
-              )
-            else
-              Container(
-                color: scheme.surfaceContainerHighest,
-                child: const Icon(Icons.person_outline, size: 48),
               ),
 
-            // Bottom gradient scrim so text reads over the photo.
             Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Colors.black.withValues(alpha: 0.25),
-                      Colors.black.withValues(alpha: 0.75),
-                    ],
-                    stops: const [0.35, 0.62, 1.0],
+              child: GestureDetector(
+                onPanUpdate: _onPanUpdate,
+                onPanEnd: _onPanEnd,
+                onTapUp: (details) => _onTapUp(details, constraints.maxWidth),
+                child: Transform.translate(
+                  offset: _dragOffset,
+                  child: Transform.rotate(
+                    angle:
+                        (_dragOffset.dx / math.max(constraints.maxWidth, 1)) *
+                        0.32,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: SwipeProfileCard(
+                            profile: _active!,
+                            onTap: null,
+                            photoIndex: _photoIndex,
+                            bottomInset: actionSpace,
+                          ),
+                        ),
+
+                        if (_dragOffset.dx.abs() > 8)
+                          Positioned(
+                            top: topPadding + 64,
+                            left: _dragOffset.dx > 0 ? 24 : null,
+                            right: _dragOffset.dx < 0 ? 24 : null,
+                            child: Opacity(
+                              opacity: (_dragOffset.dx.abs() / _swipeThreshold)
+                                  .clamp(0.0, 1.0),
+                              child: Transform.rotate(
+                                angle: _dragOffset.dx > 0 ? -0.15 : 0.15,
+                                child: _SwipeLabel(
+                                  label: _dragOffset.dx > 0 ? 'LIKE' : 'NOPE',
+                                  color: _dragOffset.dx > 0
+                                      ? AppColors.onlineGreen
+                                      : AppColors.errorRed,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
 
-            // Top-left: verification badge.
-            if (profile.isPhotoVerified)
-              Positioned(
-                top: 16,
-                left: 16,
-                child: ProfileBadge(
-                  icon: Icons.verified_rounded,
-                  label: 'Verified',
-                  color: AppTheme.onlineGreen,
-                ),
-              ),
-
-            // Top-right: photo indicator (i/n) when multiple photos.
-            if (hasMultiplePhotos)
-              Positioned(
-                top: 16,
-                right: 16,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.45),
-                    borderRadius: BorderRadius.circular(WeekendRadius.pill),
-                  ),
-                  child: Text(
-                    '${1} / ${profile.photoUrls.length}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-
+            // Floating actions over the photograph, near its bottom edge.
+            // They live outside the dragged transform so they stay put (and
+            // stay tappable) while the card moves, and share the deck's
+            // single in-progress flag so repeated taps cannot double-fire.
             Positioned(
-              left: 20,
-              right: 20,
-              bottom: 22,
+              left: 0,
+              right: 0,
+              bottom: 16,
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '${profile.name}${ageDisplay != null ? ', $ageDisplay' : ''}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 26,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.4,
-                          ),
+                  if (_error != null) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.68),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        _error!,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
                         ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _ActionButton(
+                        icon: Icons.close_rounded,
+                        color: Theme.of(context).colorScheme.error,
+                        size: 60,
+                        onPressed: _actionInProgress
+                            ? null
+                            : () => _performAction(SwipeDirection.pass),
+                      ),
+                      const SizedBox(width: 20),
+                      _ActionButton(
+                        icon: Icons.star_rounded,
+                        color: Theme.of(context).colorScheme.primary,
+                        size: 52,
+                        onPressed: _actionInProgress
+                            ? null
+                            : () => _performAction(SwipeDirection.superLike),
+                      ),
+                      const SizedBox(width: 20),
+                      _ActionButton(
+                        icon: Icons.favorite_rounded,
+                        color: Colors.white,
+                        backgroundColor: AppColors.sunsetCoral,
+                        size: 72,
+                        onPressed: _actionInProgress
+                            ? null
+                            : () => _performAction(SwipeDirection.like),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  // Distance + city line.
-                  if (profile.distanceDisplay != null ||
-                      profile.city != null) ...[
-                    Row(
-                      children: [
-                        if (profile.distanceDisplay != null) ...[
-                          Icon(
-                            Icons.location_on_rounded,
-                            size: 13,
-                            color: Colors.white.withValues(alpha: 0.85),
-                          ),
-                          const SizedBox(width: 5),
-                          Flexible(
-                            child: Text(
-                              profile.distanceDisplay!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                        if (profile.city != null &&
-                            profile.distanceDisplay != null) ...[
-                          const SizedBox(width: 6),
-                          Text(
-                            '·',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.5),
-                              fontSize: 13,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                        ],
-                        if (profile.city != null) ...[
-                          Flexible(
-                            child: Text(
-                              profile.city!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                  // Relationship intent chip.
-                  if (profile.relationshipIntent != null &&
-                      profile.relationshipIntent!.isNotEmpty) ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: scheme.primary.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(WeekendRadius.pill),
-                        border: Border.all(
-                          color: scheme.primary.withValues(alpha: 0.5),
-                          width: 1,
-                        ),
-                      ),
-                      child: Text(
-                        profile.relationshipIntent!,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                  // Interest chips.
-                  if (profile.interests.isNotEmpty) ...[
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: profile.interests
-                          .take(4)
-                          .map(
-                            (interest) => InterestChip(label: interest),
-                          )
-                          .toList(),
-                    ),
-                  ],
                 ],
               ),
             ),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -838,6 +526,7 @@ class _ActionButton extends StatelessWidget {
     required this.color,
     required this.size,
     required this.onPressed,
+    this.backgroundColor,
   });
 
   final IconData icon;
@@ -845,10 +534,16 @@ class _ActionButton extends StatelessWidget {
   final double size;
   final VoidCallback? onPressed;
 
+  /// Filled treatment (Like): brand-coloured disc with a white icon, so it
+  /// reads as the primary action against Pass's plain surface disc.
+  final Color? backgroundColor;
+
   @override
   Widget build(BuildContext context) {
+    final enabled = onPressed != null;
     return Semantics(
       button: true,
+      enabled: enabled,
       label: icon == Icons.close_rounded
           ? 'Pass profile'
           : (icon == Icons.star_rounded
@@ -858,17 +553,17 @@ class _ActionButton extends StatelessWidget {
         width: size,
         height: size,
         child: Material(
-          color: Theme.of(context).colorScheme.surface,
+          color: backgroundColor ?? Theme.of(context).colorScheme.surface,
           shape: const CircleBorder(),
-          elevation: 5,
+          elevation: 6,
+          shadowColor: Colors.black.withValues(alpha: 0.35),
           child: InkWell(
             borderRadius: BorderRadius.circular(size / 2),
             onTap: onPressed,
             child: Center(
-              child: Icon(
-                icon,
-                color: color,
-                size: size * 0.48,
+              child: Opacity(
+                opacity: enabled ? 1 : 0.45,
+                child: Icon(icon, color: color, size: size * 0.48),
               ),
             ),
           ),

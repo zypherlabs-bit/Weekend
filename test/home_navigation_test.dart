@@ -6,31 +6,37 @@ import 'package:weekend/features/home/home_screen.dart';
 
 void main() {
   group('HomeScreen bottom navigation', () {
-    testWidgets('renders exactly five tabs: Discover, Explore, Likes, Chats, Profile', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(home: HomeScreen()),
-        ),
-      );
+    testWidgets(
+      'renders exactly five tabs: Discover, Likes, Matches, Chats, Profile',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          const ProviderScope(child: MaterialApp(home: HomeScreen())),
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      expect(find.text('Discover'), findsOneWidget);
-      expect(find.text('Explore'), findsOneWidget);
-      expect(find.text('Likes'), findsOneWidget);
-      expect(find.text('Chats'), findsOneWidget);
-      expect(find.text('Profile'), findsOneWidget);
-    });
+        final bar = tester.widget<BottomNavigationBar>(
+          find.byType(BottomNavigationBar),
+        );
+        expect(bar.items.map((item) => item.label), <String?>[
+          'Discover',
+          'Likes',
+          'Matches',
+          'Chats',
+          'Profile',
+        ]);
+        // Explore is no longer a tab (it stays reachable at /explore from
+        // Discover's filter sheet / empty state); a tab-width check keeps
+        // the empty state's own "Explore" button from masking this.
+        expect(bar.items.any((item) => item.label == 'Explore'), isFalse);
+      },
+    );
 
     testWidgets('does not render a Notifications/Alerts tab', (
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(home: HomeScreen()),
-        ),
+        const ProviderScope(child: MaterialApp(home: HomeScreen())),
       );
 
       await tester.pumpAndSettle();
@@ -43,9 +49,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(home: HomeScreen()),
-        ),
+        const ProviderScope(child: MaterialApp(home: HomeScreen())),
       );
 
       await tester.pumpAndSettle();

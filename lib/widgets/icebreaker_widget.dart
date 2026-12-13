@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/models.dart';
 import '../../repositories/icebreaker_repository.dart';
-import '../theme/app_theme.dart';
+import '../core/theme/app_colors.dart';
 
 /// A button that generates an icebreaker (AI conversation starter) for the
 /// current match and shows it in a bottom sheet.
@@ -113,7 +113,7 @@ class _IcebreakerButtonState extends ConsumerState<IcebreakerButton> {
                         content: Text(
                           'Tip copied to clipboard — paste it into the chat!',
                         ),
-                        backgroundColor: AppTheme.onlineGreen,
+                        backgroundColor: AppColors.onlineGreen,
                       ),
                     );
                   },

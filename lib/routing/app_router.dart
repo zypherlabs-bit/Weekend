@@ -104,8 +104,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Screens a visitor may legitimately see with no session. The splash is
       // deliberately NOT one of them: it must hand off to onboarding once the
       // session check finishes, otherwise the app would sit on it forever.
+      // Forgot-password must be reachable with no session (that is the
+      // only state in which it is needed); omitting it from this list
+      // bounced logged-out users tapping "Forgot password?" straight
+      // back to onboarding.
+      final isForgotPassword = location == '/forgot-password';
       final isGuestScreen =
-          isOnboarding || isAuth || isSignup || isConfirmEmail;
+          isOnboarding ||
+          isAuth ||
+          isSignup ||
+          isConfirmEmail ||
+          isForgotPassword;
       final isEntryScreen = isSplash || isGuestScreen;
 
       // Legacy links (?mode=signup) open the dedicated sign-up wizard.

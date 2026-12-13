@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../services/android_settings_intents.dart';
 import '../../services/notification_preferences.dart';
 import '../../services/notification_service.dart';
-import '../../theme/app_theme.dart';
+import '../../core/theme/app_colors.dart';
 
 /// Notification settings.
 ///
@@ -475,7 +475,7 @@ class _InfoRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: AppTheme.warningAmber),
+          Icon(icon, size: 20, color: AppColors.warningAmber),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -494,7 +494,7 @@ class _InfoRow extends StatelessWidget {
                     onPressed: onPressed,
                     style: TextButton.styleFrom(
                       padding: EdgeInsets.zero,
-                      minimumSize: const Size(0, 32),
+                      minimumSize: const Size(0, 48),
                     ),
                     child: Text(actionLabel!),
                   ),

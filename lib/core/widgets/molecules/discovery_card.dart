@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../../models/models.dart';
-import '../atoms/weekend_avatar.dart';
 import '../atoms/weekend_badge.dart';
 import '../atoms/weekend_chip.dart';
 import '../../../core/theme/app_colors.dart';
@@ -37,7 +36,6 @@ class DiscoveryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
     final imageUrl = profile.photos.isNotEmpty ? profile.photos[photoIndex] : null;
     final hasMultiplePhotos = profile.photos.length > 1;
     final ageDisplay = profile.age > 0 ? profile.age : null;

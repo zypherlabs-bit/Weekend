@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_radii.dart';
-
 /// Glass-styled text field with validation, error/helper messages, and password visibility.
 class WeekendTextField extends StatelessWidget {
   final TextEditingController? controller;

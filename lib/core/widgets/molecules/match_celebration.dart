@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../../models/models.dart';
-import '../atoms/weekend_avatar.dart';
 import '../atoms/weekend_button.dart'
     show WeekendButton, WeekendButtonVariant;
 import '../../../core/theme/app_colors.dart';

@@ -43,6 +43,12 @@ class WeekendChip extends StatelessWidget {
           child: AnimatedContainer(
             duration: AppMotion.quick,
             curve: AppMotion.curve,
+            // Interactive chips keep a 48dp tap target (F-010); display-only
+            // chips (onTap null) keep their compact visual size.
+            constraints: onTap != null
+                ? const BoxConstraints(minHeight: 48)
+                : null,
+            alignment: onTap != null ? Alignment.center : null,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             decoration: BoxDecoration(
               color: selected

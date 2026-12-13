@@ -3,8 +3,6 @@ import 'package:timeago/timeago.dart' as timeago;
 
 import '../../../models/models.dart';
 import '../atoms/weekend_avatar.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_radii.dart';
 
 /// Chat message bubble for incoming and outgoing messages.
 class ChatMessageBubble extends StatelessWidget {
@@ -16,6 +14,7 @@ class ChatMessageBubble extends StatelessWidget {
   final String? senderAvatarUrl;
   final VoidCallback? onLongPress;
   final VoidCallback? onRetry;
+  final VoidCallback? onTranslate;
 
   const ChatMessageBubble({
     super.key,
@@ -27,6 +26,7 @@ class ChatMessageBubble extends StatelessWidget {
     this.senderAvatarUrl,
     this.onLongPress,
     this.onRetry,
+    this.onTranslate,
   });
 
   @override
@@ -91,6 +91,42 @@ class ChatMessageBubble extends StatelessWidget {
                   height: 1.4,
                 ),
               ),
+              if (message.isTranslated && message.translatedText != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  message.translatedText!,
+                  style: TextStyle(
+                    color: isOutgoing
+                        ? scheme.onPrimary.withValues(alpha: 0.9)
+                        : scheme.primary,
+                    fontSize: 13,
+                    height: 1.35,
+                  ),
+                ),
+              ],
+              if (!isOutgoing &&
+                  !message.isTranslated &&
+                  message.translatedText == null &&
+                  onTranslate != null) ...[
+                const SizedBox(height: 4),
+                GestureDetector(
+                  onTap: onTranslate,
+                  child: Semantics(
+                    button: true,
+                    label: 'Translate this message',
+                    child: Text(
+                      'Translate',
+                      style: TextStyle(
+                        color: isOutgoing
+                            ? scheme.onPrimary.withValues(alpha: 0.9)
+                            : scheme.primary,
+                        fontSize: 12,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
               if (message.riskFlags.isNotEmpty) ...[
                 const SizedBox(height: 6),
                 _buildRiskFlags(theme),

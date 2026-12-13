@@ -9,6 +9,7 @@ class ChatComposer extends StatefulWidget {
   final VoidCallback? onAttach;
   final VoidCallback? onVoice;
   final bool sending;
+  final bool enabled;
   final String? hintText;
   final int maxLength;
   final FocusNode? focusNode;
@@ -20,6 +21,7 @@ class ChatComposer extends StatefulWidget {
     this.onAttach,
     this.onVoice,
     this.sending = false,
+    this.enabled = true,
     this.hintText = 'Message',
     this.maxLength = 2000,
     this.focusNode,
@@ -62,6 +64,7 @@ class _ChatComposerState extends State<ChatComposer> {
   }
 
   void _handleSend() {
+    if (!widget.enabled) return;
     final text = _controller.text.trim();
     if (text.isEmpty || widget.sending) return;
     widget.onSend?.call();
@@ -105,6 +108,7 @@ class _ChatComposerState extends State<ChatComposer> {
                 child: TextField(
                   controller: _controller,
                   focusNode: _focusNode,
+                  enabled: widget.enabled,
                   maxLines: null,
                   maxLength: widget.maxLength,
                   textCapitalization: TextCapitalization.sentences,

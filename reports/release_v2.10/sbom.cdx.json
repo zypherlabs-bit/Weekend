@@ -1,0 +1,3977 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-13T18:52:30.136Z",
+    "component": {
+      "type": "application",
+      "name": "Weekend",
+      "version": "2.10.0+24"
+    },
+    "tools": [
+      {
+        "vendor": "Weekend",
+        "name": "generate_sbom.mjs",
+        "version": "1.0.0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "@alloc/quick-lru",
+      "version": "5.3.0",
+      "purl": "pkg:npm/%40alloc/quick-lru@5.3.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@emnapi/runtime",
+      "version": "1.11.3",
+      "purl": "pkg:npm/%40emnapi/runtime@1.11.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/aix-ppc64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/aix-ppc64@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/android-arm64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/android-arm64@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/android-arm",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/android-arm@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/android-x64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/android-x64@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/darwin-arm64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/darwin-arm64@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/darwin-x64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/darwin-x64@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/freebsd-arm64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/freebsd-arm64@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/freebsd-x64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/freebsd-x64@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/linux-arm64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-arm64@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/linux-arm",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-arm@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/linux-ia32",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-ia32@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/linux-loong64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-loong64@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/linux-mips64el",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-mips64el@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/linux-ppc64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-ppc64@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/linux-riscv64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-riscv64@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/linux-s390x",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-s390x@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/linux-x64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-x64@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/netbsd-arm64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/netbsd-arm64@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/netbsd-x64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/netbsd-x64@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/openbsd-arm64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/openbsd-arm64@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/openbsd-x64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/openbsd-x64@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/openharmony-arm64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/openharmony-arm64@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/sunos-x64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/sunos-x64@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/win32-arm64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/win32-arm64@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/win32-ia32",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/win32-ia32@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/win32-x64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/win32-x64@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@fontsource-variable/inter",
+      "version": "5.3.1",
+      "purl": "pkg:npm/%40fontsource-variable/inter@5.3.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@fontsource-variable/manrope",
+      "version": "5.3.2",
+      "purl": "pkg:npm/%40fontsource-variable/manrope@5.3.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/colour",
+      "version": "1.1.0",
+      "purl": "pkg:npm/%40img/colour@1.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-darwin-arm64",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-darwin-arm64@0.35.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-darwin-x64",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-darwin-x64@0.35.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-freebsd-wasm32",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-freebsd-wasm32@0.35.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-libvips-darwin-arm64",
+      "version": "1.3.5",
+      "purl": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.5",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-libvips-darwin-x64",
+      "version": "1.3.5",
+      "purl": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.5",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-libvips-linux-arm64",
+      "version": "1.3.5",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.5",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-libvips-linux-arm",
+      "version": "1.3.5",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-arm@1.3.5",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-libvips-linux-ppc64",
+      "version": "1.3.5",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.5",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-libvips-linux-riscv64",
+      "version": "1.3.5",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.5",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-libvips-linux-s390x",
+      "version": "1.3.5",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.5",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-libvips-linux-x64",
+      "version": "1.3.5",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.5",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-libvips-linuxmusl-arm64",
+      "version": "1.3.5",
+      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.5",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-libvips-linuxmusl-x64",
+      "version": "1.3.5",
+      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.5",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-linux-arm64",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-linux-arm64@0.35.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-linux-arm",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-linux-arm@0.35.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-linux-ppc64",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-linux-ppc64@0.35.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-linux-riscv64",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-linux-riscv64@0.35.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-linux-s390x",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-linux-s390x@0.35.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-linux-x64",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-linux-x64@0.35.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-linuxmusl-arm64",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-linuxmusl-x64",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-wasm32",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-wasm32@0.35.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-webcontainers-wasm32",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-webcontainers-wasm32@0.35.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-win32-arm64",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-win32-arm64@0.35.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-win32-ia32",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-win32-ia32@0.35.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@img/sharp-win32-x64",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-win32-x64@0.35.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@jridgewell/gen-mapping",
+      "version": "0.3.13",
+      "purl": "pkg:npm/%40jridgewell/gen-mapping@0.3.13",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@jridgewell/remapping",
+      "version": "2.3.5",
+      "purl": "pkg:npm/%40jridgewell/remapping@2.3.5",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@jridgewell/resolve-uri",
+      "version": "3.1.3",
+      "purl": "pkg:npm/%40jridgewell/resolve-uri@3.1.3",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@jridgewell/sourcemap-codec",
+      "version": "1.6.0",
+      "purl": "pkg:npm/%40jridgewell/sourcemap-codec@1.6.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@jridgewell/trace-mapping",
+      "version": "0.3.31",
+      "purl": "pkg:npm/%40jridgewell/trace-mapping@0.3.31",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@next/env",
+      "version": "15.5.29",
+      "purl": "pkg:npm/%40next/env@15.5.29",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@next/swc-darwin-arm64",
+      "version": "15.5.29",
+      "purl": "pkg:npm/%40next/swc-darwin-arm64@15.5.29",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@next/swc-darwin-x64",
+      "version": "15.5.29",
+      "purl": "pkg:npm/%40next/swc-darwin-x64@15.5.29",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@next/swc-linux-arm64-gnu",
+      "version": "15.5.29",
+      "purl": "pkg:npm/%40next/swc-linux-arm64-gnu@15.5.29",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@next/swc-linux-arm64-musl",
+      "version": "15.5.29",
+      "purl": "pkg:npm/%40next/swc-linux-arm64-musl@15.5.29",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@next/swc-linux-x64-gnu",
+      "version": "15.5.29",
+      "purl": "pkg:npm/%40next/swc-linux-x64-gnu@15.5.29",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@next/swc-linux-x64-musl",
+      "version": "15.5.29",
+      "purl": "pkg:npm/%40next/swc-linux-x64-musl@15.5.29",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@next/swc-win32-arm64-msvc",
+      "version": "15.5.29",
+      "purl": "pkg:npm/%40next/swc-win32-arm64-msvc@15.5.29",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@next/swc-win32-x64-msvc",
+      "version": "15.5.29",
+      "purl": "pkg:npm/%40next/swc-win32-x64-msvc@15.5.29",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@nodable/entities",
+      "version": "3.1.0",
+      "purl": "pkg:npm/%40nodable/entities@3.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@pdf-lib/standard-fonts",
+      "version": "1.0.0",
+      "purl": "pkg:npm/%40pdf-lib/standard-fonts@1.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@pdf-lib/upng",
+      "version": "1.0.1",
+      "purl": "pkg:npm/%40pdf-lib/upng@1.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@playwright/test",
+      "version": "1.65.2",
+      "purl": "pkg:npm/%40playwright/test@1.65.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@reduxjs/toolkit",
+      "version": "2.16.0",
+      "purl": "pkg:npm/%40reduxjs/toolkit@2.16.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-android-arm-eabi",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-android-arm-eabi@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-android-arm64",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-android-arm64@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-android-x64",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-android-x64@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-darwin-arm64",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-darwin-arm64@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-darwin-x64",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-darwin-x64@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-freebsd-arm64",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-freebsd-arm64@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-freebsd-x64",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-freebsd-x64@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-linux-arm-gnueabihf",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-linux-arm-gnueabihf@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-linux-arm-musleabihf",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-linux-arm-musleabihf@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-linux-arm64-gnu",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-linux-arm64-gnu@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-linux-arm64-musl",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-linux-arm64-musl@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-linux-loong64-gnu",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-linux-loong64-gnu@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-linux-loong64-musl",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-linux-loong64-musl@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-linux-ppc64-gnu",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-linux-ppc64-gnu@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-linux-ppc64-musl",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-linux-ppc64-musl@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-linux-riscv64-gnu",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-linux-riscv64-gnu@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-linux-riscv64-musl",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-linux-riscv64-musl@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-linux-s390x-gnu",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-linux-s390x-gnu@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-linux-x64-gnu",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-linux-x64-gnu@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-linux-x64-musl",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-linux-x64-musl@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-openbsd-x64",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-openbsd-x64@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-openharmony-arm64",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-openharmony-arm64@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-win32-arm64-msvc",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-win32-arm64-msvc@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-win32-ia32-msvc",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-win32-ia32-msvc@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-win32-x64-gnu",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-win32-x64-gnu@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@rollup/rollup-win32-x64-msvc",
+      "version": "4.70.0",
+      "purl": "pkg:npm/%40rollup/rollup-win32-x64-msvc@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@standard-schema/spec",
+      "version": "1.1.0",
+      "purl": "pkg:npm/%40standard-schema/spec@1.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@standard-schema/utils",
+      "version": "0.3.0",
+      "purl": "pkg:npm/%40standard-schema/utils@0.3.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@swc/helpers",
+      "version": "0.5.15",
+      "purl": "pkg:npm/%40swc/helpers@0.5.15",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@tailwindcss/node",
+      "version": "4.3.5",
+      "purl": "pkg:npm/%40tailwindcss/node@4.3.5",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@tailwindcss/oxide-android-arm64",
+      "version": "4.3.5",
+      "purl": "pkg:npm/%40tailwindcss/oxide-android-arm64@4.3.5",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@tailwindcss/oxide-darwin-arm64",
+      "version": "4.3.5",
+      "purl": "pkg:npm/%40tailwindcss/oxide-darwin-arm64@4.3.5",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@tailwindcss/oxide-darwin-x64",
+      "version": "4.3.5",
+      "purl": "pkg:npm/%40tailwindcss/oxide-darwin-x64@4.3.5",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@tailwindcss/oxide-freebsd-x64",
+      "version": "4.3.5",
+      "purl": "pkg:npm/%40tailwindcss/oxide-freebsd-x64@4.3.5",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@tailwindcss/oxide-linux-arm-gnueabihf",
+      "version": "4.3.5",
+      "purl": "pkg:npm/%40tailwindcss/oxide-linux-arm-gnueabihf@4.3.5",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@tailwindcss/oxide-linux-arm64-gnu",
+      "version": "4.3.5",
+      "purl": "pkg:npm/%40tailwindcss/oxide-linux-arm64-gnu@4.3.5",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@tailwindcss/oxide-linux-arm64-musl",
+      "version": "4.3.5",
+      "purl": "pkg:npm/%40tailwindcss/oxide-linux-arm64-musl@4.3.5",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@tailwindcss/oxide-linux-x64-gnu",
+      "version": "4.3.5",
+      "purl": "pkg:npm/%40tailwindcss/oxide-linux-x64-gnu@4.3.5",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@tailwindcss/oxide-linux-x64-musl",
+      "version": "4.3.5",
+      "purl": "pkg:npm/%40tailwindcss/oxide-linux-x64-musl@4.3.5",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@tailwindcss/oxide-wasm32-wasi",
+      "version": "4.3.5",
+      "purl": "pkg:npm/%40tailwindcss/oxide-wasm32-wasi@4.3.5",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@tailwindcss/oxide-win32-arm64-msvc",
+      "version": "4.3.5",
+      "purl": "pkg:npm/%40tailwindcss/oxide-win32-arm64-msvc@4.3.5",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@tailwindcss/oxide-win32-x64-msvc",
+      "version": "4.3.5",
+      "purl": "pkg:npm/%40tailwindcss/oxide-win32-x64-msvc@4.3.5",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@tailwindcss/oxide",
+      "version": "4.3.5",
+      "purl": "pkg:npm/%40tailwindcss/oxide@4.3.5",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@tailwindcss/postcss",
+      "version": "4.3.5",
+      "purl": "pkg:npm/%40tailwindcss/postcss@4.3.5",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@types/adm-zip",
+      "version": "0.5.8",
+      "purl": "pkg:npm/%40types/adm-zip@0.5.8",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@types/chai",
+      "version": "5.2.3",
+      "purl": "pkg:npm/%40types/chai@5.2.3",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@types/d3-array",
+      "version": "3.2.2",
+      "purl": "pkg:npm/%40types/d3-array@3.2.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@types/d3-color",
+      "version": "3.1.3",
+      "purl": "pkg:npm/%40types/d3-color@3.1.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@types/d3-ease",
+      "version": "3.0.2",
+      "purl": "pkg:npm/%40types/d3-ease@3.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@types/d3-interpolate",
+      "version": "3.0.4",
+      "purl": "pkg:npm/%40types/d3-interpolate@3.0.4",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@types/d3-path",
+      "version": "3.1.1",
+      "purl": "pkg:npm/%40types/d3-path@3.1.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@types/d3-scale",
+      "version": "4.0.9",
+      "purl": "pkg:npm/%40types/d3-scale@4.0.9",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@types/d3-shape",
+      "version": "3.2.0",
+      "purl": "pkg:npm/%40types/d3-shape@3.2.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@types/d3-time",
+      "version": "3.0.4",
+      "purl": "pkg:npm/%40types/d3-time@3.0.4",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@types/d3-timer",
+      "version": "3.0.2",
+      "purl": "pkg:npm/%40types/d3-timer@3.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@types/debug",
+      "version": "4.1.13",
+      "purl": "pkg:npm/%40types/debug@4.1.13",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@types/deep-eql",
+      "version": "4.0.2",
+      "purl": "pkg:npm/%40types/deep-eql@4.0.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@types/diff",
+      "version": "7.0.2",
+      "purl": "pkg:npm/%40types/diff@7.0.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@types/estree-jsx",
+      "version": "1.0.5",
+      "purl": "pkg:npm/%40types/estree-jsx@1.0.5",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@types/estree",
+      "version": "1.0.11",
+      "purl": "pkg:npm/%40types/estree@1.0.11",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@types/hast",
+      "version": "3.0.5",
+      "purl": "pkg:npm/%40types/hast@3.0.5",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@types/mdast",
+      "version": "4.0.4",
+      "purl": "pkg:npm/%40types/mdast@4.0.4",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@types/ms",
+      "version": "2.1.0",
+      "purl": "pkg:npm/%40types/ms@2.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@types/node",
+      "version": "22.20.7",
+      "purl": "pkg:npm/%40types/node@22.20.7",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@types/react-dom",
+      "version": "19.3.0",
+      "purl": "pkg:npm/%40types/react-dom@19.3.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@types/react",
+      "version": "19.3.3",
+      "purl": "pkg:npm/%40types/react@19.3.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@types/unist",
+      "version": "3.0.3",
+      "purl": "pkg:npm/%40types/unist@3.0.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@types/use-sync-external-store",
+      "version": "0.0.6",
+      "purl": "pkg:npm/%40types/use-sync-external-store@0.0.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@ungap/structured-clone",
+      "version": "1.4.0",
+      "purl": "pkg:npm/%40ungap/structured-clone@1.4.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "@vitest/expect",
+      "version": "3.2.7",
+      "purl": "pkg:npm/%40vitest/expect@3.2.7",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@vitest/mocker",
+      "version": "3.2.7",
+      "purl": "pkg:npm/%40vitest/mocker@3.2.7",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@vitest/pretty-format",
+      "version": "3.2.7",
+      "purl": "pkg:npm/%40vitest/pretty-format@3.2.7",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@vitest/runner",
+      "version": "3.2.7",
+      "purl": "pkg:npm/%40vitest/runner@3.2.7",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@vitest/snapshot",
+      "version": "3.2.7",
+      "purl": "pkg:npm/%40vitest/snapshot@3.2.7",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@vitest/spy",
+      "version": "3.2.7",
+      "purl": "pkg:npm/%40vitest/spy@3.2.7",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "@vitest/utils",
+      "version": "3.2.7",
+      "purl": "pkg:npm/%40vitest/utils@3.2.7",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "adm-zip",
+      "version": "0.6.1",
+      "purl": "pkg:npm/adm-zip@0.6.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "anynum",
+      "version": "1.0.1",
+      "purl": "pkg:npm/anynum@1.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "assertion-error",
+      "version": "2.0.1",
+      "purl": "pkg:npm/assertion-error@2.0.1",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "bail",
+      "version": "2.0.2",
+      "purl": "pkg:npm/bail@2.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "cac",
+      "version": "6.7.14",
+      "purl": "pkg:npm/cac@6.7.14",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "caniuse-lite",
+      "version": "1.0.30001830",
+      "purl": "pkg:npm/caniuse-lite@1.0.30001830",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "ccount",
+      "version": "2.0.1",
+      "purl": "pkg:npm/ccount@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "chai",
+      "version": "5.3.3",
+      "purl": "pkg:npm/chai@5.3.3",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "character-entities-html4",
+      "version": "2.1.0",
+      "purl": "pkg:npm/character-entities-html4@2.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "character-entities-legacy",
+      "version": "3.0.0",
+      "purl": "pkg:npm/character-entities-legacy@3.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "character-entities",
+      "version": "2.0.2",
+      "purl": "pkg:npm/character-entities@2.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "character-reference-invalid",
+      "version": "2.0.1",
+      "purl": "pkg:npm/character-reference-invalid@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "check-error",
+      "version": "2.1.3",
+      "purl": "pkg:npm/check-error@2.1.3",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "client-only",
+      "version": "0.0.1",
+      "purl": "pkg:npm/client-only@0.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "clsx",
+      "version": "2.1.1",
+      "purl": "pkg:npm/clsx@2.1.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "comma-separated-tokens",
+      "version": "2.0.3",
+      "purl": "pkg:npm/comma-separated-tokens@2.0.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "csstype",
+      "version": "3.2.4",
+      "purl": "pkg:npm/csstype@3.2.4",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-array",
+      "version": "3.2.5",
+      "purl": "pkg:npm/d3-array@3.2.5",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-color",
+      "version": "3.1.1",
+      "purl": "pkg:npm/d3-color@3.1.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-ease",
+      "version": "3.0.2",
+      "purl": "pkg:npm/d3-ease@3.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-format",
+      "version": "3.1.3",
+      "purl": "pkg:npm/d3-format@3.1.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-interpolate",
+      "version": "3.0.2",
+      "purl": "pkg:npm/d3-interpolate@3.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-path",
+      "version": "3.1.1",
+      "purl": "pkg:npm/d3-path@3.1.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-scale",
+      "version": "4.0.3",
+      "purl": "pkg:npm/d3-scale@4.0.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-shape",
+      "version": "3.2.1",
+      "purl": "pkg:npm/d3-shape@3.2.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-time-format",
+      "version": "4.1.1",
+      "purl": "pkg:npm/d3-time-format@4.1.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-time",
+      "version": "3.1.1",
+      "purl": "pkg:npm/d3-time@3.1.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-timer",
+      "version": "3.0.2",
+      "purl": "pkg:npm/d3-timer@3.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "debug",
+      "version": "4.4.3",
+      "purl": "pkg:npm/debug@4.4.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "decimal.js-light",
+      "version": "2.5.1",
+      "purl": "pkg:npm/decimal.js-light@2.5.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "decode-named-character-reference",
+      "version": "1.3.0",
+      "purl": "pkg:npm/decode-named-character-reference@1.3.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "deep-eql",
+      "version": "5.0.2",
+      "purl": "pkg:npm/deep-eql@5.0.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "dequal",
+      "version": "2.0.3",
+      "purl": "pkg:npm/dequal@2.0.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "detect-libc",
+      "version": "2.1.2",
+      "purl": "pkg:npm/detect-libc@2.1.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "devlop",
+      "version": "1.1.0",
+      "purl": "pkg:npm/devlop@1.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "diff",
+      "version": "8.0.4",
+      "purl": "pkg:npm/diff@8.0.4",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "enhanced-resolve",
+      "version": "5.27.2",
+      "purl": "pkg:npm/enhanced-resolve@5.27.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "es-module-lexer",
+      "version": "1.7.0",
+      "purl": "pkg:npm/es-module-lexer@1.7.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "es-toolkit",
+      "version": "1.53.2",
+      "purl": "pkg:npm/es-toolkit@1.53.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "esbuild",
+      "version": "0.28.2",
+      "purl": "pkg:npm/esbuild@0.28.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "escape-string-regexp",
+      "version": "5.0.0",
+      "purl": "pkg:npm/escape-string-regexp@5.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "estree-util-is-identifier-name",
+      "version": "3.0.0",
+      "purl": "pkg:npm/estree-util-is-identifier-name@3.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "estree-walker",
+      "version": "3.0.3",
+      "purl": "pkg:npm/estree-walker@3.0.3",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "eventemitter3",
+      "version": "5.0.4",
+      "purl": "pkg:npm/eventemitter3@5.0.4",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "expect-type",
+      "version": "1.4.0",
+      "purl": "pkg:npm/expect-type@1.4.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "extend",
+      "version": "3.0.2",
+      "purl": "pkg:npm/extend@3.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "fast-xml-builder",
+      "version": "1.3.2",
+      "purl": "pkg:npm/fast-xml-builder@1.3.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "fast-xml-parser",
+      "version": "5.12.1",
+      "purl": "pkg:npm/fast-xml-parser@5.12.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "fdir",
+      "version": "6.5.0",
+      "purl": "pkg:npm/fdir@6.5.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "fsevents",
+      "version": "2.3.3",
+      "purl": "pkg:npm/fsevents@2.3.3",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "graceful-fs",
+      "version": "4.2.12",
+      "purl": "pkg:npm/graceful-fs@4.2.12",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "hast-util-to-jsx-runtime",
+      "version": "2.3.7",
+      "purl": "pkg:npm/hast-util-to-jsx-runtime@2.3.7",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "hast-util-whitespace",
+      "version": "3.0.0",
+      "purl": "pkg:npm/hast-util-whitespace@3.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "html-url-attributes",
+      "version": "3.0.1",
+      "purl": "pkg:npm/html-url-attributes@3.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "immer",
+      "version": "11.2.14",
+      "purl": "pkg:npm/immer@11.2.14",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "inline-style-parser",
+      "version": "0.2.9",
+      "purl": "pkg:npm/inline-style-parser@0.2.9",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "internmap",
+      "version": "2.0.3",
+      "purl": "pkg:npm/internmap@2.0.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "is-alphabetical",
+      "version": "2.0.1",
+      "purl": "pkg:npm/is-alphabetical@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "is-alphanumerical",
+      "version": "2.0.1",
+      "purl": "pkg:npm/is-alphanumerical@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "is-decimal",
+      "version": "2.0.1",
+      "purl": "pkg:npm/is-decimal@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "is-hexadecimal",
+      "version": "2.0.1",
+      "purl": "pkg:npm/is-hexadecimal@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "is-plain-obj",
+      "version": "4.1.0",
+      "purl": "pkg:npm/is-plain-obj@4.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "is-unsafe",
+      "version": "2.0.3",
+      "purl": "pkg:npm/is-unsafe@2.0.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "jiti",
+      "version": "2.7.0",
+      "purl": "pkg:npm/jiti@2.7.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "jose",
+      "version": "6.3.0",
+      "purl": "pkg:npm/jose@6.3.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "js-tokens",
+      "version": "9.0.1",
+      "purl": "pkg:npm/js-tokens@9.0.1",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "lightningcss-android-arm64",
+      "version": "1.33.0",
+      "purl": "pkg:npm/lightningcss-android-arm64@1.33.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "lightningcss-darwin-arm64",
+      "version": "1.33.0",
+      "purl": "pkg:npm/lightningcss-darwin-arm64@1.33.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "lightningcss-darwin-x64",
+      "version": "1.33.0",
+      "purl": "pkg:npm/lightningcss-darwin-x64@1.33.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "lightningcss-freebsd-x64",
+      "version": "1.33.0",
+      "purl": "pkg:npm/lightningcss-freebsd-x64@1.33.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "lightningcss-linux-arm-gnueabihf",
+      "version": "1.33.0",
+      "purl": "pkg:npm/lightningcss-linux-arm-gnueabihf@1.33.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "lightningcss-linux-arm64-gnu",
+      "version": "1.33.0",
+      "purl": "pkg:npm/lightningcss-linux-arm64-gnu@1.33.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "lightningcss-linux-arm64-musl",
+      "version": "1.33.0",
+      "purl": "pkg:npm/lightningcss-linux-arm64-musl@1.33.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "lightningcss-linux-x64-gnu",
+      "version": "1.33.0",
+      "purl": "pkg:npm/lightningcss-linux-x64-gnu@1.33.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "lightningcss-linux-x64-musl",
+      "version": "1.33.0",
+      "purl": "pkg:npm/lightningcss-linux-x64-musl@1.33.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "lightningcss-win32-arm64-msvc",
+      "version": "1.33.0",
+      "purl": "pkg:npm/lightningcss-win32-arm64-msvc@1.33.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "lightningcss-win32-x64-msvc",
+      "version": "1.33.0",
+      "purl": "pkg:npm/lightningcss-win32-x64-msvc@1.33.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "lightningcss",
+      "version": "1.33.0",
+      "purl": "pkg:npm/lightningcss@1.33.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "longest-streak",
+      "version": "3.1.0",
+      "purl": "pkg:npm/longest-streak@3.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "loupe",
+      "version": "3.2.1",
+      "purl": "pkg:npm/loupe@3.2.1",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "lucide-react",
+      "version": "0.468.0",
+      "purl": "pkg:npm/lucide-react@0.468.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "magic-string",
+      "version": "1.4.5",
+      "purl": "pkg:npm/magic-string@1.4.5",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "markdown-table",
+      "version": "3.1.0",
+      "purl": "pkg:npm/markdown-table@3.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "mdast-util-find-and-replace",
+      "version": "3.0.5",
+      "purl": "pkg:npm/mdast-util-find-and-replace@3.0.5",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "mdast-util-from-markdown",
+      "version": "2.1.0",
+      "purl": "pkg:npm/mdast-util-from-markdown@2.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "mdast-util-gfm-autolink-literal",
+      "version": "2.1.2",
+      "purl": "pkg:npm/mdast-util-gfm-autolink-literal@2.1.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "mdast-util-gfm-footnote",
+      "version": "2.1.0",
+      "purl": "pkg:npm/mdast-util-gfm-footnote@2.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "mdast-util-gfm-strikethrough",
+      "version": "2.0.1",
+      "purl": "pkg:npm/mdast-util-gfm-strikethrough@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "mdast-util-gfm-table",
+      "version": "2.0.1",
+      "purl": "pkg:npm/mdast-util-gfm-table@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "mdast-util-gfm-task-list-item",
+      "version": "2.0.1",
+      "purl": "pkg:npm/mdast-util-gfm-task-list-item@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "mdast-util-gfm",
+      "version": "3.1.0",
+      "purl": "pkg:npm/mdast-util-gfm@3.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "mdast-util-mdx-expression",
+      "version": "2.0.1",
+      "purl": "pkg:npm/mdast-util-mdx-expression@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "mdast-util-mdx-jsx",
+      "version": "3.2.2",
+      "purl": "pkg:npm/mdast-util-mdx-jsx@3.2.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "mdast-util-mdxjs-esm",
+      "version": "2.0.1",
+      "purl": "pkg:npm/mdast-util-mdxjs-esm@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "mdast-util-phrasing",
+      "version": "4.1.0",
+      "purl": "pkg:npm/mdast-util-phrasing@4.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "mdast-util-to-hast",
+      "version": "13.2.2",
+      "purl": "pkg:npm/mdast-util-to-hast@13.2.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "mdast-util-to-markdown",
+      "version": "2.2.6",
+      "purl": "pkg:npm/mdast-util-to-markdown@2.2.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "mdast-util-to-string",
+      "version": "4.0.0",
+      "purl": "pkg:npm/mdast-util-to-string@4.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-core-commonmark",
+      "version": "2.0.4",
+      "purl": "pkg:npm/micromark-core-commonmark@2.0.4",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-extension-gfm-autolink-literal",
+      "version": "2.1.0",
+      "purl": "pkg:npm/micromark-extension-gfm-autolink-literal@2.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-extension-gfm-footnote",
+      "version": "2.1.0",
+      "purl": "pkg:npm/micromark-extension-gfm-footnote@2.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-extension-gfm-strikethrough",
+      "version": "2.1.0",
+      "purl": "pkg:npm/micromark-extension-gfm-strikethrough@2.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-extension-gfm-table",
+      "version": "2.1.2",
+      "purl": "pkg:npm/micromark-extension-gfm-table@2.1.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-extension-gfm-tagfilter",
+      "version": "2.0.0",
+      "purl": "pkg:npm/micromark-extension-gfm-tagfilter@2.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-extension-gfm-task-list-item",
+      "version": "2.1.0",
+      "purl": "pkg:npm/micromark-extension-gfm-task-list-item@2.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-extension-gfm",
+      "version": "3.0.0",
+      "purl": "pkg:npm/micromark-extension-gfm@3.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-factory-destination",
+      "version": "2.0.1",
+      "purl": "pkg:npm/micromark-factory-destination@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-factory-label",
+      "version": "2.0.1",
+      "purl": "pkg:npm/micromark-factory-label@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-factory-space",
+      "version": "2.1.0",
+      "purl": "pkg:npm/micromark-factory-space@2.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-factory-title",
+      "version": "2.0.1",
+      "purl": "pkg:npm/micromark-factory-title@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-factory-whitespace",
+      "version": "2.0.1",
+      "purl": "pkg:npm/micromark-factory-whitespace@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-util-character",
+      "version": "2.1.1",
+      "purl": "pkg:npm/micromark-util-character@2.1.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-util-chunked",
+      "version": "2.0.1",
+      "purl": "pkg:npm/micromark-util-chunked@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-util-classify-character",
+      "version": "2.0.1",
+      "purl": "pkg:npm/micromark-util-classify-character@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-util-combine-extensions",
+      "version": "2.0.1",
+      "purl": "pkg:npm/micromark-util-combine-extensions@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-util-decode-numeric-character-reference",
+      "version": "2.0.2",
+      "purl": "pkg:npm/micromark-util-decode-numeric-character-reference@2.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-util-decode-string",
+      "version": "2.0.1",
+      "purl": "pkg:npm/micromark-util-decode-string@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-util-edit-map",
+      "version": "1.0.0",
+      "purl": "pkg:npm/micromark-util-edit-map@1.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-util-encode",
+      "version": "2.0.1",
+      "purl": "pkg:npm/micromark-util-encode@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-util-html-tag-name",
+      "version": "2.0.1",
+      "purl": "pkg:npm/micromark-util-html-tag-name@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-util-normalize-identifier",
+      "version": "2.0.1",
+      "purl": "pkg:npm/micromark-util-normalize-identifier@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-util-resolve-all",
+      "version": "2.0.1",
+      "purl": "pkg:npm/micromark-util-resolve-all@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-util-sanitize-uri",
+      "version": "2.0.1",
+      "purl": "pkg:npm/micromark-util-sanitize-uri@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-util-subtokenize",
+      "version": "2.1.0",
+      "purl": "pkg:npm/micromark-util-subtokenize@2.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-util-symbol",
+      "version": "2.0.1",
+      "purl": "pkg:npm/micromark-util-symbol@2.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark-util-types",
+      "version": "2.0.3",
+      "purl": "pkg:npm/micromark-util-types@2.0.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "micromark",
+      "version": "4.0.3",
+      "purl": "pkg:npm/micromark@4.0.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "ms",
+      "version": "2.1.3",
+      "purl": "pkg:npm/ms@2.1.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "nanoid",
+      "version": "3.3.20",
+      "purl": "pkg:npm/nanoid@3.3.20",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "next",
+      "version": "15.5.29",
+      "purl": "pkg:npm/next@15.5.29",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "pako",
+      "version": "1.0.11",
+      "purl": "pkg:npm/pako@1.0.11",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "parse-entities",
+      "version": "4.0.2",
+      "purl": "pkg:npm/parse-entities@4.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "path-expression-matcher",
+      "version": "1.6.2",
+      "purl": "pkg:npm/path-expression-matcher@1.6.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "pathe",
+      "version": "2.0.3",
+      "purl": "pkg:npm/pathe@2.0.3",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "pathval",
+      "version": "2.0.1",
+      "purl": "pkg:npm/pathval@2.0.1",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "pdf-lib",
+      "version": "1.17.1",
+      "purl": "pkg:npm/pdf-lib@1.17.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "picocolors",
+      "version": "1.1.1",
+      "purl": "pkg:npm/picocolors@1.1.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "picomatch",
+      "version": "4.0.7",
+      "purl": "pkg:npm/picomatch@4.0.7",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "playwright-core",
+      "version": "1.65.2",
+      "purl": "pkg:npm/playwright-core@1.65.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "playwright",
+      "version": "1.65.2",
+      "purl": "pkg:npm/playwright@1.65.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "postcss",
+      "version": "8.5.34",
+      "purl": "pkg:npm/postcss@8.5.34",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "property-information",
+      "version": "7.2.0",
+      "purl": "pkg:npm/property-information@7.2.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "react-dom",
+      "version": "19.2.3",
+      "purl": "pkg:npm/react-dom@19.2.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "react-is",
+      "version": "19.3.1",
+      "purl": "pkg:npm/react-is@19.3.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "react-markdown",
+      "version": "10.1.0",
+      "purl": "pkg:npm/react-markdown@10.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "react-redux",
+      "version": "9.3.1",
+      "purl": "pkg:npm/react-redux@9.3.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "react",
+      "version": "19.2.3",
+      "purl": "pkg:npm/react@19.2.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "recharts",
+      "version": "3.11.3",
+      "purl": "pkg:npm/recharts@3.11.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "redux-thunk",
+      "version": "3.1.0",
+      "purl": "pkg:npm/redux-thunk@3.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "redux",
+      "version": "5.0.1",
+      "purl": "pkg:npm/redux@5.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "remark-gfm",
+      "version": "4.0.1",
+      "purl": "pkg:npm/remark-gfm@4.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "remark-parse",
+      "version": "11.0.0",
+      "purl": "pkg:npm/remark-parse@11.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "remark-rehype",
+      "version": "11.1.2",
+      "purl": "pkg:npm/remark-rehype@11.1.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "remark-stringify",
+      "version": "11.0.0",
+      "purl": "pkg:npm/remark-stringify@11.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "reselect",
+      "version": "5.2.0",
+      "purl": "pkg:npm/reselect@5.2.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "rollup",
+      "version": "4.70.0",
+      "purl": "pkg:npm/rollup@4.70.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "scheduler",
+      "version": "0.27.0",
+      "purl": "pkg:npm/scheduler@0.27.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "semver",
+      "version": "7.8.6",
+      "purl": "pkg:npm/semver@7.8.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "server-only",
+      "version": "0.0.1",
+      "purl": "pkg:npm/server-only@0.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "sharp",
+      "version": "0.35.6",
+      "purl": "pkg:npm/sharp@0.35.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "siginfo",
+      "version": "2.0.0",
+      "purl": "pkg:npm/siginfo@2.0.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "source-map-js",
+      "version": "1.3.0",
+      "purl": "pkg:npm/source-map-js@1.3.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "space-separated-tokens",
+      "version": "2.0.2",
+      "purl": "pkg:npm/space-separated-tokens@2.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "stackback",
+      "version": "0.0.2",
+      "purl": "pkg:npm/stackback@0.0.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "std-env",
+      "version": "3.10.0",
+      "purl": "pkg:npm/std-env@3.10.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "stringify-entities",
+      "version": "4.0.5",
+      "purl": "pkg:npm/stringify-entities@4.0.5",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "strip-literal",
+      "version": "3.1.0",
+      "purl": "pkg:npm/strip-literal@3.1.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "strnum",
+      "version": "2.5.1",
+      "purl": "pkg:npm/strnum@2.5.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "style-to-object",
+      "version": "2.0.2",
+      "purl": "pkg:npm/style-to-object@2.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "styled-jsx",
+      "version": "5.1.6",
+      "purl": "pkg:npm/styled-jsx@5.1.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "tailwind-merge",
+      "version": "2.6.2",
+      "purl": "pkg:npm/tailwind-merge@2.6.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "tailwindcss",
+      "version": "4.3.5",
+      "purl": "pkg:npm/tailwindcss@4.3.5",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "tapable",
+      "version": "2.3.6",
+      "purl": "pkg:npm/tapable@2.3.6",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "tiny-invariant",
+      "version": "1.3.3",
+      "purl": "pkg:npm/tiny-invariant@1.3.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "tinybench",
+      "version": "2.9.0",
+      "purl": "pkg:npm/tinybench@2.9.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "tinyexec",
+      "version": "0.3.2",
+      "purl": "pkg:npm/tinyexec@0.3.2",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "tinyglobby",
+      "version": "0.2.17",
+      "purl": "pkg:npm/tinyglobby@0.2.17",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "tinypool",
+      "version": "1.1.1",
+      "purl": "pkg:npm/tinypool@1.1.1",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "tinyrainbow",
+      "version": "2.0.0",
+      "purl": "pkg:npm/tinyrainbow@2.0.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "tinyspy",
+      "version": "4.0.6",
+      "purl": "pkg:npm/tinyspy@4.0.6",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "trim-lines",
+      "version": "3.0.1",
+      "purl": "pkg:npm/trim-lines@3.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "trough",
+      "version": "2.2.0",
+      "purl": "pkg:npm/trough@2.2.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "tslib",
+      "version": "2.9.1",
+      "purl": "pkg:npm/tslib@2.9.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "typescript",
+      "version": "5.9.3",
+      "purl": "pkg:npm/typescript@5.9.3",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "undici-types",
+      "version": "6.21.0",
+      "purl": "pkg:npm/undici-types@6.21.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "unified",
+      "version": "11.0.5",
+      "purl": "pkg:npm/unified@11.0.5",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "unist-util-is",
+      "version": "6.0.1",
+      "purl": "pkg:npm/unist-util-is@6.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "unist-util-position",
+      "version": "5.0.0",
+      "purl": "pkg:npm/unist-util-position@5.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "unist-util-stringify-position",
+      "version": "4.0.0",
+      "purl": "pkg:npm/unist-util-stringify-position@4.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "unist-util-visit-parents",
+      "version": "6.1.0",
+      "purl": "pkg:npm/unist-util-visit-parents@6.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "unist-util-visit",
+      "version": "5.2.0",
+      "purl": "pkg:npm/unist-util-visit@5.2.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "use-sync-external-store",
+      "version": "1.7.0",
+      "purl": "pkg:npm/use-sync-external-store@1.7.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "vfile-message",
+      "version": "4.0.4",
+      "purl": "pkg:npm/vfile-message@4.0.4",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "vfile",
+      "version": "6.0.3",
+      "purl": "pkg:npm/vfile@6.0.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "victory-vendor",
+      "version": "38.1.1",
+      "purl": "pkg:npm/victory-vendor@38.1.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "vite-node",
+      "version": "3.2.4",
+      "purl": "pkg:npm/vite-node@3.2.4",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "vite",
+      "version": "7.3.8",
+      "purl": "pkg:npm/vite@7.3.8",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "vitest",
+      "version": "3.2.7",
+      "purl": "pkg:npm/vitest@3.2.7",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "why-is-node-running",
+      "version": "2.3.0",
+      "purl": "pkg:npm/why-is-node-running@2.3.0",
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "xml-naming",
+      "version": "0.3.1",
+      "purl": "pkg:npm/xml-naming@0.3.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "zod",
+      "version": "3.25.76",
+      "purl": "pkg:npm/zod@3.25.76",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "zwitch",
+      "version": "2.0.4",
+      "purl": "pkg:npm/zwitch@2.0.4",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "_flutterfire_internals",
+      "version": "1.3.59",
+      "purl": "pkg:pub/_flutterfire_internals@1.3.59",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "app_links",
+      "version": "7.0.0",
+      "purl": "pkg:pub/app_links@7.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "app_links_linux",
+      "version": "1.0.3",
+      "purl": "pkg:pub/app_links_linux@1.0.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "app_links_platform_interface",
+      "version": "2.0.2",
+      "purl": "pkg:pub/app_links_platform_interface@2.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "app_links_web",
+      "version": "1.0.4",
+      "purl": "pkg:pub/app_links_web@1.0.4",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "archive",
+      "version": "4.2.0",
+      "purl": "pkg:pub/archive@4.2.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "args",
+      "version": "2.7.0",
+      "purl": "pkg:pub/args@2.7.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "async",
+      "version": "2.13.1",
+      "purl": "pkg:pub/async@2.13.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "audioplayers",
+      "version": "6.7.1",
+      "purl": "pkg:pub/audioplayers@6.7.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "audioplayers_android",
+      "version": "5.2.1",
+      "purl": "pkg:pub/audioplayers_android@5.2.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "audioplayers_darwin",
+      "version": "6.4.0",
+      "purl": "pkg:pub/audioplayers_darwin@6.4.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "audioplayers_linux",
+      "version": "4.2.1",
+      "purl": "pkg:pub/audioplayers_linux@4.2.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "audioplayers_platform_interface",
+      "version": "7.1.1",
+      "purl": "pkg:pub/audioplayers_platform_interface@7.1.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "audioplayers_web",
+      "version": "5.2.1",
+      "purl": "pkg:pub/audioplayers_web@5.2.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "audioplayers_windows",
+      "version": "4.3.1",
+      "purl": "pkg:pub/audioplayers_windows@4.3.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "boolean_selector",
+      "version": "2.1.2",
+      "purl": "pkg:pub/boolean_selector@2.1.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "cached_network_image",
+      "version": "3.4.1",
+      "purl": "pkg:pub/cached_network_image@3.4.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "cached_network_image_platform_interface",
+      "version": "4.1.1",
+      "purl": "pkg:pub/cached_network_image_platform_interface@4.1.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "cached_network_image_web",
+      "version": "1.3.1",
+      "purl": "pkg:pub/cached_network_image_web@1.3.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "cbor",
+      "version": "6.5.1",
+      "purl": "pkg:pub/cbor@6.5.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "characters",
+      "version": "1.4.1",
+      "purl": "pkg:pub/characters@1.4.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "checked_yaml",
+      "version": "2.0.4",
+      "purl": "pkg:pub/checked_yaml@2.0.4",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "cli_util",
+      "version": "0.4.2",
+      "purl": "pkg:pub/cli_util@0.4.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "clock",
+      "version": "1.1.2",
+      "purl": "pkg:pub/clock@1.1.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "code_assets",
+      "version": "1.2.1",
+      "purl": "pkg:pub/code_assets@1.2.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "collection",
+      "version": "1.19.1",
+      "purl": "pkg:pub/collection@1.19.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "convert",
+      "version": "3.1.2",
+      "purl": "pkg:pub/convert@3.1.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "credential_manager",
+      "version": "5.1.0",
+      "purl": "pkg:pub/credential_manager@5.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "credential_manager_android",
+      "version": "4.1.0",
+      "purl": "pkg:pub/credential_manager_android@4.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "credential_manager_ios",
+      "version": "4.0.0",
+      "purl": "pkg:pub/credential_manager_ios@4.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "credential_manager_platform_interface",
+      "version": "4.0.0",
+      "purl": "pkg:pub/credential_manager_platform_interface@4.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "credential_manager_web",
+      "version": "2.3.0",
+      "purl": "pkg:pub/credential_manager_web@2.3.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "cross_file",
+      "version": "0.3.5+5",
+      "purl": "pkg:pub/cross_file@0.3.5+5",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "crypto",
+      "version": "3.0.7",
+      "purl": "pkg:pub/crypto@3.0.7",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "csslib",
+      "version": "1.0.2",
+      "purl": "pkg:pub/csslib@1.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "cupertino_icons",
+      "version": "1.0.9",
+      "purl": "pkg:pub/cupertino_icons@1.0.9",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "dart_jsonwebtoken",
+      "version": "3.4.1",
+      "purl": "pkg:pub/dart_jsonwebtoken@3.4.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "dbus",
+      "version": "0.7.15",
+      "purl": "pkg:pub/dbus@0.7.15",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "fake_async",
+      "version": "1.3.3",
+      "purl": "pkg:pub/fake_async@1.3.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "ffi",
+      "version": "2.2.0",
+      "purl": "pkg:pub/ffi@2.2.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "file",
+      "version": "7.0.1",
+      "purl": "pkg:pub/file@7.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "file_selector_linux",
+      "version": "0.9.4+1",
+      "purl": "pkg:pub/file_selector_linux@0.9.4+1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "file_selector_macos",
+      "version": "0.9.5+1",
+      "purl": "pkg:pub/file_selector_macos@0.9.5+1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "file_selector_platform_interface",
+      "version": "2.7.0",
+      "purl": "pkg:pub/file_selector_platform_interface@2.7.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "file_selector_windows",
+      "version": "0.9.3+6",
+      "purl": "pkg:pub/file_selector_windows@0.9.3+6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "firebase_core",
+      "version": "3.15.2",
+      "purl": "pkg:pub/firebase_core@3.15.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "firebase_core_platform_interface",
+      "version": "6.0.3",
+      "purl": "pkg:pub/firebase_core_platform_interface@6.0.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "firebase_core_web",
+      "version": "2.24.1",
+      "purl": "pkg:pub/firebase_core_web@2.24.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "firebase_messaging",
+      "version": "15.2.10",
+      "purl": "pkg:pub/firebase_messaging@15.2.10",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "firebase_messaging_platform_interface",
+      "version": "4.6.10",
+      "purl": "pkg:pub/firebase_messaging_platform_interface@4.6.10",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "firebase_messaging_web",
+      "version": "3.10.10",
+      "purl": "pkg:pub/firebase_messaging_web@3.10.10",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "fixnum",
+      "version": "1.1.1",
+      "purl": "pkg:pub/fixnum@1.1.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "flutter",
+      "version": "0.0.0",
+      "purl": "pkg:pub/flutter@0.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "flutter_cache_manager",
+      "version": "3.4.2",
+      "purl": "pkg:pub/flutter_cache_manager@3.4.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "flutter_launcher_icons",
+      "version": "0.14.4",
+      "purl": "pkg:pub/flutter_launcher_icons@0.14.4",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "flutter_lints",
+      "version": "5.0.0",
+      "purl": "pkg:pub/flutter_lints@5.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "flutter_local_notifications",
+      "version": "18.0.1",
+      "purl": "pkg:pub/flutter_local_notifications@18.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "flutter_local_notifications_linux",
+      "version": "5.0.0",
+      "purl": "pkg:pub/flutter_local_notifications_linux@5.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "flutter_local_notifications_platform_interface",
+      "version": "8.0.0",
+      "purl": "pkg:pub/flutter_local_notifications_platform_interface@8.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "flutter_plugin_android_lifecycle",
+      "version": "2.0.35",
+      "purl": "pkg:pub/flutter_plugin_android_lifecycle@2.0.35",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "flutter_riverpod",
+      "version": "2.6.1",
+      "purl": "pkg:pub/flutter_riverpod@2.6.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "flutter_secure_storage",
+      "version": "9.2.4",
+      "purl": "pkg:pub/flutter_secure_storage@9.2.4",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "flutter_secure_storage_linux",
+      "version": "1.2.3",
+      "purl": "pkg:pub/flutter_secure_storage_linux@1.2.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "flutter_secure_storage_macos",
+      "version": "3.1.3",
+      "purl": "pkg:pub/flutter_secure_storage_macos@3.1.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "flutter_secure_storage_platform_interface",
+      "version": "1.1.2",
+      "purl": "pkg:pub/flutter_secure_storage_platform_interface@1.1.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "flutter_secure_storage_web",
+      "version": "1.2.1",
+      "purl": "pkg:pub/flutter_secure_storage_web@1.2.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "flutter_secure_storage_windows",
+      "version": "3.1.2",
+      "purl": "pkg:pub/flutter_secure_storage_windows@3.1.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "flutter_test",
+      "version": "0.0.0",
+      "purl": "pkg:pub/flutter_test@0.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "flutter_web_plugins",
+      "version": "0.0.0",
+      "purl": "pkg:pub/flutter_web_plugins@0.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "functions_client",
+      "version": "2.7.1",
+      "purl": "pkg:pub/functions_client@2.7.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "geocoding",
+      "version": "3.0.0",
+      "purl": "pkg:pub/geocoding@3.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "geocoding_android",
+      "version": "3.3.1",
+      "purl": "pkg:pub/geocoding_android@3.3.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "geocoding_ios",
+      "version": "3.1.0",
+      "purl": "pkg:pub/geocoding_ios@3.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "geocoding_platform_interface",
+      "version": "3.2.0",
+      "purl": "pkg:pub/geocoding_platform_interface@3.2.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "geolocator",
+      "version": "13.0.4",
+      "purl": "pkg:pub/geolocator@13.0.4",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "geolocator_android",
+      "version": "4.6.2",
+      "purl": "pkg:pub/geolocator_android@4.6.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "geolocator_apple",
+      "version": "2.3.14",
+      "purl": "pkg:pub/geolocator_apple@2.3.14",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "geolocator_platform_interface",
+      "version": "4.3.0",
+      "purl": "pkg:pub/geolocator_platform_interface@4.3.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "geolocator_web",
+      "version": "4.1.4",
+      "purl": "pkg:pub/geolocator_web@4.1.4",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "geolocator_windows",
+      "version": "0.2.5",
+      "purl": "pkg:pub/geolocator_windows@0.2.5",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "go_router",
+      "version": "14.8.1",
+      "purl": "pkg:pub/go_router@14.8.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "gotrue",
+      "version": "2.27.2",
+      "purl": "pkg:pub/gotrue@2.27.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "gtk",
+      "version": "2.2.0",
+      "purl": "pkg:pub/gtk@2.2.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "hex",
+      "version": "0.2.0",
+      "purl": "pkg:pub/hex@0.2.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "hooks",
+      "version": "2.0.2",
+      "purl": "pkg:pub/hooks@2.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "html",
+      "version": "0.15.7",
+      "purl": "pkg:pub/html@0.15.7",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "http",
+      "version": "1.6.0",
+      "purl": "pkg:pub/http@1.6.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "http_parser",
+      "version": "4.1.2",
+      "purl": "pkg:pub/http_parser@4.1.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "image",
+      "version": "4.9.2",
+      "purl": "pkg:pub/image@4.9.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "image_picker",
+      "version": "1.2.3",
+      "purl": "pkg:pub/image_picker@1.2.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "image_picker_android",
+      "version": "0.8.13+17",
+      "purl": "pkg:pub/image_picker_android@0.8.13+17",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "image_picker_for_web",
+      "version": "3.1.1",
+      "purl": "pkg:pub/image_picker_for_web@3.1.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "image_picker_ios",
+      "version": "0.8.13+7",
+      "purl": "pkg:pub/image_picker_ios@0.8.13+7",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "image_picker_linux",
+      "version": "0.2.2",
+      "purl": "pkg:pub/image_picker_linux@0.2.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "image_picker_macos",
+      "version": "0.2.2+1",
+      "purl": "pkg:pub/image_picker_macos@0.2.2+1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "image_picker_platform_interface",
+      "version": "2.11.1",
+      "purl": "pkg:pub/image_picker_platform_interface@2.11.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "image_picker_windows",
+      "version": "0.2.2",
+      "purl": "pkg:pub/image_picker_windows@0.2.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "intl",
+      "version": "0.19.0",
+      "purl": "pkg:pub/intl@0.19.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "jni",
+      "version": "1.0.3",
+      "purl": "pkg:pub/jni@1.0.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "jni_flutter",
+      "version": "1.0.3",
+      "purl": "pkg:pub/jni_flutter@1.0.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "jni_util",
+      "version": "1.0.0",
+      "purl": "pkg:pub/jni_util@1.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "js",
+      "version": "0.6.7",
+      "purl": "pkg:pub/js@0.6.7",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "json_annotation",
+      "version": "4.9.0",
+      "purl": "pkg:pub/json_annotation@4.9.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "leak_tracker",
+      "version": "11.0.2",
+      "purl": "pkg:pub/leak_tracker@11.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "leak_tracker_flutter_testing",
+      "version": "3.0.10",
+      "purl": "pkg:pub/leak_tracker_flutter_testing@3.0.10",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "leak_tracker_testing",
+      "version": "3.0.2",
+      "purl": "pkg:pub/leak_tracker_testing@3.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "lints",
+      "version": "5.1.1",
+      "purl": "pkg:pub/lints@5.1.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "local_auth",
+      "version": "3.0.2",
+      "purl": "pkg:pub/local_auth@3.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "local_auth_android",
+      "version": "2.0.8",
+      "purl": "pkg:pub/local_auth_android@2.0.8",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "local_auth_darwin",
+      "version": "2.0.4",
+      "purl": "pkg:pub/local_auth_darwin@2.0.4",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "local_auth_platform_interface",
+      "version": "1.1.0",
+      "purl": "pkg:pub/local_auth_platform_interface@1.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "local_auth_windows",
+      "version": "2.0.2",
+      "purl": "pkg:pub/local_auth_windows@2.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "logging",
+      "version": "1.3.0",
+      "purl": "pkg:pub/logging@1.3.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "matcher",
+      "version": "0.12.19",
+      "purl": "pkg:pub/matcher@0.12.19",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "material_color_utilities",
+      "version": "0.13.0",
+      "purl": "pkg:pub/material_color_utilities@0.13.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "meta",
+      "version": "1.17.0",
+      "purl": "pkg:pub/meta@1.17.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "mime",
+      "version": "2.1.0",
+      "purl": "pkg:pub/mime@2.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "mobile_scanner",
+      "version": "7.4.1",
+      "purl": "pkg:pub/mobile_scanner@7.4.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "mocktail",
+      "version": "1.0.5",
+      "purl": "pkg:pub/mocktail@1.0.5",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "objective_c",
+      "version": "9.5.0",
+      "purl": "pkg:pub/objective_c@9.5.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "octo_image",
+      "version": "2.1.0",
+      "purl": "pkg:pub/octo_image@2.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "package_config",
+      "version": "2.2.0",
+      "purl": "pkg:pub/package_config@2.2.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "passkeys_platform_interface",
+      "version": "2.9.0",
+      "purl": "pkg:pub/passkeys_platform_interface@2.9.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "path",
+      "version": "1.9.1",
+      "purl": "pkg:pub/path@1.9.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "path_provider",
+      "version": "2.1.6",
+      "purl": "pkg:pub/path_provider@2.1.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "path_provider_android",
+      "version": "2.3.1",
+      "purl": "pkg:pub/path_provider_android@2.3.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "path_provider_foundation",
+      "version": "2.6.0",
+      "purl": "pkg:pub/path_provider_foundation@2.6.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "path_provider_linux",
+      "version": "2.2.2",
+      "purl": "pkg:pub/path_provider_linux@2.2.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "path_provider_platform_interface",
+      "version": "2.1.3",
+      "purl": "pkg:pub/path_provider_platform_interface@2.1.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "path_provider_windows",
+      "version": "2.3.0",
+      "purl": "pkg:pub/path_provider_windows@2.3.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "permission_handler",
+      "version": "11.4.0",
+      "purl": "pkg:pub/permission_handler@11.4.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "permission_handler_android",
+      "version": "12.1.0",
+      "purl": "pkg:pub/permission_handler_android@12.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "permission_handler_apple",
+      "version": "9.6.1",
+      "purl": "pkg:pub/permission_handler_apple@9.6.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "permission_handler_html",
+      "version": "0.1.4+1",
+      "purl": "pkg:pub/permission_handler_html@0.1.4+1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "permission_handler_platform_interface",
+      "version": "4.4.1",
+      "purl": "pkg:pub/permission_handler_platform_interface@4.4.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "permission_handler_windows",
+      "version": "0.2.2",
+      "purl": "pkg:pub/permission_handler_windows@0.2.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "petitparser",
+      "version": "7.0.2",
+      "purl": "pkg:pub/petitparser@7.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "platform",
+      "version": "3.1.6",
+      "purl": "pkg:pub/platform@3.1.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "plugin_platform_interface",
+      "version": "2.1.8",
+      "purl": "pkg:pub/plugin_platform_interface@2.1.8",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "pointycastle",
+      "version": "4.0.0",
+      "purl": "pkg:pub/pointycastle@4.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "posix",
+      "version": "6.5.2",
+      "purl": "pkg:pub/posix@6.5.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "postgrest",
+      "version": "2.9.1",
+      "purl": "pkg:pub/postgrest@2.9.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "pub_semver",
+      "version": "2.2.1",
+      "purl": "pkg:pub/pub_semver@2.2.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "qr",
+      "version": "3.0.2",
+      "purl": "pkg:pub/qr@3.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "qr_flutter",
+      "version": "4.1.0",
+      "purl": "pkg:pub/qr_flutter@4.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "realtime_client",
+      "version": "2.13.0",
+      "purl": "pkg:pub/realtime_client@2.13.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "record",
+      "version": "6.2.1",
+      "purl": "pkg:pub/record@6.2.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "record_android",
+      "version": "1.5.2",
+      "purl": "pkg:pub/record_android@1.5.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "record_ios",
+      "version": "1.2.1",
+      "purl": "pkg:pub/record_ios@1.2.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "record_linux",
+      "version": "1.3.1",
+      "purl": "pkg:pub/record_linux@1.3.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "record_macos",
+      "version": "1.2.2",
+      "purl": "pkg:pub/record_macos@1.2.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "record_platform_interface",
+      "version": "1.6.0",
+      "purl": "pkg:pub/record_platform_interface@1.6.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "record_use",
+      "version": "0.6.0",
+      "purl": "pkg:pub/record_use@0.6.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "record_web",
+      "version": "1.3.0",
+      "purl": "pkg:pub/record_web@1.3.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "record_windows",
+      "version": "1.0.7",
+      "purl": "pkg:pub/record_windows@1.0.7",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "riverpod",
+      "version": "2.6.1",
+      "purl": "pkg:pub/riverpod@2.6.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "rxdart",
+      "version": "0.28.0",
+      "purl": "pkg:pub/rxdart@0.28.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "share_plus",
+      "version": "10.1.4",
+      "purl": "pkg:pub/share_plus@10.1.4",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "share_plus_platform_interface",
+      "version": "5.0.2",
+      "purl": "pkg:pub/share_plus_platform_interface@5.0.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "shared_preferences",
+      "version": "2.5.5",
+      "purl": "pkg:pub/shared_preferences@2.5.5",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "shared_preferences_android",
+      "version": "2.4.23",
+      "purl": "pkg:pub/shared_preferences_android@2.4.23",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "shared_preferences_foundation",
+      "version": "2.5.7",
+      "purl": "pkg:pub/shared_preferences_foundation@2.5.7",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "shared_preferences_linux",
+      "version": "2.4.1",
+      "purl": "pkg:pub/shared_preferences_linux@2.4.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "shared_preferences_platform_interface",
+      "version": "2.4.2",
+      "purl": "pkg:pub/shared_preferences_platform_interface@2.4.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "shared_preferences_web",
+      "version": "2.4.3",
+      "purl": "pkg:pub/shared_preferences_web@2.4.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "shared_preferences_windows",
+      "version": "2.4.1",
+      "purl": "pkg:pub/shared_preferences_windows@2.4.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "sky_engine",
+      "version": "0.0.0",
+      "purl": "pkg:pub/sky_engine@0.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "source_span",
+      "version": "1.10.2",
+      "purl": "pkg:pub/source_span@1.10.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "sqflite",
+      "version": "2.4.2+1",
+      "purl": "pkg:pub/sqflite@2.4.2+1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "sqflite_android",
+      "version": "2.4.2+3",
+      "purl": "pkg:pub/sqflite_android@2.4.2+3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "sqflite_common",
+      "version": "2.5.8",
+      "purl": "pkg:pub/sqflite_common@2.5.8",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "sqflite_darwin",
+      "version": "2.4.2",
+      "purl": "pkg:pub/sqflite_darwin@2.4.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "sqflite_platform_interface",
+      "version": "2.4.0",
+      "purl": "pkg:pub/sqflite_platform_interface@2.4.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "stack_trace",
+      "version": "1.12.1",
+      "purl": "pkg:pub/stack_trace@1.12.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "state_notifier",
+      "version": "1.0.0",
+      "purl": "pkg:pub/state_notifier@1.0.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "storage_client",
+      "version": "2.8.0",
+      "purl": "pkg:pub/storage_client@2.8.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "stream_channel",
+      "version": "2.1.4",
+      "purl": "pkg:pub/stream_channel@2.1.4",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "string_scanner",
+      "version": "1.4.1",
+      "purl": "pkg:pub/string_scanner@1.4.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "supabase",
+      "version": "2.16.1",
+      "purl": "pkg:pub/supabase@2.16.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "supabase_common",
+      "version": "0.1.2",
+      "purl": "pkg:pub/supabase_common@0.1.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "supabase_flutter",
+      "version": "2.17.2",
+      "purl": "pkg:pub/supabase_flutter@2.17.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "synchronized",
+      "version": "3.4.0+1",
+      "purl": "pkg:pub/synchronized@3.4.0+1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "term_glyph",
+      "version": "1.2.2",
+      "purl": "pkg:pub/term_glyph@1.2.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "test_api",
+      "version": "0.7.10",
+      "purl": "pkg:pub/test_api@0.7.10",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "timeago",
+      "version": "3.7.1",
+      "purl": "pkg:pub/timeago@3.7.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "timezone",
+      "version": "0.10.1",
+      "purl": "pkg:pub/timezone@0.10.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "typed_data",
+      "version": "1.4.0",
+      "purl": "pkg:pub/typed_data@1.4.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "url_launcher",
+      "version": "6.3.2",
+      "purl": "pkg:pub/url_launcher@6.3.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "url_launcher_android",
+      "version": "6.3.30",
+      "purl": "pkg:pub/url_launcher_android@6.3.30",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "url_launcher_ios",
+      "version": "6.4.2",
+      "purl": "pkg:pub/url_launcher_ios@6.4.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "url_launcher_linux",
+      "version": "3.2.3",
+      "purl": "pkg:pub/url_launcher_linux@3.2.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "url_launcher_macos",
+      "version": "3.2.6",
+      "purl": "pkg:pub/url_launcher_macos@3.2.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "url_launcher_platform_interface",
+      "version": "2.3.2",
+      "purl": "pkg:pub/url_launcher_platform_interface@2.3.2",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "url_launcher_web",
+      "version": "2.4.3",
+      "purl": "pkg:pub/url_launcher_web@2.4.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "url_launcher_windows",
+      "version": "3.1.6",
+      "purl": "pkg:pub/url_launcher_windows@3.1.6",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "uuid",
+      "version": "4.6.0",
+      "purl": "pkg:pub/uuid@4.6.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "vector_math",
+      "version": "2.2.0",
+      "purl": "pkg:pub/vector_math@2.2.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "video_player",
+      "version": "2.11.1",
+      "purl": "pkg:pub/video_player@2.11.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "video_player_android",
+      "version": "2.9.5",
+      "purl": "pkg:pub/video_player_android@2.9.5",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "video_player_avfoundation",
+      "version": "2.12.0",
+      "purl": "pkg:pub/video_player_avfoundation@2.12.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "video_player_platform_interface",
+      "version": "6.9.0",
+      "purl": "pkg:pub/video_player_platform_interface@6.9.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "video_player_web",
+      "version": "2.4.0",
+      "purl": "pkg:pub/video_player_web@2.4.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "vm_service",
+      "version": "15.3.0",
+      "purl": "pkg:pub/vm_service@15.3.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "web",
+      "version": "1.1.1",
+      "purl": "pkg:pub/web@1.1.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "web_socket",
+      "version": "1.0.1",
+      "purl": "pkg:pub/web_socket@1.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "web_socket_channel",
+      "version": "3.0.3",
+      "purl": "pkg:pub/web_socket_channel@3.0.3",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "win32",
+      "version": "5.15.0",
+      "purl": "pkg:pub/win32@5.15.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "xdg_directories",
+      "version": "1.1.0",
+      "purl": "pkg:pub/xdg_directories@1.1.0",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "xml",
+      "version": "7.0.1",
+      "purl": "pkg:pub/xml@7.0.1",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "yaml",
+      "version": "3.1.4",
+      "purl": "pkg:pub/yaml@3.1.4",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "yet_another_json_isolate",
+      "version": "2.1.1",
+      "purl": "pkg:pub/yet_another_json_isolate@2.1.1",
+      "scope": "required"
+    }
+  ]
+}

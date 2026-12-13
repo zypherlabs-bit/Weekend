@@ -130,3 +130,69 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+  # Real-schema database security suite: PostgreSQL 17 + PostGIS, the full
+  # migration chain 001-045, pre-fix probes, SQL assertions and PostgREST
+  # probes. Runs on pull requests with no secrets.
+  db-security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL 17 + PostGIS
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+            https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          . /etc/os-release
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update
+          sudo apt-get install -y postgresql-17 postgresql-17-postgis-3 postgresql-client-17 xz-utils
+          sudo pg_ctlcluster 17 main start || sudo pg_createcluster 17 main --start
+          sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
+
+      - name: Download PostgREST
+        run: |
+          curl -fsSL -o postgrest.tar.xz \
+            https://github.com/PostgREST/postgrest/releases/download/v16.8/postgrest-v16.8-linux-static-x86-64.tar.xz
+          tar -xJf postgrest.tar.xz
+          chmod +x postgrest
+          ./postgrest --version
+
+      - name: Write PostgREST config
+        run: |
+          cat > weekend-ci.conf <<'EOF'
+          db-uri = "postgres://authenticator:local-postgrest@127.0.0.1:5432/weekend_local"
+          db-schemas = "public"
+          db-anon-role = "anon"
+          db-extra-search-path = "public,extensions"
+          db-pool = 4
+          jwt-secret = "weekend-local-harness-secret-not-for-production"
+          server-host = "127.0.0.1"
+          server-port = 3001
+          log-level = "info"
+          EOF
+
+      - name: Run database security suite
+        env:
+          PGPASSWORD: postgres
+        run: |
+          mkdir -p reports/release_v2.10
+          pwsh -NoProfile -File supabase/test/local/run_local_real_schema.ps1 \
+            -Psql psql -Port 5432 \
+            -PostgrestExe "$PWD/postgrest" \
+            -PostgrestConf "$PWD/weekend-ci.conf" \
+            -Python python3 \
+            -Evidence reports/release_v2.10/ci_local_real_schema_suite.txt
+
+      - name: Upload database suite evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekend-db-security-evidence
+          path: reports/release_v2.10/ci_local_real_schema_suite.txt
+          retention-days: 14

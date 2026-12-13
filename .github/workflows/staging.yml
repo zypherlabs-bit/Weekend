@@ -1,0 +1,82 @@
+name: Staging Integration
+
+# Manual, environment-protected staging workflow.
+#
+# Configure the GitHub environment `staging` (Settings -> Environments) with
+# required reviewers before this workflow can run, and store the staging
+# secrets/variables there. Ordinary pull-request CI (ci.yml) never receives
+# these secrets.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply_migrations:
+        description: 'Apply pending migrations to staging before running tests'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    if: ${{ inputs.apply_migrations }}
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Verify target and list pending migrations
+        env:
+          STAGING_DB_URL: ${{ secrets.STAGING_DB_URL }}
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_ALLOWED_PROJECT_REFS: ${{ vars.STAGING_ALLOWED_PROJECT_REFS }}
+        run: |
+          node supabase/test/staging/verify_target.mjs
+          supabase migration list --db-url "$STAGING_DB_URL"
+
+      - name: Apply migrations to staging
+        env:
+          STAGING_DB_URL: ${{ secrets.STAGING_DB_URL }}
+        run: supabase db push --db-url "$STAGING_DB_URL"
+
+  integration:
+    needs: migrate
+    if: ${{ always() && (needs.migrate.result == 'success' || needs.migrate.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Prove the runner refuses production
+        run: node --test supabase/test/staging/guard.test.mjs
+
+      - name: Run staging integration suite
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_ALLOWED_PROJECT_REFS: ${{ vars.STAGING_ALLOWED_PROJECT_REFS }}
+        run: node supabase/test/staging/runner.mjs
+
+      - name: Upload staging results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekend-staging-results
+          path: reports/staging/
+          retention-days: 30

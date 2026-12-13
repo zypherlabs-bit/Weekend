@@ -28,7 +28,8 @@ begin
       into v_missing
     from (
         values ('PRE-FIX'), ('AFTER-040'), ('SEC-01'), ('F-022'),
-               ('RLS'), ('DISCOVERY'), ('BLOCKS'), ('UNMATCH'), ('DELETION')
+               ('RLS'), ('DISCOVERY'), ('BLOCKS'), ('UNMATCH'), ('DELETION'),
+               ('HARDEN')
     ) as s(section)
     where not exists (
         select 1 from harness.results r where r.section = s.section

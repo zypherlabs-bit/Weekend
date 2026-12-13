@@ -262,21 +262,30 @@ create database $Db;
     Assert-RestProbe -Name 'PRE-FIX REST F-022 reproduced (active report rejected)' `
         -Result $preReport -ExpectedStatus 400 -Pattern 'Profile unavailable'
 
+    $preProtected = Invoke-RestProbe -Name 'pre-fix A writes own is_active' -Method PATCH `
+        -Path "/profiles?id=eq.$uidA" -Token $tokenA -Body '{"is_active":true}'
+    Assert-RestProbe -Name 'PRE-FIX REST 043 reproduced (owner writes backend-owned is_active)' `
+        -Result $preProtected -ExpectedStatus 204 -Pattern ''
+
     Write-Log '--- apply 039 and 040 ---'
     Invoke-PsqlFile -File (Join-Path $migrationDir '039_profile_coordinate_column_grants.sql') -Label '039_profile_coordinate_column_grants.sql'
     Invoke-PsqlFile -File (Join-Path $migrationDir '040_submit_report_target_eligibility.sql') -Label '040_submit_report_target_eligibility.sql'
     Invoke-PsqlFile -File (Join-Path $sqlDir '16_after_040_pre_041.sql') -Label 'after 040 / before 041 probes'
 
-    Write-Log '--- apply 041 and 042 ---'
+    Write-Log '--- apply 041, 042, 043 and 044 ---'
     Invoke-PsqlFile -File (Join-Path $migrationDir '041_auth_user_state_active_bans_only.sql') -Label '041_auth_user_state_active_bans_only.sql'
     Invoke-PsqlFile -File (Join-Path $migrationDir '042_discovery_ban_exclusion.sql') -Label '042_discovery_ban_exclusion.sql'
+    Invoke-PsqlFile -File (Join-Path $migrationDir '043_profiles_update_column_grants.sql') -Label '043_profiles_update_column_grants.sql'
+    Invoke-PsqlFile -File (Join-Path $migrationDir '044_residual_advisor_findings.sql') -Label '044_residual_advisor_findings.sql'
 
-    Write-Log '--- idempotency: re-apply 039-042 ---'
+    Write-Log '--- idempotency: re-apply 039-044 ---'
     foreach ($name in @(
         '039_profile_coordinate_column_grants.sql',
         '040_submit_report_target_eligibility.sql',
         '041_auth_user_state_active_bans_only.sql',
-        '042_discovery_ban_exclusion.sql'
+        '042_discovery_ban_exclusion.sql',
+        '043_profiles_update_column_grants.sql',
+        '044_residual_advisor_findings.sql'
     )) {
         Invoke-PsqlFile -File (Join-Path $migrationDir $name) -Label "idempotency re-apply $name"
     }
@@ -304,6 +313,16 @@ create database $Db;
         -Body (@{ p_reported_id = $uidC; p_report_type = 'spam'; p_description = 'post-fix rest probe' } | ConvertTo-Json -Compress)
     Assert-RestProbe -Name 'POST-FIX REST F-022 (active report accepted)' `
         -Result $postReport -ExpectedStatus 200 -Pattern '"submitted"\s*:\s*true'
+
+    $postProtected = Invoke-RestProbe -Name 'post-fix A writes own is_active' -Method PATCH `
+        -Path "/profiles?id=eq.$uidA" -Token $tokenA -Body '{"is_active":true}'
+    Assert-RestProbe -Name 'POST-FIX REST 043 (protected column denied)' `
+        -Result $postProtected -ExpectedStatus 403 -Pattern 'permission denied'
+
+    $postAllowed = Invoke-RestProbe -Name 'post-fix A writes own city' -Method PATCH `
+        -Path "/profiles?id=eq.$uidA" -Token $tokenA -Body '{"city":"Bengaluru"}'
+    Assert-RestProbe -Name 'POST-FIX REST editable column still writable' `
+        -Result $postAllowed -ExpectedStatus 204 -Pattern ''
 
     Write-Log '--- SQL suites on the fixed real schema ---'
     Invoke-PsqlFile -File (Join-Path $sqlDir '20_security.sql') -Label 'SEC-01 + F-022 + 041 assertions'

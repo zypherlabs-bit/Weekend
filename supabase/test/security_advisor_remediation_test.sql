@@ -23,8 +23,20 @@ SELECT assert_false(
 );
 
 SELECT assert_false(
-    has_table_privilege('public', 'public.spatial_ref_sys', 'SELECT'),
-    'public should not have SELECT on spatial_ref_sys'
+    has_table_privilege('authenticated', 'public.spatial_ref_sys', 'SELECT'),
+    'authenticated should not have SELECT on spatial_ref_sys'
+);
+
+SELECT assert_false(
+    exists (
+        select 1
+        from pg_class c
+        cross join lateral aclexplode(coalesce(c.relacl, acldefault('r', c.relowner))) a
+        where c.oid = 'public.spatial_ref_sys'::regclass
+          and a.grantee = 0
+          and a.privilege_type = 'SELECT'
+    ),
+    'PUBLIC should not have SELECT on spatial_ref_sys'
 );
 
 -- 1.2 Verify PostGIS functions still work (ST_SRID, ST_Transform)

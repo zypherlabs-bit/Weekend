@@ -134,6 +134,7 @@ end $$;
 do $$
 declare
     n integer;
+    v_col text;
 begin
     update public.profiles
        set city = 'Bengaluru'
@@ -173,31 +174,77 @@ begin
         perform harness.record('SEC-01', 'backend-only verification_status update is denied', true, sqlerrm);
     end;
 
-    -- Residual finding: Supabase's default table-level UPDATE is still present
-    -- on profiles. RLS confines it to the owner's row, and the trigger protects
-    -- verification_status/trust_score/profile_completion, but other own-row
-    -- columns (is_active, deleted_at, dating_profile_activated, ...) remain
-    -- writable. Record it explicitly instead of claiming a least-privilege
-    -- UPDATE that the schema does not provide.
+    -- 043: table-level UPDATE must be gone, and backend-owned columns must
+    -- not be writable even by the owner.
     perform harness.record(
-        'SEC-01', 'RESIDUAL: authenticated still has table-level UPDATE on profiles',
-        has_table_privilege('authenticated', 'public.profiles', 'UPDATE'),
+        'SEC-01', 'authenticated has no table-level UPDATE on profiles',
+        not has_table_privilege('authenticated', 'public.profiles', 'UPDATE'),
         'has_table_privilege=' || has_table_privilege('authenticated', 'public.profiles', 'UPDATE')::text
     );
-
-    update public.profiles set is_active = true where id = harness.uid_a();
-    get diagnostics n = row_count;
     perform harness.record(
-        'SEC-01', 'RESIDUAL: owner can write own is_active through table-level UPDATE',
-        n = 1, 'rows=' || n
+        'SEC-01', 'anon has no table-level UPDATE on profiles',
+        not has_table_privilege('anon', 'public.profiles', 'UPDATE'),
+        'has_table_privilege=' || has_table_privilege('anon', 'public.profiles', 'UPDATE')::text
     );
 
-    update public.profiles set is_active = true where id = harness.uid_b();
+    foreach v_col in array array[
+        'id', 'is_active', 'deleted_at', 'dating_profile_activated',
+        'verification_status', 'is_photo_verified', 'trust_score',
+        'profile_completion', 'has_minimum_photos', 'referral_code',
+        'created_at', 'updated_at'
+    ] loop
+        perform harness.record(
+            'SEC-01', 'authenticated has no UPDATE on protected column ' || v_col,
+            not has_column_privilege('authenticated', 'public.profiles', v_col, 'UPDATE'),
+            'has_column_privilege=' || has_column_privilege('authenticated', 'public.profiles', v_col, 'UPDATE')::text
+        );
+    end loop;
+
+    update public.profiles set last_active_at = now() where id = harness.uid_a();
     get diagnostics n = row_count;
-    perform harness.record(
-        'SEC-01', 'table-level UPDATE cannot cross the RLS owner boundary',
-        n = 0, 'rows=' || n
-    );
+    perform harness.record('SEC-01', 'owner can update own last_active_at (location save)', n = 1, 'rows=' || n);
+
+    begin
+        update public.profiles set is_active = false where id = harness.uid_a();
+        perform harness.record('SEC-01', 'backend-only is_active update is denied', false, 'is_active updated');
+    exception when insufficient_privilege then
+        perform harness.record('SEC-01', 'backend-only is_active update is denied', true, sqlerrm);
+    end;
+
+    begin
+        update public.profiles set deleted_at = now() where id = harness.uid_a();
+        perform harness.record('SEC-01', 'backend-only deleted_at update is denied', false, 'deleted_at updated');
+    exception when insufficient_privilege then
+        perform harness.record('SEC-01', 'backend-only deleted_at update is denied', true, sqlerrm);
+    end;
+
+    begin
+        update public.profiles set dating_profile_activated = true where id = harness.uid_a();
+        perform harness.record('SEC-01', 'backend-only dating_profile_activated update is denied', false, 'activation updated');
+    exception when insufficient_privilege then
+        perform harness.record('SEC-01', 'backend-only dating_profile_activated update is denied', true, sqlerrm);
+    end;
+
+    begin
+        update public.profiles set is_photo_verified = true where id = harness.uid_a();
+        perform harness.record('SEC-01', 'backend-only is_photo_verified update is denied', false, 'photo verification updated');
+    exception when insufficient_privilege then
+        perform harness.record('SEC-01', 'backend-only is_photo_verified update is denied', true, sqlerrm);
+    end;
+
+    begin
+        update public.profiles set has_minimum_photos = true where id = harness.uid_a();
+        perform harness.record('SEC-01', 'backend-only has_minimum_photos update is denied', false, 'photo minimum updated');
+    exception when insufficient_privilege then
+        perform harness.record('SEC-01', 'backend-only has_minimum_photos update is denied', true, sqlerrm);
+    end;
+
+    begin
+        update public.profiles set profile_completion = 100 where id = harness.uid_a();
+        perform harness.record('SEC-01', 'backend-only profile_completion update is denied', false, 'profile_completion updated');
+    exception when insufficient_privilege or raise_exception then
+        perform harness.record('SEC-01', 'backend-only profile_completion update is denied', true, sqlerrm);
+    end;
 end $$;
 
 \echo '--- SEC-01: RPC ownership guards ---'
@@ -502,6 +549,67 @@ begin
         perform harness.record('F-022', 'rate limit is per reporter', true, 'R accepted');
     exception when others then
         perform harness.record('F-022', 'rate limit is per reporter', false, sqlerrm);
+    end;
+end $$;
+reset role;
+
+\echo '--- HARDEN: 044 residual advisor findings ---'
+do $$
+begin
+    perform harness.record(
+        'HARDEN', 'RLS is enabled on profile_requirements',
+        (select relrowsecurity from pg_class where oid = 'public.profile_requirements'::regclass),
+        'relrowsecurity'
+    );
+    perform harness.record(
+        'HARDEN', 'authenticated cannot write profile_requirements',
+        not has_table_privilege('authenticated', 'public.profile_requirements', 'INSERT')
+            and not has_table_privilege('authenticated', 'public.profile_requirements', 'UPDATE')
+            and not has_table_privilege('authenticated', 'public.profile_requirements', 'DELETE')
+            and not has_table_privilege('authenticated', 'public.profile_requirements', 'TRUNCATE'),
+        'insert=' || has_table_privilege('authenticated', 'public.profile_requirements', 'INSERT')::text
+            || ', update=' || has_table_privilege('authenticated', 'public.profile_requirements', 'UPDATE')::text
+            || ', delete=' || has_table_privilege('authenticated', 'public.profile_requirements', 'DELETE')::text
+            || ', truncate=' || has_table_privilege('authenticated', 'public.profile_requirements', 'TRUNCATE')::text
+    );
+    perform harness.record(
+        'HARDEN', 'authenticated cannot access spatial_ref_sys',
+        not has_table_privilege('authenticated', 'public.spatial_ref_sys', 'SELECT')
+            and not has_table_privilege('authenticated', 'public.spatial_ref_sys', 'UPDATE'),
+        'select=' || has_table_privilege('authenticated', 'public.spatial_ref_sys', 'SELECT')::text
+    );
+    perform harness.record(
+        'HARDEN', 'anon cannot execute self-scoped definer functions',
+        not has_function_privilege('anon', 'public.mark_profile_deleted(uuid)', 'EXECUTE')
+            and not has_function_privilege('anon', 'public.set_user_interests(uuid, text[])', 'EXECUTE')
+            and not has_function_privilege('anon', 'public.compute_crossed_paths(uuid, text, text, text, text)', 'EXECUTE')
+            and not has_function_privilege('anon', 'public.record_ad_event(uuid, uuid, text, jsonb)', 'EXECUTE'),
+        'checked mark_profile_deleted/set_user_interests/compute_crossed_paths/record_ad_event'
+    );
+    perform harness.record(
+        'HARDEN', 'authenticated keeps the app RPCs',
+        has_function_privilege('authenticated', 'public.minimum_profile_photos()', 'EXECUTE')
+            and has_function_privilege('authenticated', 'public.maximum_profile_photos()', 'EXECUTE')
+            and has_function_privilege('authenticated', 'public.mfa_recovery_code_count()', 'EXECUTE'),
+        'minimum/maximum/mfa_recovery_code_count'
+    );
+end $$;
+
+set role authenticated;
+select harness.act(harness.uid_a());
+do $$
+begin
+    begin
+        update public.profile_requirements set min_photos = 1 where id;
+        perform harness.record('HARDEN', 'client cannot lower the photo minimum', false, 'updated');
+    exception when insufficient_privilege then
+        perform harness.record('HARDEN', 'client cannot lower the photo minimum', true, sqlerrm);
+    end;
+    begin
+        delete from public.profile_requirements where id;
+        perform harness.record('HARDEN', 'client cannot delete the photo requirements row', false, 'deleted');
+    exception when insufficient_privilege then
+        perform harness.record('HARDEN', 'client cannot delete the photo requirements row', true, sqlerrm);
     end;
 end $$;
 reset role;

@@ -20,6 +20,18 @@ begin
         has_column_privilege('authenticated', 'public.profiles', 'latitude', 'SELECT'),
         'has_column_privilege=' || has_column_privilege('authenticated', 'public.profiles', 'latitude', 'SELECT')::text
     );
+    -- 043 drift: Supabase default privileges left table-level UPDATE, which
+    -- makes every column-level grant meaningless.
+    perform harness.record(
+        'PRE-FIX', 'authenticated has table-level UPDATE on profiles (the 043 drift)',
+        has_table_privilege('authenticated', 'public.profiles', 'UPDATE'),
+        'has_table_privilege=' || has_table_privilege('authenticated', 'public.profiles', 'UPDATE')::text
+    );
+    perform harness.record(
+        'PRE-FIX', 'authenticated can UPDATE backend-owned is_active (the 043 drift)',
+        has_column_privilege('authenticated', 'public.profiles', 'is_active', 'UPDATE'),
+        'has_column_privilege=' || has_column_privilege('authenticated', 'public.profiles', 'is_active', 'UPDATE')::text
+    );
 end $$;
 
 \echo '--- PRE-FIX: A reads B raw coordinates ---'

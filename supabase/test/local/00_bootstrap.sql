@@ -206,6 +206,11 @@ $$;
 
 grant usage on schema storage to anon, authenticated, service_role;
 grant all on storage.buckets, storage.objects to service_role;
+-- A real Supabase project grants the API roles access to storage tables and
+-- lets RLS policies decide what they may do. Mirror that here so the storage
+-- policy tests exercise RLS rather than a missing table grant.
+grant select, insert, update, delete on storage.objects to anon, authenticated;
+grant select on storage.buckets to anon, authenticated;
 
 -- ------------------------------------------------------------
 -- 4. Realtime publication (10/38 add tables to it)

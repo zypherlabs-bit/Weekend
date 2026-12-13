@@ -32,6 +32,33 @@ begin
         has_column_privilege('authenticated', 'public.profiles', 'is_active', 'UPDATE'),
         'has_column_privilege=' || has_column_privilege('authenticated', 'public.profiles', 'is_active', 'UPDATE')::text
     );
+    -- V-05 drift: table-level INSERT makes every column insertable, including
+    -- the backend-owned account-state columns.
+    perform harness.record(
+        'PRE-FIX', 'authenticated has table-level INSERT on profiles (the V-05 drift)',
+        has_table_privilege('authenticated', 'public.profiles', 'INSERT'),
+        'has_table_privilege=' || has_table_privilege('authenticated', 'public.profiles', 'INSERT')::text
+    );
+    perform harness.record(
+        'PRE-FIX', 'authenticated can INSERT backend-owned is_active (the V-05 drift)',
+        has_column_privilege('authenticated', 'public.profiles', 'is_active', 'INSERT'),
+        'has_column_privilege=' || has_column_privilege('authenticated', 'public.profiles', 'is_active', 'INSERT')::text
+    );
+    -- V-06 drift: the storage read policy applies to PUBLIC (includes anon).
+    perform harness.record(
+        'PRE-FIX', 'approved-photo storage policy applies to PUBLIC (the V-06 drift)',
+        exists (
+            select 1 from pg_policies
+            where schemaname = 'storage' and tablename = 'objects'
+              and policyname = 'Users can read approved profile photos'
+              and 'public' = any(roles)
+        ),
+        'roles=' || coalesce((
+            select roles::text from pg_policies
+            where schemaname = 'storage' and tablename = 'objects'
+              and policyname = 'Users can read approved profile photos'
+        ), 'missing')
+    );
 end $$;
 
 \echo '--- PRE-FIX: A reads B raw coordinates ---'

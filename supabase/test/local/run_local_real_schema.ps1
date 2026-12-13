@@ -272,20 +272,22 @@ create database $Db;
     Invoke-PsqlFile -File (Join-Path $migrationDir '040_submit_report_target_eligibility.sql') -Label '040_submit_report_target_eligibility.sql'
     Invoke-PsqlFile -File (Join-Path $sqlDir '16_after_040_pre_041.sql') -Label 'after 040 / before 041 probes'
 
-    Write-Log '--- apply 041, 042, 043 and 044 ---'
+    Write-Log '--- apply 041, 042, 043, 044 and 045 ---'
     Invoke-PsqlFile -File (Join-Path $migrationDir '041_auth_user_state_active_bans_only.sql') -Label '041_auth_user_state_active_bans_only.sql'
     Invoke-PsqlFile -File (Join-Path $migrationDir '042_discovery_ban_exclusion.sql') -Label '042_discovery_ban_exclusion.sql'
     Invoke-PsqlFile -File (Join-Path $migrationDir '043_profiles_update_column_grants.sql') -Label '043_profiles_update_column_grants.sql'
     Invoke-PsqlFile -File (Join-Path $migrationDir '044_residual_advisor_findings.sql') -Label '044_residual_advisor_findings.sql'
+    Invoke-PsqlFile -File (Join-Path $migrationDir '045_profiles_insert_grants_and_photo_read_scope.sql') -Label '045_profiles_insert_grants_and_photo_read_scope.sql'
 
-    Write-Log '--- idempotency: re-apply 039-044 ---'
+    Write-Log '--- idempotency: re-apply 039-045 ---'
     foreach ($name in @(
         '039_profile_coordinate_column_grants.sql',
         '040_submit_report_target_eligibility.sql',
         '041_auth_user_state_active_bans_only.sql',
         '042_discovery_ban_exclusion.sql',
         '043_profiles_update_column_grants.sql',
-        '044_residual_advisor_findings.sql'
+        '044_residual_advisor_findings.sql',
+        '045_profiles_insert_grants_and_photo_read_scope.sql'
     )) {
         Invoke-PsqlFile -File (Join-Path $migrationDir $name) -Label "idempotency re-apply $name"
     }
@@ -324,8 +326,19 @@ create database $Db;
     Assert-RestProbe -Name 'POST-FIX REST editable column still writable' `
         -Result $postAllowed -ExpectedStatus 204 -Pattern ''
 
+    $postInsertProtected = Invoke-RestProbe -Name 'post-fix A inserts own is_active' -Method POST `
+        -Path '/profiles' -Token $tokenA -Body ("{`"id`":`"$uidA`",`"is_active`":true}")
+    Assert-RestProbe -Name 'POST-FIX REST 045 (protected INSERT column denied)' `
+        -Result $postInsertProtected -ExpectedStatus 403 -Pattern 'permission denied'
+
+    $postInsertAllowed = Invoke-RestProbe -Name 'post-fix A inserts editable columns' -Method POST `
+        -Path '/profiles' -Token $tokenA -Body ("{`"id`":`"$uidA`",`"display_name`":`"Account A`"}")
+    Assert-RestProbe -Name 'POST-FIX REST 045 (editable INSERT reaches the row constraint)' `
+        -Result $postInsertAllowed -ExpectedStatus 409 -Pattern ''
+
     Write-Log '--- SQL suites on the fixed real schema ---'
     Invoke-PsqlFile -File (Join-Path $sqlDir '20_security.sql') -Label 'SEC-01 + F-022 + 041 assertions'
+    Invoke-PsqlFile -File (Join-Path $sqlDir '25_v05_v06.sql') -Label 'V-05/V-06 INSERT and media scope'
     Invoke-PsqlFile -File (Join-Path $sqlDir '30_rls.sql') -Label 'RLS / authorization matrix'
     Invoke-PsqlFile -File (Join-Path $sqlDir '40_discovery_safety.sql') -Label 'discovery safety / 042'
     Invoke-PsqlFile -File (Join-Path $sqlDir '50_safety_blocks.sql') -Label 'blocks / unmatch'

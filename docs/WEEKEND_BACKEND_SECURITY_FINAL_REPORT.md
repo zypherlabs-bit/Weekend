@@ -156,7 +156,11 @@ not reported as passed.
 ## G. CI/CD report
 
 - Changes pushed to `origin/fix/phase-k-final-production-readiness` at
-  `fe90ff7`; PR #6 updated.
+  `6e6f8bd` (`fe90ff7` for the code changes); PR #6 updated.
+- CI was triggered for both pushes and the PR events. Run IDs:
+  `49144270605` / `49144275881` (`fe90ff7`) and `49144530990` /
+  `49144537632` (`6e6f8bd`). They were still **in progress at handoff**, so no
+  CI success is claimed for these commits.
 - Existing GitHub workflows: `ci.yml` (format, analyze, test, release APK
   verification), `release.yml`, `update-analytics.yml`.
 - `ci.yml` covers Flutter only. The database security suite is not yet wired

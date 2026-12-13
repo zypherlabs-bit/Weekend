@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   assertStagingEnvironment,
+  dbUrlRef,
   jwtRef,
   projectRef,
   PRODUCTION_REFS,
@@ -94,4 +95,42 @@ test('jwtRef reads the ref claim and tolerates malformed keys', () => {
   assert.equal(jwtRef(fakeJwt(STAGING_REF)), STAGING_REF);
   assert.equal(jwtRef('not-a-jwt'), null);
   assert.equal(jwtRef(undefined), null);
+});
+
+const directDb = (ref) => `postgresql://postgres:secret@db.${ref}.supabase.co:5432/postgres`;
+const poolerDb = (ref) =>
+  `postgresql://postgres.${ref}:secret@aws-0-us-east-1.pooler.supabase.com:6543/postgres`;
+
+test('matching direct database URL is accepted', () => {
+  const result = assertStagingEnvironment(env({STAGING_DB_URL: directDb(STAGING_REF)}));
+  assert.equal(result.ref, STAGING_REF);
+});
+
+test('matching pooler database URL is accepted', () => {
+  assert.equal(dbUrlRef(poolerDb(STAGING_REF)), STAGING_REF);
+  assert.doesNotThrow(() => assertStagingEnvironment(env({STAGING_DB_URL: poolerDb(STAGING_REF)})));
+});
+
+test('production database URL is refused even with a staging HTTP target', () => {
+  assert.throws(
+    () => assertStagingEnvironment(env({STAGING_DB_URL: directDb(PRODUCTION_REF)})),
+    (error) => error instanceof StagingRefused && /production database/.test(error.message),
+  );
+});
+
+test('database URL for another project is refused', () => {
+  assert.throws(
+    () => assertStagingEnvironment(env({STAGING_DB_URL: directDb('zzzzzzzzzzzzzzzzzzzz')})),
+    (error) => error instanceof StagingRefused && /belongs to/.test(error.message),
+  );
+});
+
+test('dbUrlRef rejects non-Supabase hosts and non-postgres protocols', () => {
+  assert.throws(() => dbUrlRef('https://abcdefghijklmnopqrst.supabase.co'), StagingRefused);
+  assert.throws(() => dbUrlRef('postgresql://postgres:secret@example.com:5432/postgres'), StagingRefused);
+  assert.throws(() => dbUrlRef('not-a-url'), StagingRefused);
+});
+
+test('database URL is optional for the HTTP-only integration runner', () => {
+  assert.doesNotThrow(() => assertStagingEnvironment(env()));
 });

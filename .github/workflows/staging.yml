@@ -43,10 +43,18 @@ jobs:
           node supabase/test/staging/verify_target.mjs
           supabase migration list --db-url "$STAGING_DB_URL"
 
-      - name: Apply migrations to staging
+      - name: Re-verify target and apply migrations to staging
         env:
           STAGING_DB_URL: ${{ secrets.STAGING_DB_URL }}
-        run: supabase db push --db-url "$STAGING_DB_URL"
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_ALLOWED_PROJECT_REFS: ${{ vars.STAGING_ALLOWED_PROJECT_REFS }}
+        run: |
+          # Re-check immediately before the write: the database URL must still
+          # identify the same staging project as the HTTP target.
+          node supabase/test/staging/verify_target.mjs
+          supabase db push --db-url "$STAGING_DB_URL"
 
   integration:
     needs: migrate

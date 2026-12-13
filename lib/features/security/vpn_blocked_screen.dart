@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/vpn_security_provider.dart';
@@ -229,7 +230,7 @@ class _VpnPresentation {
             'consistent with your real, verified location and is part of '
             'Weekend\'s safety policy.',
         icon: Icons.vpn_key_off_rounded,
-        accent: AppTheme.sunsetCoral,
+        accent: AppColors.sunsetCoral,
       ),
       VpnSecurityStatus.noNetwork => const _VpnPresentation(
         title: 'No connection',
@@ -241,7 +242,7 @@ class _VpnPresentation {
             'Android reports no active network. Protected content stays '
             'hidden rather than assuming the connection is safe.',
         icon: Icons.wifi_off_rounded,
-        accent: AppTheme.warningAmber,
+        accent: AppColors.warningAmber,
       ),
       VpnSecurityStatus.detectionError => const _VpnPresentation(
         title: 'Connection check unavailable',
@@ -254,7 +255,7 @@ class _VpnPresentation {
             'Protected content stays hidden until Android can confirm the '
             'state, and you will not be signed out for a transient failure.',
         icon: Icons.gpp_maybe_rounded,
-        accent: AppTheme.warningAmber,
+        accent: AppColors.warningAmber,
       ),
       VpnSecurityStatus.unsupported => const _VpnPresentation(
         title: 'VPN protection unavailable',
@@ -266,7 +267,7 @@ class _VpnPresentation {
             'No protected content is hidden because this build has no Android '
             'network stack to inspect.',
         icon: Icons.devices_other_rounded,
-        accent: AppTheme.violet,
+        accent: AppColors.violet,
       ),
       VpnSecurityStatus.checking => const _VpnPresentation(
         title: 'Checking your connection',
@@ -277,7 +278,7 @@ class _VpnPresentation {
             'Weekend checks the active Android network locally. No data is '
             'sent to a server for this check.',
         icon: Icons.shield_rounded,
-        accent: AppTheme.violet,
+        accent: AppColors.violet,
       ),
       VpnSecurityStatus.unknown ||
       VpnSecurityStatus.clear => const _VpnPresentation(
@@ -288,7 +289,7 @@ class _VpnPresentation {
             'The connection is verified. Protected content is '
             'available again.',
         icon: Icons.verified_user_rounded,
-        accent: AppTheme.successGreen,
+        accent: AppColors.successGreen,
       ),
     };
   }
@@ -346,7 +347,7 @@ class _VpnIllustration extends StatelessWidget {
                   end: Alignment.bottomRight,
                   colors: [
                     accent.withValues(alpha: 0.92),
-                    (isDark ? AppTheme.violet : AppTheme.violetDeep).withValues(
+                    (isDark ? AppColors.violet : AppColors.violetDeep).withValues(
                       alpha: 0.92,
                     ),
                   ],
@@ -369,7 +370,7 @@ class _VpnIllustration extends StatelessWidget {
                 height: 38,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isDark ? const Color(0xFF1A1228) : Colors.white,
+                  color: isDark ? AppColors.darkBackgroundAlt : Colors.white,
                   border: Border.all(color: accent.withValues(alpha: 0.30)),
                   boxShadow: [
                     BoxShadow(

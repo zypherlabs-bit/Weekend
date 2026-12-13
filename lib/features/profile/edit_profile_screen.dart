@@ -11,7 +11,7 @@ import '../../providers/weekend_provider.dart';
 import '../../repositories/profile_repository.dart';
 import '../../repositories/profile_save_error.dart';
 import '../../services/image_optimizer.dart';
-import '../../theme/app_theme.dart';
+import '../../core/theme/app_colors.dart';
 
 /// Edit Profile — Weekend's full profile builder.
 ///
@@ -222,7 +222,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(clean),
-        backgroundColor: Colors.red,
+        backgroundColor: AppColors.errorRed,
         duration: const Duration(seconds: 5),
       ),
     );
@@ -346,8 +346,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 : 'Profile saved, but ${warnings.join(' ')}',
           ),
           backgroundColor: warnings.isEmpty
-              ? AppTheme.onlineGreen
-              : Colors.orange,
+              ? AppColors.onlineGreen
+              : AppColors.warningAmber,
           duration: Duration(seconds: warnings.isEmpty ? 3 : 6),
         ),
       );
@@ -416,7 +416,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Photo added.'),
-          backgroundColor: AppTheme.onlineGreen,
+          backgroundColor: AppColors.onlineGreen,
         ),
       );
     } catch (e) {
@@ -486,7 +486,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Photo replaced.'),
-            backgroundColor: AppTheme.onlineGreen,
+            backgroundColor: AppColors.onlineGreen,
           ),
         );
       }
@@ -594,7 +594,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Remove', style: TextStyle(color: Colors.red)),
+            child: const Text(
+              'Remove',
+              style: TextStyle(color: AppColors.errorRed),
+            ),
           ),
         ],
       ),
@@ -651,7 +654,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             _completionCard(completeness),
             const SizedBox(height: 20),
@@ -671,46 +674,52 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           ],
         ),
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: _saveButton(),
+      // Docked save bar (not a floating action button): a centered FAB
+      // pill rendered translucent over whatever the form scrolled to —
+      // gender chips, pickers — with its icon/text colliding visually.
+      // In the bottom bar slot the content scrolls clear of it always.
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: _saveButton(),
+        ),
+      ),
     );
   }
 
   Widget _saveButton() {
     final photosOk = _photos.length >= _minPhotos;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: SizedBox(
-        width: double.infinity,
-        height: 56,
-        child: FloatingActionButton.extended(
-          // Disabled only for the two states where a save provably cannot
-          // succeed: in-flight, and the photo minimum not met.
-          onPressed: (_isSaving || !photosOk) ? null : _saveProfile,
-          backgroundColor: photosOk
-              ? Theme.of(context).colorScheme.primary
-              : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12),
-          foregroundColor: photosOk
-              ? Theme.of(context).colorScheme.onSurface
-              : Theme.of(context).colorScheme.onSurfaceVariant,
-          icon: _isSaving
-              ? SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                )
-              : const Icon(Icons.check_rounded),
-          label: Text(
-            _isSaving
-                ? 'Saving...'
-                : photosOk
-                ? 'Save profile'
-                : 'Add $_minPhotos photos to save',
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-          ),
+    return SizedBox(
+      width: double.infinity,
+      height: 56,
+      child: FloatingActionButton.extended(
+        // Disabled only for the two states where a save provably cannot
+        // succeed: in-flight, and the photo minimum not met.
+        onPressed: (_isSaving || !photosOk) ? null : _saveProfile,
+        backgroundColor: photosOk
+            ? Theme.of(context).colorScheme.primary
+            : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12),
+        foregroundColor: photosOk
+            ? Theme.of(context).colorScheme.onSurface
+            : Theme.of(context).colorScheme.onSurfaceVariant,
+        icon: _isSaving
+            ? SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              )
+            : const Icon(Icons.check_rounded),
+        label: Text(
+          _isSaving
+              ? 'Saving...'
+              : photosOk
+              ? 'Save profile'
+              : 'Add ${_minPhotos - _photos.length} photos to save',
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
       ),
     );
@@ -723,7 +732,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     if (_cityController.text.trim().isEmpty) missing.add('City');
     if (_dateOfBirth == null) missing.add('Birthday');
     if (_photos.length < _minPhotos) {
-      missing.add('$_minPhotos photos');
+      missing.add('${_minPhotos - _photos.length} photos');
     }
     const total = 4;
     return (
@@ -741,14 +750,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       decoration: BoxDecoration(
         color:
             (complete
-                    ? AppTheme.onlineGreen
+                    ? AppColors.onlineGreen
                     : Theme.of(context).colorScheme.tertiary)
                 .withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color:
               (complete
-                      ? AppTheme.onlineGreen
+                      ? AppColors.onlineGreen
                       : Theme.of(context).colorScheme.tertiary)
                   .withValues(alpha: 0.35),
         ),
@@ -761,7 +770,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               Icon(
                 complete ? Icons.verified_rounded : Icons.radar_rounded,
                 color: complete
-                    ? AppTheme.onlineGreen
+                    ? AppColors.onlineGreen
                     : Theme.of(context).colorScheme.tertiary,
                 size: 20,
               ),
@@ -791,7 +800,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               ).colorScheme.onSurface.withValues(alpha: 0.1),
               valueColor: AlwaysStoppedAnimation<Color>(
                 complete
-                    ? AppTheme.onlineGreen
+                    ? AppColors.onlineGreen
                     : Theme.of(context).colorScheme.tertiary,
               ),
             ),
@@ -811,23 +820,28 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.red.withValues(alpha: 0.1),
+                color: AppColors.errorRed.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
+                border: Border.all(
+                  color: AppColors.errorRed.withValues(alpha: 0.3),
+                ),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Icon(
                     Icons.error_outline_rounded,
-                    color: Colors.red,
+                    color: AppColors.errorRed,
                     size: 18,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       _saveError!,
-                      style: const TextStyle(color: Colors.red, fontSize: 13),
+                      style: const TextStyle(
+                        color: AppColors.errorRed,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                 ],
@@ -838,7 +852,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             const SizedBox(height: 12),
             Text(
               'Could not load your profile: $_loadError',
-              style: const TextStyle(color: Colors.orangeAccent, fontSize: 12),
+              style: const TextStyle(
+                color: AppColors.warningAmber,
+                fontSize: 12,
+              ),
             ),
             const SizedBox(height: 8),
             TextButton.icon(
@@ -938,7 +955,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               const Icon(
                 Icons.info_outline_rounded,
                 size: 16,
-                color: Colors.orangeAccent,
+                color: AppColors.warningAmber,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -946,7 +963,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   'Weekend needs at least $_minPhotos photos before your '
                   'profile can appear in Discover.',
                   style: const TextStyle(
-                    color: Colors.orangeAccent,
+                    color: AppColors.warningAmber,
                     fontSize: 12,
                   ),
                 ),
@@ -961,136 +978,149 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   Widget _photoTile(int index) {
     final photo = _photos[index];
     final canDelete = _photos.length - 1 >= _minPhotos;
-    return GestureDetector(
-      onTap: () => _showPhotoActions(index, canDelete),
-      child: SizedBox(
-        width: 104,
-        height: 140,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: photo.url == null
-                  ? Container(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.surfaceContainerHighest,
-                      child: Icon(
-                        Icons.image_not_supported_rounded,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    )
-                  : CachedNetworkImage(
-                      imageUrl: photo.url!,
-                      fit: BoxFit.cover,
-                      placeholder: (_, __) => Container(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.surfaceContainerHighest,
-                        child: Center(
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                        ),
-                      ),
-                      errorWidget: (_, __, ___) => Container(
+    return Semantics(
+      button: true,
+      label: 'Photo ${index + 1} of ${_photos.length}. Tap for options',
+      child: GestureDetector(
+        onTap: () => _showPhotoActions(index, canDelete),
+        child: SizedBox(
+          width: 104,
+          height: 140,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: photo.url == null
+                    ? Container(
                         color: Theme.of(
                           context,
                         ).colorScheme.surfaceContainerHighest,
                         child: Icon(
-                          Icons.broken_image_rounded,
+                          Icons.image_not_supported_rounded,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
+                      )
+                    : CachedNetworkImage(
+                        imageUrl: photo.url!,
+                        fit: BoxFit.cover,
+                        placeholder: (_, __) => Container(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.surfaceContainerHighest,
+                          child: Center(
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                          ),
+                        ),
+                        errorWidget: (_, __, ___) => Container(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.surfaceContainerHighest,
+                          child: Icon(
+                            Icons.broken_image_rounded,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
                       ),
-                    ),
-            ),
-            // Position badge: shows the user's chosen order at a glance.
-            Positioned(
-              top: 6,
-              left: 6,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.6),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  '${index + 1}',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
               ),
-            ),
-            if (index == 0)
+              // Position badge: shows the user's chosen order at a glance.
               Positioned(
                 top: 6,
-                right: 6,
+                left: 6,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 7,
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primary,
+                    color: Colors.black.withValues(alpha: 0.6),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    'MAIN',
+                    '${index + 1}',
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurface,
-                      fontSize: 9,
+                      fontSize: 11,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
               ),
-          ],
+              if (index == 0)
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primary,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      'MAIN',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget get _addPhotoTile {
-    return GestureDetector(
-      onTap: _addPhoto,
-      child: SizedBox(
-        width: 104,
-        height: 140,
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(
-              context,
-            ).colorScheme.onSurface.withValues(alpha: 0.06),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
+    return Semantics(
+      button: true,
+      label: 'Add photo',
+      child: GestureDetector(
+        onTap: _addPhoto,
+        child: SizedBox(
+          width: 104,
+          height: 140,
+          child: Container(
+            decoration: BoxDecoration(
               color: Theme.of(
                 context,
-              ).colorScheme.onSurface.withValues(alpha: 0.2),
+              ).colorScheme.onSurface.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.2),
+              ),
             ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.add_a_photo_rounded,
-                color: Theme.of(context).colorScheme.primary,
-                size: 28,
-              ),
-              SizedBox(height: 8),
-              Text(
-                'Add',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.add_a_photo_rounded,
+                  color: Theme.of(context).colorScheme.primary,
+                  size: 28,
                 ),
-              ),
-            ],
+                SizedBox(height: 8),
+                Text(
+                  'Add',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1163,11 +1193,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             ListTile(
               leading: const Icon(
                 Icons.delete_outline_rounded,
-                color: Colors.red,
+                color: AppColors.errorRed,
               ),
               title: const Text(
                 'Delete photo',
-                style: TextStyle(color: Colors.red),
+                style: TextStyle(color: AppColors.errorRed),
               ),
               // Disabled with the reason shown, rather than letting the user
               // tap into an error they cannot act on.
@@ -1466,15 +1496,17 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.orange.withValues(alpha: 0.1),
+        color: AppColors.warningAmber.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
+        border: Border.all(
+          color: AppColors.warningAmber.withValues(alpha: 0.3),
+        ),
       ),
       child: Text(
         'You have answered $answered. Only the first '
         '${ProfileSchema.maxPrompts} are shown on your profile card, so '
         '$hidden ${hidden == 1 ? 'answer is' : 'answers are'} hidden.',
-        style: const TextStyle(color: Colors.orangeAccent, fontSize: 12),
+        style: const TextStyle(color: AppColors.warningAmber, fontSize: 12),
       ),
     );
   }
@@ -1515,52 +1547,59 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   Widget _interestChip(String interest) {
     final selected = _selectedInterests.contains(interest);
-    return GestureDetector(
-      onTap: () => setState(() {
-        if (selected) {
-          _selectedInterests.remove(interest);
-        } else {
-          _selectedInterests.add(interest);
-        }
-      }),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected
-              ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.25)
-              : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.07),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: interest,
+      child: GestureDetector(
+        onTap: () => setState(() {
+          if (selected) {
+            _selectedInterests.remove(interest);
+          } else {
+            _selectedInterests.add(interest);
+          }
+        }),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
             color: selected
-                ? Theme.of(context).colorScheme.primary
+                ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.25)
                 : Theme.of(
                     context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.15),
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (selected) ...[
-              Icon(
-                Icons.check_rounded,
-                size: 14,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(width: 4),
-            ],
-            Text(
-              interest,
-              style: TextStyle(
-                color: selected
-                    ? Theme.of(context).colorScheme.onSurface
-                    : Theme.of(context).colorScheme.onSurfaceVariant,
-                fontSize: 13,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-              ),
+                  ).colorScheme.onSurface.withValues(alpha: 0.07),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: selected
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.15),
             ),
-          ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (selected) ...[
+                Icon(
+                  Icons.check_rounded,
+                  size: 14,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                const SizedBox(width: 4),
+              ],
+              Text(
+                interest,
+                style: TextStyle(
+                  color: selected
+                      ? Theme.of(context).colorScheme.onSurface
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: 13,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1614,40 +1653,48 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       runSpacing: 8,
       children: [
         for (final option in field.options)
-          GestureDetector(
-            onTap: () => setState(() {
-              // Tapping the selected option clears it: the column goes back to
-              // NULL, which the database CHECK allows.
-              _lifestyle[field.column] = current == option.value
-                  ? null
-                  : option.value;
-            }),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: current == option.value
-                    ? Theme.of(
-                        context,
-                      ).colorScheme.tertiary.withValues(alpha: 0.25)
-                    : Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withValues(alpha: 0.07),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
+          Semantics(
+            button: true,
+            selected: current == option.value,
+            label: option.label,
+            child: GestureDetector(
+              onTap: () => setState(() {
+                // Tapping the selected option clears it: the column goes back to
+                // NULL, which the database CHECK allows.
+                _lifestyle[field.column] = current == option.value
+                    ? null
+                    : option.value;
+              }),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
                   color: current == option.value
-                      ? Theme.of(context).colorScheme.tertiary
+                      ? Theme.of(
+                          context,
+                        ).colorScheme.tertiary.withValues(alpha: 0.25)
                       : Theme.of(
                           context,
-                        ).colorScheme.onSurface.withValues(alpha: 0.15),
+                        ).colorScheme.onSurface.withValues(alpha: 0.07),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: current == option.value
+                        ? Theme.of(context).colorScheme.tertiary
+                        : Theme.of(
+                            context,
+                          ).colorScheme.onSurface.withValues(alpha: 0.15),
+                  ),
                 ),
-              ),
-              child: Text(
-                option.label,
-                style: TextStyle(
-                  color: current == option.value
-                      ? Theme.of(context).colorScheme.onSurface
-                      : Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontSize: 13,
+                child: Text(
+                  option.label,
+                  style: TextStyle(
+                    color: current == option.value
+                        ? Theme.of(context).colorScheme.onSurface
+                        : Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 13,
+                  ),
                 ),
               ),
             ),
@@ -1658,38 +1705,45 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   Widget _languageChip(String language) {
     final selected = _languages.contains(language);
-    return GestureDetector(
-      onTap: () => setState(() {
-        if (selected) {
-          _languages.remove(language);
-        } else if (_languages.length < 8) {
-          _languages.add(language);
-        } else {
-          _showError('You can choose up to 8 languages.');
-        }
-      }),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected
-              ? AppTheme.onlineGreen.withValues(alpha: 0.22)
-              : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.07),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: language,
+      child: GestureDetector(
+        onTap: () => setState(() {
+          if (selected) {
+            _languages.remove(language);
+          } else if (_languages.length < 8) {
+            _languages.add(language);
+          } else {
+            _showError('You can choose up to 8 languages.');
+          }
+        }),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
             color: selected
-                ? AppTheme.onlineGreen
+                ? AppColors.onlineGreen.withValues(alpha: 0.22)
                 : Theme.of(
                     context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.15),
+                  ).colorScheme.onSurface.withValues(alpha: 0.07),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: selected
+                  ? AppColors.onlineGreen
+                  : Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.15),
+            ),
           ),
-        ),
-        child: Text(
-          language,
-          style: TextStyle(
-            color: selected
-                ? Theme.of(context).colorScheme.onSurface
-                : Theme.of(context).colorScheme.onSurfaceVariant,
-            fontSize: 13,
+          child: Text(
+            language,
+            style: TextStyle(
+              color: selected
+                  ? Theme.of(context).colorScheme.onSurface
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
+              fontSize: 13,
+            ),
           ),
         ),
       ),
@@ -1787,7 +1841,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       fillColor: Theme.of(
         context,
       ).colorScheme.onSurface.withValues(alpha: 0.06),
-      errorStyle: TextStyle(color: Colors.redAccent, fontSize: 12),
+      errorStyle: TextStyle(color: AppColors.errorRed, fontSize: 12),
       errorText: errorText,
       counterStyle: TextStyle(
         color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -1823,34 +1877,42 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       runSpacing: 8,
       children: [
         for (final option in options)
-          GestureDetector(
-            onTap: () => onSelect(option),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-              decoration: BoxDecoration(
-                color: selected == option
-                    ? Theme.of(
-                        context,
-                      ).colorScheme.primary.withValues(alpha: 0.25)
-                    : Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withValues(alpha: 0.07),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
+          Semantics(
+            button: true,
+            selected: selected == option,
+            label: option,
+            child: GestureDetector(
+              onTap: () => onSelect(option),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
                   color: selected == option
-                      ? Theme.of(context).colorScheme.primary
+                      ? Theme.of(
+                          context,
+                        ).colorScheme.primary.withValues(alpha: 0.25)
                       : Theme.of(
                           context,
-                        ).colorScheme.onSurface.withValues(alpha: 0.15),
+                        ).colorScheme.onSurface.withValues(alpha: 0.07),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: selected == option
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(
+                            context,
+                          ).colorScheme.onSurface.withValues(alpha: 0.15),
+                  ),
                 ),
-              ),
-              child: Text(
-                option,
-                style: TextStyle(
-                  color: selected == option
-                      ? Theme.of(context).colorScheme.onSurface
-                      : Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontSize: 13,
+                child: Text(
+                  option,
+                  style: TextStyle(
+                    color: selected == option
+                        ? Theme.of(context).colorScheme.onSurface
+                        : Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 13,
+                  ),
                 ),
               ),
             ),

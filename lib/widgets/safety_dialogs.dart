@@ -4,7 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../providers/weekend_provider.dart';
-import '../theme/app_theme.dart';
+import '../core/theme/app_colors.dart';
+import '../../config/supabase_config.dart';
 
 /// Quick-access Safety Center.
 ///
@@ -106,108 +107,10 @@ class SafetyCenterDialog extends ConsumerWidget {
     );
   }
 
-  /// Real blocked users, read from the live `blocks` table.
   void _showBlockedUsers(BuildContext context, WidgetRef ref) {
     showDialog(
       context: context,
-      builder: (dialogContext) => FutureBuilder<List<String>>(
-        future: ref.read(weekendProvider.notifier).loadBlockedUserIds(),
-        builder: (context, snapshot) {
-          final blocked = snapshot.data ?? const <String>[];
-          return AlertDialog(
-            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-            title: Text(
-              'Blocked Users',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-            ),
-            content: switch (snapshot.connectionState) {
-              ConnectionState.waiting => Center(
-                child: CircularProgressIndicator(
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-              _ when snapshot.hasError => Text(
-                'Could not load your blocked users. Please try again.',
-                style: TextStyle(color: Colors.redAccent),
-              ),
-              _ when blocked.isEmpty => Text(
-                'You have not blocked anyone yet.',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              _ => Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${blocked.length} blocked',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  ...blocked.map(
-                    (id) => ListTile(
-                      title: Text(
-                        id,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ),
-                      trailing: IconButton(
-                        tooltip: 'Unblock',
-                        icon: Icon(
-                          Icons.lock_open_rounded,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                        onPressed: () async {
-                          final messenger = ScaffoldMessenger.of(dialogContext);
-                          try {
-                            await ref
-                                .read(weekendProvider.notifier)
-                                .unblockUser(id);
-                            messenger.showSnackBar(
-                              SnackBar(
-                                content: Text('Unblocked: $id'),
-                                backgroundColor: AppTheme.onlineGreen,
-                              ),
-                            );
-                            if (dialogContext.mounted) {
-                              Navigator.pop(dialogContext);
-                            }
-                          } catch (e) {
-                            messenger.showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Could not unblock this user. '
-                                  'Please try again.',
-                                ),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                          }
-                        },
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            },
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(
-                  'Close',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
-      ),
+      builder: (context) => const _SafetyBlockedUsersDialog(),
     );
   }
 
@@ -298,7 +201,7 @@ class SafetyCenterDialog extends ConsumerWidget {
                             content: Text(
                               'Add at least a contact name or a venue first.',
                             ),
-                            backgroundColor: Colors.red,
+                            backgroundColor: AppColors.errorRed,
                           ),
                         );
                         return;
@@ -324,7 +227,7 @@ class SafetyCenterDialog extends ConsumerWidget {
                         messenger.showSnackBar(
                           SnackBar(
                             content: Text('Plan shared.'),
-                            backgroundColor: AppTheme.onlineGreen,
+                            backgroundColor: AppColors.onlineGreen,
                           ),
                         );
                       } catch (e) {
@@ -333,7 +236,7 @@ class SafetyCenterDialog extends ConsumerWidget {
                           ScaffoldMessenger.of(dialogContext).showSnackBar(
                             const SnackBar(
                               content: Text('Could not open the share sheet.'),
-                              backgroundColor: Colors.red,
+                              backgroundColor: AppColors.errorRed,
                             ),
                           );
                         }
@@ -489,6 +392,152 @@ class _SafetyOption extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Blocked-users dialog used by [SafetyCenterDialog].
+///
+/// Stateful so the loading future is created once and refreshed
+/// explicitly after an unblock (the previous FutureBuilder recreated its
+/// future on every build and popped the dialog on success, so the list
+/// never reflected the change; rows also showed raw user ids and the
+/// remove control was an icon-only button that was hard to hit).
+class _SafetyBlockedUsersDialog extends ConsumerStatefulWidget {
+  const _SafetyBlockedUsersDialog();
+
+  @override
+  ConsumerState<_SafetyBlockedUsersDialog> createState() =>
+      _SafetyBlockedUsersDialogState();
+}
+
+class _SafetyBlockedUsersDialogState
+    extends ConsumerState<_SafetyBlockedUsersDialog> {
+  late Future<Map<String, String>> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = _load();
+  }
+
+  Future<Map<String, String>> _load() async {
+    final ids = await ref.read(weekendProvider.notifier).loadBlockedUserIds();
+    final byId = <String, String>{for (final id in ids) id: id};
+    if (ids.isEmpty) return byId;
+    final client = SupabaseConfig.client;
+    if (client != null) {
+      try {
+        final rows = await client
+            .from('profiles')
+            .select('id, display_name')
+            .inFilter('id', ids);
+        for (final row in rows as List) {
+          final id = row['id']?.toString();
+          final name = row['display_name']?.toString();
+          if (id != null && name != null && name.isNotEmpty) {
+            byId[id] = name;
+          }
+        }
+      } catch (_) {
+        // Names are a nicety; falling back to ids keeps unblock usable.
+      }
+    }
+    return byId;
+  }
+
+  Future<void> _unblock(String id, String label) async {
+    try {
+      await ref.read(weekendProvider.notifier).unblockUser(id);
+      if (!mounted) return;
+      setState(() => _future = _load());
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Unblocked: $label'),
+          backgroundColor: AppColors.onlineGreen,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not unblock this user. Please try again.'),
+          backgroundColor: AppColors.errorRed,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return FutureBuilder<Map<String, String>>(
+      future: _future,
+      builder: (context, snapshot) {
+        final blocked = snapshot.data ?? const <String, String>{};
+        return AlertDialog(
+          backgroundColor: theme.colorScheme.surfaceContainerHigh,
+          title: Text(
+            'Blocked Users',
+            style: TextStyle(color: theme.colorScheme.onSurface),
+          ),
+          content: snapshot.connectionState == ConnectionState.waiting
+              ? Center(
+                  child: CircularProgressIndicator(
+                    color: theme.colorScheme.primary,
+                  ),
+                )
+              : snapshot.hasError
+              ? Text(
+                  'Could not load your blocked users. Please try again.',
+                  style: TextStyle(color: AppColors.errorRed),
+                )
+              : blocked.isEmpty
+              ? Text(
+                  'You have not blocked anyone yet.',
+                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${blocked.length} blocked',
+                      style: TextStyle(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    ...blocked.entries.map(
+                      (e) => ListTile(
+                        title: Text(
+                          e.value,
+                          style: TextStyle(color: theme.colorScheme.onSurface),
+                        ),
+                        trailing: TextButton.icon(
+                          icon: Icon(
+                            Icons.lock_open_rounded,
+                            color: theme.colorScheme.onSurfaceVariant,
+                            size: 18,
+                          ),
+                          label: const Text('Unblock'),
+                          onPressed: () => _unblock(e.key, e.value),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                'Close',
+                style: TextStyle(color: theme.colorScheme.primary),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

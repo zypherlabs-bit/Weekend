@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../config/feature_flags.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/intro_video_player.dart';
+import '../../core/theme/app_colors.dart';
 import '../../widgets/weekend_design_system.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -38,7 +40,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF130E20),
+      backgroundColor: AppColors.darkBackgroundAlt,
       // The clip is the background of the whole slide, edge to edge, with the
       // copy layered on top. A Stack rather than a Column so the video is not
       // squeezed into a panel above the text.
@@ -148,8 +150,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         .read(authStateProvider.notifier)
                         .signInAnonymously();
                     if (!context.mounted) return;
-                    if (ref.read(authStateProvider).isAuthenticated) {
+                    final authState = ref.read(authStateProvider);
+                    if (authState.isAuthenticated) {
                       context.go('/home');
+                    } else if (authState.error != null) {
+                      // Anonymous sign-in can be disabled server-side
+                      // (GoTrue 422 anonymous_provider_disabled); failing
+                      // silently made the button look broken. Surface the
+                      // provider's error instead.
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text(authState.error!)));
                     }
                   },
                 ),
@@ -221,20 +232,24 @@ class _OnboardingFooter extends StatelessWidget {
           ),
           child: const Text(
             'Already have an account? Sign in',
-            style: TextStyle(color: Color(0xFFFF4B72), fontSize: 14),
+            style: TextStyle(color: AppColors.sunsetCoral, fontSize: 14),
           ),
         ),
-        TextButton(
-          onPressed: onGuest,
-          style: TextButton.styleFrom(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        // F-024: never render an entry point the backend cannot serve.
+        // Anonymous sign-in is disabled on the live project, so this only
+        // appears when GUEST_MODE_ENABLED is explicitly compiled in.
+        if (FeatureFlags.guestModeEnabled)
+          TextButton(
+            onPressed: onGuest,
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: const Text(
+              'Explore as Guest',
+              style: TextStyle(color: Colors.white60, fontSize: 14),
+            ),
           ),
-          child: const Text(
-            'Explore as Guest',
-            style: TextStyle(color: Colors.white60, fontSize: 14),
-          ),
-        ),
       ],
     );
   }
@@ -287,7 +302,7 @@ class _PageDots extends StatelessWidget {
           height: 8,
           decoration: BoxDecoration(
             color: current == index
-                ? const Color(0xFFFF4B72)
+                ? AppColors.sunsetCoral
                 : Colors.white.withValues(alpha: 0.4),
             borderRadius: BorderRadius.circular(4),
           ),

@@ -1,5 +1,6 @@
 package com.zypherlabs.weekend
 
+import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -34,6 +35,12 @@ import io.flutter.embedding.engine.FlutterEngine
  * defense, not a guarantee: a camera pointed at the screen, or an OEM that
  * ignores the flag, is outside the platform contract.
  *
+ * Debuggable builds are exempt: `FLAG_SECURE` makes SurfaceFlinger return
+ * black frames to every capture path (`screencap`, UI Automator, ADB),
+ * which blocks all emulator/device visual QA of debug builds while adding
+ * no protection there (debug builds are development artifacts, never
+ * shipped). Release/profile builds keep the flag unconditionally.
+ *
  * Predictive back
  * ---------------
  * No back-handling code belongs here.  The embedding already routes back
@@ -43,19 +50,27 @@ import io.flutter.embedding.engine.FlutterEngine
 class MainActivity : FlutterFragmentActivity() {
 
     private var vpnSecurityChannel: VpnSecurityChannel? = null
+    private var androidIntentsChannel: AndroidIntentsChannel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Protect the entire app window.  Re-applied on every activity
-        // recreation (rotation, process restore), so it cannot be lost by
-        // navigating or backgrounding.
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        // Protect the entire app window in non-debuggable (release/profile)
+        // builds.  Re-applied on every activity recreation (rotation,
+        // process restore), so it cannot be lost by navigating or
+        // backgrounding.  Debuggable builds skip the flag so QA tooling can
+        // capture the Flutter surface — see the class documentation.
+        val debuggable =
+            applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+        if (!debuggable) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            // Belt-and-braces on Android 13+: keep the app out of the recents
-            // screenshot even on launchers that ignore FLAG_SECURE thumbnails.
-            setRecentsScreenshotEnabled(false)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                // Belt-and-braces on Android 13+: keep the app out of the
+                // recents screenshot even on launchers that ignore
+                // FLAG_SECURE thumbnails.
+                setRecentsScreenshotEnabled(false)
+            }
         }
     }
 
@@ -65,17 +80,25 @@ class MainActivity : FlutterFragmentActivity() {
             this,
             flutterEngine.dartExecutor.binaryMessenger,
         ).also { it.attach() }
+        androidIntentsChannel = AndroidIntentsChannel(
+            this,
+            flutterEngine.dartExecutor.binaryMessenger,
+        ).also { it.attach() }
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         vpnSecurityChannel?.dispose()
         vpnSecurityChannel = null
+        androidIntentsChannel?.dispose()
+        androidIntentsChannel = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
     override fun onDestroy() {
         vpnSecurityChannel?.dispose()
         vpnSecurityChannel = null
+        androidIntentsChannel?.dispose()
+        androidIntentsChannel = null
         super.onDestroy()
     }
 }

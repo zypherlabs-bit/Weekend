@@ -6,7 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../services/qr_invitation_service.dart';
 import '../../services/secure_storage_service.dart';
 import '../../providers/weekend_provider.dart';
-import '../../theme/app_theme.dart';
+import '../../core/theme/app_colors.dart';
 
 class QRInviteScreen extends ConsumerStatefulWidget {
   const QRInviteScreen({super.key});
@@ -124,7 +124,7 @@ class _QRInviteScreenState extends ConsumerState<QRInviteScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text('QR code image generated. Use share to save.'),
-                backgroundColor: AppTheme.onlineGreen,
+                backgroundColor: AppColors.onlineGreen,
               ),
             );
           }
@@ -242,23 +242,23 @@ class _QRInviteScreenState extends ConsumerState<QRInviteScreen> {
                 Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: Colors.red.withValues(alpha: 0.1),
+                    color: AppColors.errorRed.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: Colors.red.withValues(alpha: 0.3),
+                      color: AppColors.errorRed.withValues(alpha: 0.3),
                     ),
                   ),
                   child: Column(
                     children: [
                       const Icon(
                         Icons.error_outline_rounded,
-                        color: Colors.red,
+                        color: AppColors.errorRed,
                         size: 48,
                       ),
                       const SizedBox(height: 16),
                       Text(
                         _error!,
-                        style: const TextStyle(color: Colors.red, fontSize: 14),
+                        style: const TextStyle(color: AppColors.errorRed, fontSize: 14),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 16),
@@ -482,7 +482,7 @@ class _SecurityPoint extends StatelessWidget {
         children: [
           Icon(
             Icons.check_circle_rounded,
-            color: AppTheme.onlineGreen,
+            color: AppColors.onlineGreen,
             size: 16,
           ),
           const SizedBox(width: 8),

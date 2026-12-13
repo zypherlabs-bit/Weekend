@@ -623,11 +623,22 @@ void main() {
         // Otherwise: any handler that mints a session must authenticate first.
         if (!source.contains('access_token')) continue;
 
+        // Two supported forms of caller authentication, both of which resolve
+        // the caller's identity from their own JWT before the handler acts:
+        //   * the shared `authenticate()` helper, and
+        //   * `auth.getUser()` called on a client built from the request's own
+        //     Authorization header.
+        // Either satisfies the invariant; neither may be skipped. A function
+        // that handles tokens with neither is the defect this guards against.
+        final authenticates =
+            RegExp(r'await\s+authenticate\s*\(').hasMatch(source) ||
+            RegExp(r'auth\s*\.\s*getUser\s*\(').hasMatch(source);
+
         expect(
-          RegExp(r'await\s+authenticate\s*\(').hasMatch(source),
+          authenticates,
           isTrue,
           reason:
-              '${entry.path} returns a token without authenticating the '
+              '${entry.path} handles a token without authenticating the '
               'caller',
         );
       }

@@ -27,6 +27,16 @@ param(
 $ErrorActionPreference = 'Stop'
 $script:failures = 0
 
+# Windows sets TEMP/TMP; Linux/macOS set TMPDIR. Fall back to the .NET temp path
+# so the harness runs unchanged on a GitHub Actions Ubuntu runner.
+$script:tempDir = if ($env:TEMP) {
+    $env:TEMP
+} elseif ($env:TMPDIR) {
+    $env:TMPDIR
+} else {
+    [System.IO.Path]::GetTempPath()
+}
+
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 $sqlDir = $PSScriptRoot
 $migrationDir = Join-Path $repo 'supabase\migrations'
@@ -60,7 +70,7 @@ function Invoke-PsqlFile {
 
 function Invoke-PsqlText {
     param([string]$Sql, [string]$Label, [string]$Database = $Db)
-    $tmp = Join-Path $env:TEMP ("weekend_harness_{0}.sql" -f ([guid]::NewGuid().ToString('N')))
+    $tmp = Join-Path $script:tempDir ("weekend_harness_{0}.sql" -f ([guid]::NewGuid().ToString('N')))
     Set-Content -Path $tmp -Value $Sql -Encoding UTF8
     try {
         Invoke-PsqlFile -File $tmp -Label $Label -Database $Database
@@ -76,8 +86,8 @@ function Stop-Postgrest {
 
 function Start-Postgrest {
     param([string]$LogSuffix)
-    $stdout = Join-Path $env:TEMP ("weekend_postgrest_{0}.out.log" -f $LogSuffix)
-    $stderr = Join-Path $env:TEMP ("weekend_postgrest_{0}.err.log" -f $LogSuffix)
+    $stdout = Join-Path $script:tempDir ("weekend_postgrest_{0}.out.log" -f $LogSuffix)
+    $stderr = Join-Path $script:tempDir ("weekend_postgrest_{0}.err.log" -f $LogSuffix)
     $proc = Start-Process -FilePath $PostgrestExe `
         -ArgumentList $PostgrestConf `
         -WorkingDirectory (Split-Path -Parent $PostgrestExe) `

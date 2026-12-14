@@ -99,6 +99,34 @@ export function generateTotp(secret: string, timestamp = Date.now(), digits = 6,
   return String(binary % 10 ** digits).padStart(digits, '0');
 }
 
+/**
+ * Returns the matched TOTP counter step, or null. Callers that must reject
+ * code REPLAY use this with a consumed-step registry (see rate-limit.ts):
+ * verifyTotp alone accepts the same code for its whole ±1 step window.
+ */
+export function matchTotpStep(
+  secret: string,
+  code: string,
+  window = 1,
+  digits = 6,
+  period = 30,
+): number | null {
+  const normalized = code.replace(/\s+/g, '');
+  if (!new RegExp(`^\\d{${digits}}$`).test(normalized)) return null;
+  const now = Date.now();
+  const currentStep = Math.floor(now / 1000 / period);
+  for (let offset = -window; offset <= window; offset += 1) {
+    const expected = generateTotp(secret, now + offset * period * 1000, digits, period);
+    if (
+      expected.length === normalized.length &&
+      timingSafeEqual(Buffer.from(expected), Buffer.from(normalized))
+    ) {
+      return currentStep + offset;
+    }
+  }
+  return null;
+}
+
 export function verifyTotp(
   secret: string,
   code: string,
@@ -106,19 +134,7 @@ export function verifyTotp(
   digits = 6,
   period = 30,
 ): boolean {
-  const normalized = code.replace(/\s+/g, '');
-  if (!new RegExp(`^\\d{${digits}}$`).test(normalized)) return false;
-  const now = Date.now();
-  for (let offset = -window; offset <= window; offset += 1) {
-    const expected = generateTotp(secret, now + offset * period * 1000, digits, period);
-    if (
-      expected.length === normalized.length &&
-      timingSafeEqual(Buffer.from(expected), Buffer.from(normalized))
-    ) {
-      return true;
-    }
-  }
-  return false;
+  return matchTotpStep(secret, code, window, digits, period) !== null;
 }
 
 export function totpUri(secret: string, email: string, issuer = 'Weekend Admin') {

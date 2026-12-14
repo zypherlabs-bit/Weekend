@@ -14,7 +14,7 @@ name: CI
 
 on:
   push:
-    branches: [ main, master, release/weekend-production-go, fix/weekend-final-production-readiness, fix/phase-k-final-production-readiness ]
+    branches: [ main, master, release/weekend-production-go, release/staging-live-verification-v2.10.0, fix/weekend-final-production-readiness, fix/phase-k-final-production-readiness ]
   pull_request:
     branches: [ master ]
 
@@ -28,21 +28,24 @@ concurrency:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       # Pin JDK 17: the ubuntu-latest runner image moved to Ubuntu 26.04
       # (2026-11-01) whose default JDK is 25.0.5, which AGP 8.11.1 rejects.
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           flutter-version: '3.41.9'
           channel: 'stable'
@@ -98,7 +101,7 @@ jobs:
         id: checksums
 
       - name: Upload verification artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: weekend-ci-apk
           path: |
@@ -108,20 +111,27 @@ jobs:
 
   admin:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: admin
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: admin/package-lock.json
+
+      - name: Staging/production guard tests
+        working-directory: ${{ github.workspace }}
+        run: node --test supabase/test/staging/guard.test.mjs supabase/test/production/guard.test.mjs
 
       - name: Install dependencies
         run: npm ci
@@ -147,7 +157,9 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Install PostgreSQL 17 + PostGIS
         run: |
@@ -169,6 +181,7 @@ jobs:
         run: |
           curl -fsSL -o postgrest.tar.xz \
             https://github.com/PostgREST/postgrest/releases/download/v16.8/postgrest-v16.8-linux-static-x86-64.tar.xz
+          echo "b71a3d14938c9539d04080d14ecfb21bf2ee010feb8f20261abd38eabcaf2fac  postgrest.tar.xz" | sha256sum -c -
           tar -xJf postgrest.tar.xz
           chmod +x postgrest
           ./postgrest --version
@@ -201,7 +214,7 @@ jobs:
 
       - name: Upload database suite evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: weekend-db-security-evidence
           path: reports/release_v2.10/ci_local_real_schema_suite.txt

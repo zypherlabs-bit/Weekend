@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { Database, Lock, LogOut, ShieldCheck, TerminalSquare, UserCheck } from 'lucide-react';
 import { requireSession } from '@/lib/auth/session';
 import { loadDashboard } from '@/lib/dashboard';
@@ -19,6 +20,10 @@ export const dynamic = 'force-dynamic';
 
 export default async function SettingsPage() {
   const session = await requireSession('/settings');
+  // A6: this page renders the full audit log and the account roster.
+  // Viewers must not see operator identities/roles/history; the mutating
+  // actions already enforced their own roles server-side.
+  if (ROLE_RANK[session.role] < ROLE_RANK.admin) redirect('/');
   const dashboard = await loadDashboard();
   const auth = getAuthConfigurationStatus();
   const audit = await listAuditEntries(60);
@@ -205,7 +210,8 @@ export default async function SettingsPage() {
                 <form action={handleFreezeRelease} className="space-y-2">
                   <label className="label">Reason</label>
                   <input name="reason" className="input" placeholder="Why freeze the release?" required minLength={5} maxLength={500} />
-                  <input type="hidden" name="confirm" value="FREEZE" />
+                  <label className="label">Type FREEZE to confirm</label>
+                  <input name="confirm" className="input w-auto min-w-[160px]" placeholder="FREEZE" required autoComplete="off" />
                   <button type="submit" className="btn btn-danger">
                     Freeze release
                   </button>
@@ -214,6 +220,8 @@ export default async function SettingsPage() {
                 <form action={handleUnfreezeRelease} className="space-y-2">
                   <label className="label">Reason for lifting freeze</label>
                   <input name="reason" className="input" placeholder="Why lift the freeze?" required minLength={5} maxLength={500} />
+                  <label className="label">Type UNFREEZE to confirm</label>
+                  <input name="confirm" className="input w-auto min-w-[160px]" placeholder="UNFREEZE" required autoComplete="off" />
                   <button type="submit" className="btn btn-primary">
                     Lift freeze
                   </button>

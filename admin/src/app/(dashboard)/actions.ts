@@ -12,6 +12,20 @@ import { startJob } from '@/lib/data/jobs';
 import { setReleaseFreeze, signRelease } from '@/lib/data/releases';
 import { generateReport, type ReportType } from '@/lib/reports';
 import { loadManualVerifications } from '@/lib/data/manual';
+import { isAllowedGithubUrl } from '@/lib/request-security';
+
+/** Record a denied authorization attempt: the most security-relevant audit
+ * events are the ones that never reached the mutation. Best-effort. */
+async function auditDenied(action: string, target: string, error: AuthorizationError) {
+  await recordAudit({
+    actor: 'unknown',
+    role: 'viewer',
+    action,
+    target,
+    outcome: 'denied',
+    detail: `${error.code}: requires role ${error.required}.`,
+  });
+}
 import type { CheckStatus, IssuePriority, IssueSeverity, IssueStatus } from '@/lib/types';
 
 export interface ActionResult {
@@ -58,7 +72,7 @@ export async function recordManualVerificationAction(
       evidence: parsed.data.evidence,
       notes: parsed.data.notes,
     });
-    await recordAudit({
+    const audited = await recordAudit({
       actor: session.email,
       role: session.role,
       action: 'readiness.manual_verification.recorded',
@@ -66,11 +80,15 @@ export async function recordManualVerificationAction(
       outcome: 'success',
       detail: `${parsed.data.status}: ${parsed.data.notes}`,
     });
+    if (!audited) {
+      return { ok: false, message: 'The verification was applied but could NOT be written to the audit log (persistence failure). Escalate immediately; treat this change as unaudited.' };
+    }
     revalidatePath('/readiness');
     revalidatePath('/');
     return { ok: true, message: `Recorded ${parsed.data.status} for "${check.title}".` };
   } catch (error) {
     if (error instanceof AuthorizationError) {
+      await auditDenied('readiness.manual_verification.denied', 'readiness check', error);
       return { ok: false, message: 'Your role cannot record manual verification.' };
     }
     return { ok: false, message: `Verification was not recorded: ${(error as Error).message}` };
@@ -78,7 +96,16 @@ export async function recordManualVerificationAction(
 }
 
 export async function clearManualVerificationAction(formData: FormData): Promise<void> {
-  const session = await requireRole('admin');
+  let session;
+  try {
+    session = await requireRole('admin');
+  } catch (error) {
+    if (error instanceof AuthorizationError) {
+      await auditDenied('readiness.manual_verification.cleared.denied', 'readiness check', error);
+      return;
+    }
+    throw error;
+  }
   const checkId = String(formData.get('checkId') ?? '');
   if (!checkId) return;
   await clearManualVerification(checkId);
@@ -145,6 +172,7 @@ export async function createIssueAction(
     return { ok: true, message: `Created ${issue.id}.` };
   } catch (error) {
     if (error instanceof AuthorizationError) {
+      await auditDenied('issue.create.denied', 'issues', error);
       return { ok: false, message: 'Your role cannot create issues.' };
     }
     return { ok: false, message: `Issue was not created: ${(error as Error).message}` };
@@ -165,7 +193,14 @@ const issueUpdateSchema = z.object({
   assignedTo: z.string().max(120).optional(),
   fixDescription: z.string().max(4000).optional(),
   verificationEvidence: z.string().max(4000).optional(),
-  githubUrl: z.string().url().max(300).optional().or(z.literal('')),
+  // Zod .url() accepts javascript:/data: schemes; only canonical
+  // https://github.com/... URLs may be stored (stored-XSS fix, A1).
+  githubUrl: z
+    .string()
+    .max(300)
+    .refine((v) => v === '' || isAllowedGithubUrl(v), 'Only https://github.com/ URLs are allowed.')
+    .optional()
+    .or(z.literal('')),
 });
 
 export async function updateIssueAction(
@@ -205,6 +240,7 @@ export async function updateIssueAction(
     return { ok: true, message: `Updated ${updated.id}.` };
   } catch (error) {
     if (error instanceof AuthorizationError) {
+      await auditDenied('issue.update.denied', 'issues', error);
       return { ok: false, message: 'Your role cannot update issues.' };
     }
     return { ok: false, message: `Issue was not updated: ${(error as Error).message}` };
@@ -212,7 +248,15 @@ export async function updateIssueAction(
 }
 
 export async function startJobAction(formData: FormData): Promise<void> {
-  const session = await requireRole('admin');
+  let session;
+  try {
+    session = await requireRole('admin');
+  } catch (error) {
+    if (error instanceof AuthorizationError) {
+      await auditDenied('job.start.denied', String(formData.get('kind') ?? ''), error);
+    }
+    return;
+  }
   const kind = String(formData.get('kind') ?? '');
   if (!['audit', 'flutter-tests', 'python-tests'].includes(kind)) return;
   try {
@@ -262,7 +306,7 @@ export async function freezeReleaseAction(
       reason: parsed.data.reason,
       actor: session.email,
     });
-    await recordAudit({
+    const audited = await recordAudit({
       actor: session.email,
       role: session.role,
       action: 'release.frozen',
@@ -270,10 +314,14 @@ export async function freezeReleaseAction(
       outcome: 'success',
       detail: parsed.data.reason,
     });
+    if (!audited) {
+      return { ok: false, message: 'The release was frozen but the action could NOT be written to the audit log (persistence failure). Escalate immediately.' };
+    }
     revalidatePath('/releases');
     return { ok: true, message: `Release frozen by ${state.frozenBy}.` };
   } catch (error) {
     if (error instanceof AuthorizationError) {
+      await auditDenied('release.frozen.denied', 'release gate', error);
       return { ok: false, message: 'Only an owner can freeze a release.' };
     }
     return { ok: false, message: `Release was not frozen: ${(error as Error).message}` };
@@ -287,9 +335,13 @@ export async function unfreezeReleaseAction(
   try {
     const session = await requireRole('owner');
     const reason = String(formData.get('reason') ?? '').trim();
+    const confirm = String(formData.get('confirm') ?? '').trim();
     if (reason.length < 5) return { ok: false, message: 'Provide a reason for lifting the freeze.' };
+    if (confirm !== 'UNFREEZE') {
+      return { ok: false, message: 'Type UNFREEZE to confirm lifting the freeze. The freeze was not lifted.' };
+    }
     await setReleaseFreeze({ frozen: false, reason, actor: session.email });
-    await recordAudit({
+    const audited = await recordAudit({
       actor: session.email,
       role: session.role,
       action: 'release.unfrozen',
@@ -297,10 +349,14 @@ export async function unfreezeReleaseAction(
       outcome: 'success',
       detail: reason,
     });
+    if (!audited) {
+      return { ok: false, message: 'The freeze was lifted but the action could NOT be written to the audit log (persistence failure). Escalate immediately.' };
+    }
     revalidatePath('/releases');
     return { ok: true, message: 'Release freeze lifted.' };
   } catch (error) {
     if (error instanceof AuthorizationError) {
+      await auditDenied('release.unfrozen.denied', 'release gate', error);
       return { ok: false, message: 'Only an owner can lift a release freeze.' };
     }
     return { ok: false, message: `Freeze was not lifted: ${(error as Error).message}` };
@@ -345,7 +401,7 @@ export async function signReleaseAction(
       evidenceGeneratedAt: data.snapshot?.generatedAt ?? null,
       counts: data.readiness.counts,
     });
-    await recordAudit({
+    const audited = await recordAudit({
       actor: session.email,
       role: session.role,
       action: 'release.decision.recorded',
@@ -353,6 +409,9 @@ export async function signReleaseAction(
       outcome: 'success',
       detail: `${signature.id}: ${parsed.data.note}`,
     });
+    if (!audited) {
+      return { ok: false, message: 'The decision was recorded but could NOT be written to the audit log (persistence failure). Escalate immediately; treat it as unaudited.' };
+    }
     revalidatePath('/releases');
     return {
       ok: true,
@@ -360,6 +419,7 @@ export async function signReleaseAction(
     };
   } catch (error) {
     if (error instanceof AuthorizationError) {
+      await auditDenied('release.decision.denied', 'release decision', error);
       return { ok: false, message: 'Only an owner can record a release decision.' };
     }
     return { ok: false, message: `Decision was not recorded: ${(error as Error).message}` };
@@ -367,7 +427,16 @@ export async function signReleaseAction(
 }
 
 export async function generateReportAction(formData: FormData): Promise<void> {
-  const session = await requireRole('admin');
+  let session;
+  try {
+    session = await requireRole('admin');
+  } catch (error) {
+    if (error instanceof AuthorizationError) {
+      await auditDenied('report.generate.denied', String(formData.get('type') ?? ''), error);
+      return;
+    }
+    throw error;
+  }
   const type = String(formData.get('type') ?? 'release-readiness') as ReportType;
   const data = await loadDashboard();
   const report = await generateReport({

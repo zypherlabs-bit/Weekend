@@ -4,10 +4,17 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { findAccount } from '@/lib/auth/accounts';
-import { verifyPassword, verifyTotp } from '@/lib/auth/crypto';
+import { matchTotpStep, verifyPassword, verifyTotp } from '@/lib/auth/crypto';
 import { recordAudit } from '@/lib/data/audit';
-import { getRateLimit, recordFailure, resetRateLimit } from '@/lib/auth/rate-limit';
-import { clearSessionCookie, createSessionToken, readSession, setSessionCookie } from '@/lib/auth/session';
+import { consumeTotpStep, getRateLimit, recordFailure, resetRateLimit } from '@/lib/auth/rate-limit';
+import { trustedClientIp } from '@/lib/request-security';
+import { clearSessionCookie, createSessionToken, readSession, revokeSessionToken, setSessionCookie } from '@/lib/auth/session';
+
+// Dummy credentials burned for unknown accounts so response timing does
+// not reveal whether an email is registered (A5).
+const DUMMY_PASSWORD_HASH =
+  'scrypt$16384$8$1$c2FsdHNhbHRzYWx0c2FsdA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+const DUMMY_TOTP_SECRET = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
 
 export interface LoginState {
   error: string | null;
@@ -37,10 +44,7 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
     return { error: 'Enter a valid email, password and 6-digit authenticator code.', lockedSeconds: 0 };
   }
   const requestHeaders = await headers();
-  const ip =
-    requestHeaders.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    requestHeaders.get('x-real-ip') ||
-    'local';
+  const ip = trustedClientIp(requestHeaders);
   const limitKey = `${parsed.data.email.toLowerCase()}|${ip}`;
   const limit = getRateLimit(limitKey);
   if (!limit.allowed) {
@@ -59,8 +63,21 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
   }
 
   const account = findAccount(parsed.data.email);
-  const passwordOk = account ? verifyPassword(parsed.data.password, account.passwordHash) : false;
-  const totpOk = account ? verifyTotp(account.totpSecret, parsed.data.totp) : false;
+  let passwordOk: boolean;
+  let totpOk: boolean;
+  if (account) {
+    passwordOk = verifyPassword(parsed.data.password, account.passwordHash);
+    // Replay protection: a matched code's step is consumed on use, so the
+    // same code cannot mint a second session inside its validity window.
+    const step = matchTotpStep(account.totpSecret, parsed.data.totp);
+    totpOk = step !== null && consumeTotpStep(account.email, step);
+  } else {
+    // Timing equalization for unknown accounts.
+    verifyPassword(parsed.data.password, DUMMY_PASSWORD_HASH);
+    verifyTotp(DUMMY_TOTP_SECRET, parsed.data.totp);
+    passwordOk = false;
+    totpOk = false;
+  }
 
   if (!account || !passwordOk || !totpOk) {
     recordFailure(limitKey);
@@ -95,6 +112,7 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
 
 export async function logoutAction(): Promise<void> {
   const session = await readSession();
+  if (session) revokeSessionToken(session);
   await clearSessionCookie();
   if (session) {
     await recordAudit({

@@ -3,7 +3,20 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { SignJWT, jwtVerify } from 'jose';
 import { getAdminEnv } from '@/lib/env';
+import { findAccount } from '@/lib/auth/accounts';
 import { ROLE_RANK, type Role, type SessionPayload } from '@/lib/types';
+
+/**
+ * Revoked token ids (logout). In-memory per process: a stolen token copied
+ * before logout stops working on this instance immediately; other
+ * instances converge on restart/expiry (8h max TTL). Entries are kept
+ * until their own expiry.
+ */
+const revokedJti = new Map<string, number>();
+
+export function revokeSessionToken(payload: SessionPayload): void {
+  if (payload.jti) revokedJti.set(payload.jti, payload.exp);
+}
 
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
 
@@ -73,7 +86,14 @@ export async function readSession(): Promise<SessionPayload | null> {
     const payload = result.payload as unknown as SessionPayload;
     if (!payload?.email || !payload?.role || !payload?.sub) return null;
     if (!payload.amr?.includes('totp')) return null;
-    return payload;
+    if (payload.jti && revokedJti.has(payload.jti)) return null;
+    // Revalidate against the CURRENT account roster: the role baked into
+    // the JWT at login is stale by up to 8h if the account is demoted or
+    // removed. The account's live role wins; a missing account ends the
+    // session immediately.
+    const account = findAccount(payload.email);
+    if (!account) return null;
+    return { ...payload, role: account.role, name: account.name };
   } catch {
     return null;
   }

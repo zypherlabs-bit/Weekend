@@ -89,12 +89,22 @@ export async function startJob(kind: JobKind, startedBy: string): Promise<JobRec
   jobs.unshift(job);
   await writeJsonFile(FILE(), jobs.slice(0, MAX_JOBS));
 
+  // A8: job children run repository test/evidence scripts. They must NOT
+  // inherit the server's secrets (session secret, password hashes, TOTP
+  // secrets, GitHub/Supabase tokens) - pass an explicit allowlist only.
+  const childEnv: Record<string, string | undefined> = {};
+  for (const key of [
+    'PATH', 'PATHEXT', 'SystemRoot', 'ComSpec', 'TEMP', 'TMP', 'TMPDIR',
+    'HOME', 'USERPROFILE', 'LANG', 'LC_ALL', 'TZ', 'NUMBER_OF_PROCESSORS',
+    'PROCESSOR_ARCHITECTURE', 'NODE_ENV',
+  ]) {
+    if (process.env[key] !== undefined) childEnv[key] = process.env[key];
+  }
+  childEnv.REPO_ROOT = process.env.REPO_ROOT || path.resolve(process.cwd(), '..');
+
   const child = spawn(process.execPath, [script, ...args], {
     cwd: process.cwd(),
-    env: {
-      ...process.env,
-      REPO_ROOT: process.env.REPO_ROOT || path.resolve(process.cwd(), '..'),
-    },
+    env: childEnv as NodeJS.ProcessEnv,
     stdio: ['ignore', handle.fd, handle.fd],
     windowsHide: true,
   });

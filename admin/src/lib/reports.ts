@@ -90,7 +90,12 @@ function table(headers: string[], rows: string[][]): string {
   return [
     `| ${headers.join(' | ')} |`,
     `| ${headers.map(() => '---').join(' | ')} |`,
-    ...rows.map((row) => `| ${row.map((cell) => String(cell).replaceAll('|', '\\|')).join(' | ')} |`),
+    ...rows.map(
+      (row) =>
+        `| ${row
+          .map((cell) => String(cell).replace(/[\r\n]+/g, ' ').replaceAll('|', '\\|'))
+          .join(' | ')} |`,
+    ),
   ].join('\n');
 }
 

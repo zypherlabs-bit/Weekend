@@ -2,6 +2,7 @@ import 'server-only';
 import { headers } from 'next/headers';
 import { randomUUID } from 'node:crypto';
 import { appendJsonLine, dataPath, readJsonLines } from './store';
+import { trustedClientIp } from '@/lib/request-security';
 import type { AuditEntry, Role } from '@/lib/types';
 
 interface AuditInput {
@@ -17,18 +18,22 @@ function truncate(value: string, length: number) {
   return value.length > length ? `${value.slice(0, length - 1)}…` : value;
 }
 
-export async function recordAudit(input: AuditInput): Promise<void> {
+/**
+ * Appends one audit entry. Returns true when the entry was persisted.
+ * Privileged mutations check the result and surface a persistence failure
+ * to the operator instead of proceeding silently unaudited (A4); the
+ * swallow-and-continue behaviour remains only where a caller explicitly
+ * ignores the return value.
+ */
+export async function recordAudit(input: AuditInput): Promise<boolean> {
   let ip = 'unknown';
   let userAgent = 'unknown';
   try {
     const requestHeaders = await headers();
-    ip =
-      requestHeaders.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-      requestHeaders.get('x-real-ip') ||
-      'local';
+    ip = trustedClientIp(requestHeaders);
     userAgent = requestHeaders.get('user-agent') || 'unknown';
   } catch {
-    // Audit logging must never break the request.
+    // No request context (scripts/tests): still record with placeholders.
   }
 
   const entry: AuditEntry = {
@@ -46,9 +51,10 @@ export async function recordAudit(input: AuditInput): Promise<void> {
 
   try {
     await appendJsonLine(dataPath('audit-log.jsonl'), entry);
-  } catch {
-    // A read-only deployment must still serve the dashboard. The Settings page
-    // exposes persistence status; it never pretends an audit entry was stored.
+    return true;
+  } catch (error) {
+    console.error('audit write failed:', (error as Error).message);
+    return false;
   }
 }
 

@@ -22,6 +22,7 @@ import {
 } from '@/lib/types';
 import { SectionCard, StatusBadge } from '@/components/ui';
 import { truncate } from '@/lib/format';
+import { isAllowedGithubUrl } from '@/lib/request-security';
 
 const PRIORITY_BADGE: Record<IssuePriority, string> = {
   P0: 'status-fail',
@@ -252,7 +253,7 @@ export function IssueManager({ initialIssues, initialFindings }: IssueManagerPro
                   </td>
                   <td className="text-[0.72rem]">{issue.assignedTo}</td>
                   <td>
-                    {issue.githubUrl ? (
+                    {issue.githubUrl && isAllowedGithubUrl(issue.githubUrl) ? (
                       <a href={issue.githubUrl} target="_blank" rel="noreferrer noopener" className="link text-[0.72rem]">
                         <ShieldAlert size={12} className="mr-1" /> PR
                       </a>

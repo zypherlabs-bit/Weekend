@@ -51,3 +51,20 @@ export function resetRateLimit(identifier: string) {
 export function rateLimitDescription() {
   return `${MAX_FAILURES} failed attempts per 15 minutes, then a 15-minute lockout.`;
 }
+
+/**
+ * Consumed-TOTP-step registry (replay protection). A code is accepted only
+ * the first time its step is presented for that account; presenting the
+ * same code again inside the ±1 window is rejected. In-memory per process:
+ * a restart forgets consumed steps (bounded by the 90-second acceptance
+ * window), which is documented in docs/SECURITY_RISK_REGISTER.md (A5-R).
+ */
+const consumedTotpSteps = new Map<string, number>();
+
+export function consumeTotpStep(email: string, step: number): boolean {
+  const key = email.trim().toLowerCase();
+  const last = consumedTotpSteps.get(key);
+  if (last !== undefined && step <= last) return false;
+  consumedTotpSteps.set(key, step);
+  return true;
+}

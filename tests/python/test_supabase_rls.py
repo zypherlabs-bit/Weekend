@@ -250,7 +250,7 @@ class TestRpcSecurity:
             idx = sql.lower().rfind(
                 f"create or replace function public.{rpc.lower()}"
             )
-            window = sql[idx : idx + 2000]
+            window = sql[idx : idx + 2000].lower()
             start = window.find("returns table")
             assert start != -1, f"{rpc} has no returns table"
             returns = window[start : start + 900]

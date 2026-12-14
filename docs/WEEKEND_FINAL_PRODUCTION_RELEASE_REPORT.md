@@ -2,16 +2,40 @@
 
 **Date:** 2026-12-14
 **Repository:** https://github.com/zypherlabs-bit/Weekend
-**Branch:** `release/staging-live-verification-v2.10.0`
-**Code baseline:** `c1314c8` (after `a567929` admin dependency upgrade)
+**Branch:** `release/staging-live-verification-v2.10.0` (baseline `b5ab6a8`; this report's
+own uncommitted edits were the tree's only dirt at session start — see §14 addendum)
+**Code baseline:** `b5ab6a8` (after `c1314c8` staging DB-target validation + Guava pin;
+`a567929` admin dependency upgrade)
 **Evidence commit / CI:** `54352b6` / run 49161787012 (success)
 **App version:** `2.10.0+24`
 **Android application ID:** `com.zypherlabs.weekend`
 **Flutter / Dart:** 3.41.9 / 3.11.5
+**Signing identity:** established production release key (alias `weekend-release-key`);
+certificate SHA-256 `15B2F91AEBC85BB26B647E94F9B3223689410B8ECF29DDE798F9C5B0CC8C2594`; local
+keystore `android/weekend-release-keystore.jks` (git-ignored) + `android/key.properties`
+present.
 
 This report replaces optimistic release claims with independently verified
 evidence. A gate is only GREEN when its acceptance criteria were actually
-executed. No deployment, vendor confirmation or device test is inferred.
+executed. No deployment, vendor confirmation or device test is inferred. No
+production user data was read, modified or deleted; `.env` was not used for
+staging operations.
+
+---
+
+## Work completed in this session (2026-12-14)
+
+| # | Work | Result |
+|---|------|--------|
+| 1 | Confirmed repository clean and synced at `b5ab6a8`; all prior verified work still applies | CONFIRMED |
+| 2 | `flutter analyze` | **No issues found** |
+| 3 | `flutter test` | **543 passed, 36 skipped, 0 failed** |
+| 4 | Admin `npm run verify` (typecheck + 9 Vitest + Next.js 16.5.1 build) | **PASS** |
+| 5 | Admin `npm audit --audit-level=high` | **0 vulnerabilities** |
+| 6 | Blocker 3 — corrected public mislabeled `v2.10.0` GitHub release description | **DONE** (assets + tag preserved as audit record; correction notice added) |
+| 7 | Corrected v2.10.0 release notes written | `release/release-notes-v2.10.0.md` |
+| 8 | Supabase support request prepared (Blocker 6 — `spatial_ref_sys`) | `docs/SUPABASE_SPATIAL_REF_SYS_SUPPORT_REQUEST.md` |
+| 9 | Play Console version-code owner instructions prepared (Blocker 7) | `docs/PLAY_CONSOLE_VERSION_CODE_VERIFICATION.md` |
 
 ---
 
@@ -19,13 +43,17 @@ executed. No deployment, vendor confirmation or device test is inferred.
 
 | Decision | Status | Basis |
 |---|---|---|
-| STAGING GO | **AMBER** | Staging harness, fail-closed guards and workflow are ready and tested; no staging project, GitHub `staging` environment or credentials exist, so no live integration test has run. |
-| PRODUCTION DEPLOYMENT GO | **RED** | Blocked by STAGING GO, missing written owner authorization, unverified backup/recovery, unreconciled production history and the vendor-owned `spatial_ref_sys` item. Nothing was deployed. |
-| PUBLIC RELEASE GO | **RED** | Blocked by production deployment, unconfirmed Play version-code history, stale signed artifacts (they predate the Guava fix) and a pre-existing mislabeled public `v2.10.0` release. |
+| STAGING GO | **AMBER** | Staging harness, fail-closed guards and workflow ready + guard tests 14/14 pass; no isolated staging project, no GitHub `staging` environment, no staging credentials — so no live integration test has run. Owner/Supabase action required. |
+| PRODUCTION DEPLOYMENT GO | **RED** | Blocked by STAGING GO, missing written owner authorization, unverified backup/recovery, unreconciled production history and vendor-owned `spatial_ref_sys`. Nothing deployed. Owner action required. |
+| PUBLIC RELEASE GO | **RED** | Blocked by production deployment, unconfirmed Play version-code history, fresh signed artifacts not yet built, mislabeled public `v2.10.0` release (description corrected; tag/assets preserved). Owner action required. |
 
-The mission is **not complete**. Two independent external prerequisites
-(staging credentials and production authorization) cannot be supplied from this
-environment.
+The mission is **not complete**. Independent external prerequisites (isolated
+Supabase staging project + credentials, GitHub `staging` environment, physical
+Android devices or device-testing service, production read-only access + written
+owner authorization, production backup verification, Supabase vendor response,
+Play Console access) cannot be supplied from this session. All independent
+engineering is complete; every remaining gate is documented with its exact
+missing prerequisite.
 
 ---
 
@@ -54,8 +82,19 @@ The public `v2.10.0` release assets were downloaded and inspected on
 Both are signed by the established production certificate
 `15B2F91AEBC85BB26B647E94F9B3223689410B8ECF29DDE798F9C5B0CC8C2594`.
 They are **not** the `2.10.0+24` artifacts recorded in `release/`. The release
-workflow failed, so these assets have no CI build provenance. They must not be
-deleted or replaced without owner authorization.
+workflow failed, so these assets have no CI build provenance.
+
+**Correction applied 2026-12-14:** The public `v2.10.0` release description now
+carries a prominent correction notice identifying the actual version (2.9.3 /
+code 23), preserving the tag `v2.10.0` (target `9658da0`) and both assets as an
+audit record, and directing users to the genuine v2.10.0+24 release once the
+staging and production gates pass. No assets were deleted or replaced (owner
+authorization required for any asset change). Release URL:
+https://github.com/zypherlabs-bit/Weekend/releases/tag/v2.10.0
+
+Genuine v2.10.0+24 release notes prepared at
+`release/release-notes-v2.10.0.md`, ready for publication once PUBLIC RELEASE GO
+is GREEN.
 
 The previous statement in `release/RELEASE_MANIFEST.md` that no `v2.10.0` tag
 or GitHub release existed was incorrect and has been corrected.
@@ -361,6 +400,29 @@ mandatory CI checks + accurate release notes and corrected public release.
 
 ---
 
+## 12a. Owner / external prerequisites (exact missing items)
+
+The following cannot be supplied from this session. Each blocks at least one
+gate and must be resolved by the indicated party before that gate can turn
+GREEN. No result is fabricated; each is reported as BLOCKED with its reason.
+
+| Gate | Blocker | Exact missing prerequisite | Responsible party | Prepared artifact |
+|---|---|---|---|---|
+| STAGING GO | B-01 | Isolated Supabase staging project provisioned (not production); GitHub `staging` environment created with required reviewers; `STAGING_SUPABASE_URL`, `STAGING_SUPABASE_ANON_KEY`, `STAGING_SUPABASE_SERVICE_ROLE_KEY`, `STAGING_DB_URL` secrets + `STAGING_ALLOWED_PROJECT_REFS` variable configured | Owner + Supabase | `docs/WEEKEND_STAGING_SETUP.md`, `supabase/test/staging/` |
+| STAGING GO | B-02 | Two physical Android devices (different versions/manufacturers) or authorized cloud device-testing service; full device test matrix executed and evidence captured | Owner / device service | Device test package prepared; `docs/PHYSICAL_DEVICE_TEST_REPORT.md` |
+| PRODUCTION GO | B-04 | Written owner authorization for production deployment; maintenance window scheduled | Owner | `.github/workflows/production-deploy.yml` prepared |
+| PRODUCTION GO | B-05 | Production backup verified within 24 hours (timestamp, project, integrity, recovery-point, responsible operator, credentials) | Owner / Supabase | Recovery procedure to be documented after confirmation |
+| PRODUCTION GO | B-05 | Authorized read-only access to inspect production migration history; reconcile against 001–045 | Owner | `supabase/test/production/` guard prepared |
+| PRODUCTION GO | B-06 | `public.spatial_ref_sys` vendor-owned RLS: Supabase support response or formal owner acceptance of residual exception | Supabase + owner | `docs/SUPABASE_SPATIAL_REF_SYS_SUPPORT_REQUEST.md` |
+| PUBLIC RELEASE GO | B-07 | Play Console confirmation: whether version code `24` has ever been uploaded; if used, authorize a new unused code and version metadata update | Owner (Play Console) | `docs/PLAY_CONSOLE_VERSION_CODE_VERIFICATION.md` |
+| PUBLIC RELEASE GO | B-08 / B-10 | Fresh production-signed APK+AAB built after version-code decision; `apksigner verify`, `jarsigner -verify`, `bundletool validate`; checksums recalculated; independently verified | Release owner | `release/release-notes-v2.10.0.md` prepared; keystore + key.properties present |
+| PUBLIC RELEASE GO | B-09 | Owner decision to correct/replace the mislabeled public `v2.10.0` release assets (only via owner-approved process) | Owner | Release description corrected; assets + tag preserved |
+
+Until each prerequisite is met, the corresponding gate stays at its current
+status (AMBER/RED). No acceptance criterion was weakened to obtain a result.
+
+---
+
 ## 13. Safety attestation
 
 - No production user data was read, modified or deleted.
@@ -370,3 +432,37 @@ mandatory CI checks + accurate release notes and corrected public release.
 - No security control was weakened to obtain a green result.
 - Skipped tests were never counted as passes.
 - No deployment, vendor approval or physical-device result was fabricated.
+
+---
+
+## 14. Addendum — master engineering pass (2026-12-14, later session)
+
+A full autonomous security/engineering pass was executed on top of `b5ab6a8`.
+Authoritative consolidated record: `docs/MASTER_ENGINEERING_AUDIT.md`,
+`docs/FINAL_PRODUCTION_CERTIFICATION.md`. Headline deltas vs §1–13 above:
+
+- **Migration 046** (`supabase/migrations/046_master_security_remediation.sql`):
+  F1 forged-`storage_path` photo access, F4 `search_profiles` filter regression,
+  F5 direct-write bypasses, F7 `profiles` SELECT exposure, F8 photo-row scope,
+  F6 caller-ban triggers (partial), F9/F11/F13/F15 cleanups. Full chain 001–046
+  replayed twice on disposable PG17+PostGIS; **275-check local suite PASS**.
+- **Flutter:** app-lock disable now requires authentication (FL-01), MFA
+  cold-start step-up (FL-02), coarse distance buckets (FL-03), decode+re-encode
+  upload normalisation (FL-05), FCM token lifecycle + hashed device id
+  (FL-06/07), fabricated-message removal (FL-10), dead voice service removed
+  (FL-13). `flutter analyze` clean; **552 passed / 36 skipped / 0 failed**.
+- **Edge:** `translate-message` membership (F2), `photo-verification` ownership
+  (F3), `serve-ad` caller-JWT (F14a), `account-deletion` hardening, `date-ideas`
+  auth. All 10 functions pass `deno check`.
+- **Admin:** stored-XSS allowlist (A1), session revalidation + logout revocation
+  (A2), trusted-proxy IP (A3), denied-attempt auditing (A4), TOTP replay (A5),
+  settings role gate (A6), typed freeze confirmations (A7), job env allowlist
+  (A8), CSP (A9). Typecheck clean, **13 tests**, build PASS, audit 0.
+- **CI/scripts:** all actions SHA-pinned, Supabase CLI pinned 3.6.0, PostgREST +
+  Gradle checksums, release workflow fail-closed, guard tests in CI,
+  production-mutating script fenced. Python suite: **336 passed / 9 skipped**.
+- **Docs:** the 14 master documents now exist under their exact filenames;
+  superseded GO certifications banner-marked. Release notes updated
+  (001→046, 275 checks, 552 tests, honest artifact wording).
+- **Gates unchanged:** STAGING GO = AMBER (EXT-01/02), PRODUCTION GO = RED,
+  PUBLIC RELEASE GO = RED. No production system was touched; `.env` unread.

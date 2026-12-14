@@ -1,5 +1,12 @@
 # Weekend — Google Play Store Production Readiness Audit & Certification Report
 
+> **SUPERSEDED (2026-12-14):** This October 2026 document's unconditional GO
+> decision is **withdrawn**. It predates the staging/production reconciliation
+> and device-evidence findings. The authoritative current decision is
+> `docs/FINAL_PRODUCTION_CERTIFICATION.md` (STAGING GO = AMBER,
+> PRODUCTION/PUBLIC RELEASE = RED, blocked on external prerequisites).
+> Retained for audit history only — do not act on it.
+
 ## 1. Executive Summary & Release Decision
 
 - **Application Name:** Weekend

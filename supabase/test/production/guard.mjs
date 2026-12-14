@@ -59,8 +59,13 @@ export function assertProductionTarget(env = process.env, now = Date.now()) {
     throw new ProductionRefused('BACKUP_VERIFIED_AT is older than 24 hours');
   }
 
-  if (env.STAGING_GO_EVIDENCE.trim().length < 8) {
-    throw new ProductionRefused('STAGING_GO_EVIDENCE must identify the staging GO evidence');
+  // Evidence must be a verifiable pointer (full commit SHA or URL), not
+  // free text anyone can type to satisfy the gate.
+  const evidence = env.STAGING_GO_EVIDENCE.trim();
+  if (!/^(?:[0-9a-f]{40}|https?:\/\/\S+)$/i.test(evidence)) {
+    throw new ProductionRefused(
+      'STAGING_GO_EVIDENCE must be a full commit SHA or an https URL identifying the staging GO evidence',
+    );
   }
 
   return {ref: dbRef, backupAt: new Date(backupAt).toISOString()};

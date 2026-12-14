@@ -242,14 +242,21 @@ class LocationService {
     return '${distanceKm.round()} km';
   }
 
+  /// Privacy-coarse distance for OTHER people's profiles.
+  ///
+  /// Metre-level (or 0.1 km) precision lets an attacker sample distances
+  /// from several vantage points and triangulate a target's position far
+  /// more precisely than the 2 km grid the app stores. Buckets match the
+  /// server-side `distance_label` policy (migration 034): under 1 km is
+  /// just "Nearby", then whole kilometres, then 5 km steps.
   static String formatDistanceWithAway(double distanceKm) {
     if (distanceKm < 1) {
-      return '${(distanceKm * 1000).round()} m away';
+      return 'Nearby';
     }
     if (distanceKm < 10) {
-      return '${distanceKm.toStringAsFixed(1)} km away';
+      return '${distanceKm.round()} km away';
     }
-    return '${distanceKm.round()} km away';
+    return '${(distanceKm / 5).round() * 5} km away';
   }
 
   static double distanceInKm(

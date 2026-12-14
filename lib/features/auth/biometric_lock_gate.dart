@@ -104,9 +104,30 @@ class _BiometricLockGateState extends State<BiometricLockGate> {
   }
 
   Future<void> _disableLock() async {
-    await AppLockService.instance.setLockEnabled(false);
-    // setLockEnabled clears the locked flag; nothing else to do here. The user
-    // stays exactly where they were.
+    if (_prompting || !mounted) return;
+    setState(() {
+      _prompting = true;
+      _error = null;
+    });
+    // Turning the lock OFF must require the same credential as unlocking:
+    // otherwise anyone holding the device defeats the lock by tapping
+    // "Turn off app lock". A cancelled/failed prompt keeps the lock on.
+    final disabled = await AppLockService.instance
+        .disableLockAfterAuthentication(() async {
+          final result = await BiometricAuthService.authenticate(
+            localizedReason: 'Authenticate to turn off the app lock',
+            stickyAuth: true,
+            sensitiveTransaction: true,
+          );
+          return result.success;
+        });
+    if (!mounted) return;
+    setState(() {
+      _prompting = false;
+      if (!disabled) {
+        _error = 'App lock stays on. Authenticate to turn it off.';
+      }
+    });
   }
 
   String _typeLabel(BiometricType? type) {

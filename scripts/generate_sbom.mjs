@@ -7,6 +7,12 @@ import {dirname, join} from 'node:path';
 const root = process.cwd();
 const components = [];
 
+// Application version comes from pubspec.yaml, never a hardcoded literal
+// (a stale constant previously shipped wrong provenance metadata).
+const pubspec = readFileSync(join(root, 'pubspec.yaml'), 'utf8');
+const versionMatch = pubspec.match(/^version:\s*(\S+)\s*$/m);
+const appVersion = versionMatch ? versionMatch[1] : 'unknown';
+
 // ---- Dart packages ----
 const pubspecLock = readFileSync(join(root, 'pubspec.lock'), 'utf8').split(/\r?\n/);
 let current = null;
@@ -53,7 +59,7 @@ const bom = {
     component: {
       type: 'application',
       name: 'Weekend',
-      version: '2.10.0+24',
+      version: appVersion,
     },
     tools: [{vendor: 'Weekend', name: 'generate_sbom.mjs', version: '1.0.0'}],
   },

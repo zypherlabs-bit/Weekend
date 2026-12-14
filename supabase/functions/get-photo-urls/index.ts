@@ -127,6 +127,13 @@ serve(async (req: Request) => {
     const allowed = new Map<string, boolean>();
     for (const row of rows ?? []) {
       if (!row.storage_path) continue;
+      // F1: a forged row naming another user's object path must never make
+      // that path signable. The path has to live under the ROW OWNER's
+      // folder (migration 046 enforces this in the database too; checked
+      // here as well so legacy rows cannot slip through).
+      const pathOwnedByRowOwner =
+        (row.storage_path as string).startsWith(`${row.user_id as string}/`);
+      if (!pathOwnedByRowOwner) continue;
       const isOwn = row.user_id === user.id;
       const isVisibleApproved =
         row.moderation_status === 'approved' &&

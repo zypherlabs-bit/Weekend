@@ -11,6 +11,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 
 import 'package:weekend/config/supabase_config.dart';
 import 'package:weekend/models/models.dart';
@@ -138,15 +139,11 @@ void main() {
   });
 }
 
-/// Smallest valid JPEG byte sequence (SOI + APP0/JFIF + EOI). Enough for the
-/// magic-byte sniff in ProfileRepository; it is never actually uploaded in
-/// these tests because the backend check happens first.
+/// A real, decodable 1x1 JPEG. The upload path now decodes before the
+/// backend check, so the fixture must be an actual image; it still never
+/// reaches Storage in these tests because there is no backend.
 Uint8List _onePixelJpeg() {
-  return Uint8List.fromList([
-    0xFF, 0xD8, // SOI
-    0xFF, 0xE0, 0x00, 0x10, // APP0
-    0x4A, 0x46, 0x49, 0x46, 0x00, // "JFIF\0"
-    0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00,
-    0xFF, 0xD9, // EOI
-  ]);
+  final image = img.Image(width: 1, height: 1);
+  img.fill(image, color: img.ColorRgb8(0, 0, 0));
+  return Uint8List.fromList(img.encodeJpg(image));
 }

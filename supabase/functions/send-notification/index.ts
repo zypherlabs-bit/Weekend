@@ -104,7 +104,7 @@ Deno.serve(async (req) => {
 
   // The caller's identity comes from their own JWT, verified against the
   // project's auth service. A user_id in the body is never trusted.
-  const callerClient = createClient(supabaseUrl, anonKey, {
+  const callerClient: ReturnType<typeof createClient> = createClient(supabaseUrl, anonKey, {
     global: { headers: { Authorization: authHeader } },
   });
   const {
@@ -137,7 +137,7 @@ Deno.serve(async (req) => {
 
   // Server-side authorisation: the caller may only raise a category for the
   // recipient if the underlying event is one they are actually party to.
-  const admin = createClient(supabaseUrl, serviceRoleKey);
+  const admin: ReturnType<typeof createClient> = createClient(supabaseUrl, serviceRoleKey);
   const allowed = await callerMaySend(admin, callerId, recipientId, category);
   if (!allowed) {
     return json({ error: 'Not authorised for this recipient and category' }, 403);
@@ -145,7 +145,7 @@ Deno.serve(async (req) => {
 
   // Independent recipient-side checks, run by the server regardless of what
   // the caller asked for.
-  const { data: settings } = await admin
+  const { data: settingsData } = await admin
     .from('user_settings')
     .select(
       'push_notifications_enabled, ' +
@@ -153,11 +153,14 @@ Deno.serve(async (req) => {
     )
     .eq('user_id', recipientId)
     .maybeSingle();
+  // The column list is built dynamically, so postgrest-js types the row as
+  // a generation error; view it as a plain record for the flag checks.
+  const settings = settingsData as unknown as Record<string, unknown> | null;
 
   if (!settings || settings.push_notifications_enabled === false) {
     return json({ skipped: 'recipient has notifications off' }, 200);
   }
-  if (settings[CATEGORY_COLUMN[category]] === false) {
+  if (settings[(CATEGORY_COLUMN as Record<string, string>)[category]] === false) {
     return json({ skipped: `${category} is off for this recipient` }, 200);
   }
 
@@ -172,10 +175,13 @@ Deno.serve(async (req) => {
 
   // Only registered device tokens. A stale or unregistered token returns
   // UNREGISTERED, which is removed here so the next send does not retry it.
-  const { data: tokens } = await admin
+  const { data: tokensData } = await admin
     .from('device_tokens')
     .select('device_id, token')
     .eq('user_id', recipientId);
+  const tokens = tokensData as unknown as
+    | Array<{device_id: string; token: string}>
+    | null;
   if (!tokens || tokens.length === 0) {
     return json({ skipped: 'recipient has no device tokens' }, 200);
   }

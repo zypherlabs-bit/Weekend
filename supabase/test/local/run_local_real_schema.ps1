@@ -282,14 +282,15 @@ create database $Db;
     Invoke-PsqlFile -File (Join-Path $migrationDir '040_submit_report_target_eligibility.sql') -Label '040_submit_report_target_eligibility.sql'
     Invoke-PsqlFile -File (Join-Path $sqlDir '16_after_040_pre_041.sql') -Label 'after 040 / before 041 probes'
 
-    Write-Log '--- apply 041, 042, 043, 044 and 045 ---'
+    Write-Log '--- apply 041, 042, 043, 044, 045 and 046 ---'
     Invoke-PsqlFile -File (Join-Path $migrationDir '041_auth_user_state_active_bans_only.sql') -Label '041_auth_user_state_active_bans_only.sql'
     Invoke-PsqlFile -File (Join-Path $migrationDir '042_discovery_ban_exclusion.sql') -Label '042_discovery_ban_exclusion.sql'
     Invoke-PsqlFile -File (Join-Path $migrationDir '043_profiles_update_column_grants.sql') -Label '043_profiles_update_column_grants.sql'
     Invoke-PsqlFile -File (Join-Path $migrationDir '044_residual_advisor_findings.sql') -Label '044_residual_advisor_findings.sql'
     Invoke-PsqlFile -File (Join-Path $migrationDir '045_profiles_insert_grants_and_photo_read_scope.sql') -Label '045_profiles_insert_grants_and_photo_read_scope.sql'
+    Invoke-PsqlFile -File (Join-Path $migrationDir '046_master_security_remediation.sql') -Label '046_master_security_remediation.sql'
 
-    Write-Log '--- idempotency: re-apply 039-045 ---'
+    Write-Log '--- idempotency: re-apply 039-046 ---'
     foreach ($name in @(
         '039_profile_coordinate_column_grants.sql',
         '040_submit_report_target_eligibility.sql',
@@ -297,7 +298,8 @@ create database $Db;
         '042_discovery_ban_exclusion.sql',
         '043_profiles_update_column_grants.sql',
         '044_residual_advisor_findings.sql',
-        '045_profiles_insert_grants_and_photo_read_scope.sql'
+        '045_profiles_insert_grants_and_photo_read_scope.sql',
+        '046_master_security_remediation.sql'
     )) {
         Invoke-PsqlFile -File (Join-Path $migrationDir $name) -Label "idempotency re-apply $name"
     }

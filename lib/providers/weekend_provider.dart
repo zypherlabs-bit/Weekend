@@ -642,28 +642,10 @@ class WeekendNotifier extends StateNotifier<WeekendState> {
   /// happens via the Realtime stream; no local echo is fabricated here (the
   /// persisted row arrives through the subscription).
   Future<void> sendMessage(String matchId, String text) async {
-    if (!_hasBackend) {
-      // Without a backend the message cannot be delivered. Keep the local
-      // echo so the chat UI remains functional for offline development, but
-      // never pretend the message was delivered.
-      final userId = SupabaseConfig.currentUserId;
-
-      final newMsg = ChatMessage(
-        id: 'msg_${DateTime.now().millisecondsSinceEpoch}',
-        senderId: userId,
-        text: text,
-        timestamp: DateTime.now().millisecondsSinceEpoch,
-      );
-
-      final updatedMessages = Map<String, List<ChatMessage>>.from(
-        state.chatMessages,
-      );
-      updatedMessages[matchId] = [...(updatedMessages[matchId] ?? []), newMsg];
-
-      state = state.copyWith(chatMessages: updatedMessages);
-      return;
-    }
-
+    // Errors propagate to the caller (the chat screen shows a failure
+    // snackbar and restores the draft). There is deliberately no offline
+    // local echo: a fabricated `msg_...` row looks delivered to the sender
+    // while the other participant never receives anything.
     await _messageRepo.sendMessage(matchId, text);
   }
 

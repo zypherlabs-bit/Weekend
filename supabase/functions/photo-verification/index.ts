@@ -34,8 +34,19 @@ const SOCIAL_MEDIA_PATTERNS = [
 /**
  * Verifies the caller's JWT and ensures the authenticated user matches
  * the requested userId. Returns the user ID or null if unauthenticated.
+ * The client parameter is structural (only auth.getUser is used) so the
+ * concrete SupabaseClient generics do not leak into table-query typing.
  */
-async function authenticate(req: Request, supabase: ReturnType<typeof createClient>): Promise<string | null> {
+async function authenticate(
+  req: Request,
+  supabase: {
+    auth: {
+      getUser: (
+        token: string,
+      ) => Promise<{data: {user: {id: string} | null}; error: unknown}>;
+    };
+  },
+): Promise<string | null> {
   const authHeader = req.headers.get('Authorization');
   if (!authHeader?.startsWith('Bearer ')) return null;
   const token = authHeader.replace('Bearer ', '');
@@ -55,11 +66,11 @@ serve(async (req: Request) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
     );
 
-    const {userId, photoUrl, storagePath} = await req.json();
+    const {userId, storagePath} = await req.json();
 
-    if (!userId || !photoUrl) {
+    if (!userId || !storagePath || typeof storagePath !== 'string') {
       return new Response(
-        JSON.stringify({error: 'userId and photoUrl are required'}),
+        JSON.stringify({error: 'userId and storagePath are required'}),
         {status: 400, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
       );
     }
@@ -73,6 +84,25 @@ serve(async (req: Request) => {
       );
     }
 
+    // SECURITY: the image being judged must be a profile_photos row the
+    // CALLER owns. Previously any storagePath was downloaded with the
+    // service role and the verdict credited to the caller, so submitting
+    // someone else's (path-known) selfie minted a forged 'verified' badge.
+    // A client-supplied photoUrl is never fetched.
+    const {data: ownedPhoto} = await supabase
+      .from('profile_photos')
+      .select('id')
+      .eq('storage_path', storagePath)
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (!ownedPhoto) {
+      return new Response(
+        JSON.stringify({error: 'Photo not found for this account'}),
+        {status: 403, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
+      );
+    }
+
     // Download the image from Supabase Storage
     const apiKey = Deno.env.get('GEMINI_API_KEY');
     if (!apiKey) {
@@ -82,12 +112,14 @@ serve(async (req: Request) => {
       );
     }
 
-    // Try to download the image from storage
+    // Download the owned image from storage (service role; ownership was
+    // verified above, and no client-supplied URL is ever fetched - that
+    // was an SSRF-shaped hole next to the forgery hole).
     let imageBytes: Uint8Array | null = null;
     try {
       const {data: imageData, error: downloadError } = await supabase.storage
         .from('profile-photos')
-        .download(storagePath || '');
+        .download(storagePath);
 
       if (downloadError) {
         console.error('Storage download error:', downloadError);
@@ -95,27 +127,7 @@ serve(async (req: Request) => {
         imageBytes = new Uint8Array(await imageData.arrayBuffer());
       }
     } catch (e) {
-      console.warn('Could not download image from storage, falling back to URL:', e);
-    }
-
-    // If we can't download from storage, try fetching via signed URL
-    let processedImageUrl: string = photoUrl;
-    if (!imageBytes) {
-      try {
-        const {data: signedUrl, error: urlError } = await supabase.storage
-          .from('profile-photos')
-          .createSignedUrl(storagePath || '', 3600);
-
-        if (!urlError && signedUrl) {
-          processedImageUrl = signedUrl.publicUrl || signedUrl;
-          const imageResp = await fetch(processedImageUrl);
-          if (imageResp.ok) {
-            imageBytes = new Uint8Array(await imageResp.arrayBuffer());
-          }
-        }
-      } catch (e) {
-        console.warn('Could not fetch image:', e);
-      }
+      console.warn('Could not download image from storage:', e);
     }
 
     // Build multimodal prompt for Gemini Vision
@@ -168,21 +180,21 @@ serve(async (req: Request) => {
           detectionSignals = {
             gemini_analysis: geminiResponse,
             has_image_bytes: true,
-            image_size_bytes: imageBytes.length,
+            image_size_bytes: imageBytes?.length ?? 0,
           };
         } catch {
           detectionSignals = {
             raw_text: text,
             has_image_bytes: true,
-            image_size_bytes: imageBytes.length,
+            image_size_bytes: imageBytes?.length ?? 0,
           };
         }
       }
     }
 
-    // Check filename/URL for suspicious patterns
+    // Check the (owned) storage path for suspicious patterns
     const suspiciousMatches = SUSPICIOUS_PATTERNS.filter(p =>
-      p.test(photoUrl) || p.test(storagePath || '')
+      p.test(storagePath)
     );
     detectionSignals.filename_suspicious_patterns = suspiciousMatches;
 
@@ -212,7 +224,7 @@ serve(async (req: Request) => {
     // before any verdict was reached. A moderation failure that only triggers
     // on exactly the uploads most worth moderating.
     const socialMatches = SOCIAL_MEDIA_PATTERNS.filter(p =>
-      p.test(photoUrl) || p.test(storagePath || '')
+      p.test(storagePath)
     );
     if (socialMatches.length > 0) {
       detectionSignals.social_media_detected = true;
@@ -279,6 +291,16 @@ serve(async (req: Request) => {
         .eq('id', userId);
     }
 
+    // Keep the judged photo's own moderation state in step: a rejected
+    // verdict must hide the photo (it previously stayed 'approved' and
+    // visible in discovery), an approved verdict confirms it.
+    if (status === 'approved' || status === 'rejected') {
+      await supabase
+        .from('profile_photos')
+        .update({moderation_status: status})
+        .eq('id', ownedPhoto.id);
+    }
+
     return new Response(
       JSON.stringify({
         status,
@@ -296,7 +318,6 @@ serve(async (req: Request) => {
     return new Response(
       JSON.stringify({
         error: 'Verification service error',
-        details: err.message,
         status: 'pending',
         confidence: 50,
       }),

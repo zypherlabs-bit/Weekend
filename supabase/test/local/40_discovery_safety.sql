@@ -63,6 +63,51 @@ begin
         v_ids @> array[harness.uid_g()],
         array_to_string(v_names, ', ')
     );
+
+    -- F4 (046): search_profiles must also exclude inactive accounts
+    -- (soft-delete/non-activated share the same candidate filters).
+    perform harness.record(
+        'DISCOVERY', '046: search excludes inactive F',
+        not (v_ids @> array[harness.uid_f()]),
+        'contains_f=' || (v_ids @> array[harness.uid_f()])::text
+    );
+
+    -- 046: city RPC returns derived ages with discovery visibility rules.
+    select array_agg(id) into v_ids
+      from public.get_profiles_by_city(harness.uid_j(), 'Bengaluru', 50);
+    perform harness.record(
+        'DISCOVERY', '046: get_profiles_by_city contains active B',
+        v_ids @> array[harness.uid_b()],
+        'ids=' || array_to_string(v_ids, ',')
+    );
+    perform harness.record(
+        'DISCOVERY', '046: get_profiles_by_city excludes banned E and inactive F',
+        not (v_ids @> array[harness.uid_e()]) and not (v_ids @> array[harness.uid_f()]),
+        'ids=' || array_to_string(v_ids, ',')
+    );
+
+    -- 046: single-target distance respects visibility; self is unknown.
+    perform harness.record(
+        'DISCOVERY', '046: distance to banned E is unknown',
+        public.get_distance_to_user(harness.uid_j(), harness.uid_e()) is null,
+        'expected null'
+    );
+    perform harness.record(
+        'DISCOVERY', '046: distance to self is unknown',
+        public.get_distance_to_user(harness.uid_j(), harness.uid_j()) is null,
+        'expected null'
+    );
+
+    -- F6 (046): a banned caller cannot search at all.
+    perform harness.act(harness.uid_e());
+    begin
+        perform public.search_profiles(harness.uid_e(), 10, 0, 20000, 12.9716, 77.5946, 'Bengaluru');
+        perform harness.record('DISCOVERY', '046: banned caller search is rejected', false, 'returned rows');
+    exception when others then
+        perform harness.record('DISCOVERY', '046: banned caller search is rejected',
+            sqlerrm = 'Account unavailable', sqlerrm);
+    end;
+    perform harness.act(harness.uid_j());
 end $$;
 
 \echo '--- 042: a like cannot reach banned or deleted accounts ---'

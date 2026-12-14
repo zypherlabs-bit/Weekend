@@ -21,16 +21,6 @@ class DiscoveryRepository {
     return name.isEmpty ? 'Weekend member' : name;
   }
 
-  /// Age derived from the stored birth date, or 0 when it is unknown.
-  ///
-  /// This replaces a hard-coded 25 that appeared on every profile the user
-  /// opened. Callers that show an age must treat 0 as "not stated".
-  static int _ageFromDateOfBirth(Object? raw) {
-    final dob = DateTime.tryParse(raw as String? ?? '');
-    if (dob == null) return 0;
-    return DateTime.now().difference(dob).inDays ~/ 365;
-  }
-
   /// Load profiles using the privacy-safe server-side RPC.
   /// The RPC `get_nearby_profiles` computes distance server-side and never
   /// exposes raw coordinates to the client.
@@ -81,7 +71,7 @@ class DiscoveryRepository {
         final interests = (row['interests'] as List?)?.cast<String>() ?? [];
         final distanceKm = (row['distance_km'] as num?)?.toDouble() ?? 0.0;
         final isVerified = row['is_photo_verified'] as bool? ?? false;
-        final trustScore = row['trust_score'] as int? ?? 50;
+        final trustScore = row['trust_score'] as int? ?? 0;
         final compatibilityScore =
             (row['compatibility_score'] as num?)?.toDouble() ?? 0.0;
         final photoPath = row['primary_photo_path'] as String? ?? '';
@@ -293,11 +283,11 @@ class DiscoveryRepository {
       languages: languages,
       commonInterests: shared,
       isPhotoVerified: row['is_photo_verified'] as bool? ?? false,
-      trustScore: (row['trust_score'] as num?)?.toInt() ?? 50,
+      trustScore: (row['trust_score'] as num?)?.toInt() ?? 0,
       compatibilityExplanation: _buildSearchExplanation(
         distanceLabel,
         row['is_photo_verified'] as bool? ?? false,
-        (row['trust_score'] as num?)?.toInt() ?? 50,
+        (row['trust_score'] as num?)?.toInt() ?? 0,
         (row['compatibility_score'] as num?)?.toDouble() ?? 0,
       ),
       isOnline: row['is_online'] as bool? ?? false,
@@ -360,10 +350,14 @@ class DiscoveryRepository {
     if (client == null) return null;
 
     try {
+      // No date_of_birth / locality for other users: exact birthdate is
+      // never selected client-side (migration 046 revokes the grant), age
+      // comes from the discovery RPCs, and locality is finer than the
+      // city-level granularity profiles are shared at.
       final profile = await client
           .from('profiles')
           .select(
-            'id, display_name, gender, city, locality, country, bio, relationship_intent, is_photo_verified, trust_score, last_active_at, date_of_birth',
+            'id, display_name, gender, city, country, bio, relationship_intent, is_photo_verified, trust_score, last_active_at',
           )
           .eq('id', userId)
           .maybeSingle();
@@ -384,12 +378,16 @@ class DiscoveryRepository {
       return UserProfile(
         id: profile['id'] as String? ?? userId,
         name: _displayName(profile['display_name']),
-        age: _ageFromDateOfBirth(profile['date_of_birth']),
+        // Age is not derivable without the (never-selected) birthdate;
+        // 0 renders as "not stated" rather than a fabricated number.
+        age: 0,
         gender: profile['gender'] as String? ?? 'Prefer not to say',
         photos: photos,
         city: profile['city'] as String? ?? '',
-        distanceKm: distanceKm.round(),
-        distanceDisplay: LocationService.formatDistanceWithAway(distanceKm),
+        distanceKm: distanceKm?.round() ?? 0,
+        distanceDisplay: distanceKm == null
+            ? ''
+            : LocationService.formatDistanceWithAway(distanceKm),
         bio: profile['bio'] as String? ?? '',
         occupation: '',
         education: '',
@@ -400,7 +398,7 @@ class DiscoveryRepository {
         languages: const [],
         prompts: const [],
         isPhotoVerified: profile['is_photo_verified'] as bool? ?? false,
-        trustScore: profile['trust_score'] as int? ?? 50,
+        trustScore: profile['trust_score'] as int? ?? 0,
         crossedPathsCount: 0,
         favoriteMusic: '',
         idealWeekend: '',
@@ -467,38 +465,25 @@ class DiscoveryRepository {
     }
   }
 
-  Future<double> _computeDistance(String userId, String otherUserId) async {
+  /// Distance to one specific profile via the `get_distance_to_user` RPC
+  /// (migration 046). Returns null when it cannot be known (no stored
+  /// position, target not visible to the caller, RPC unavailable) — the
+  /// previous implementation reused the nearest-profile feed with limit 1
+  /// and reported "0 m away" for anyone who was not literally the closest
+  /// profile. Null renders as "distance unknown", never as zero.
+  Future<double?> _computeDistance(String userId, String otherUserId) async {
     final client = _client;
 
-    if (client == null) return 0.0;
+    if (client == null) return null;
 
     try {
       final result = await client.rpc(
-        'get_nearby_profiles',
-        params: {
-          'p_user_id': userId,
-          'p_limit': 1,
-          'p_offset': 0,
-          'p_max_distance_km': 10000,
-          'p_preferred_genders': <String>[],
-          'p_age_min': 18,
-          'p_age_max': 100,
-          'p_discovery_mode': 'nearby',
-        },
+        'get_distance_to_user',
+        params: {'p_user_id': userId, 'p_target_id': otherUserId},
       );
-
-      final profiles = result as List;
-      final match = profiles.firstWhere(
-        (p) => p['profile_id'] == otherUserId,
-        orElse: () => null,
-      );
-
-      if (match != null) {
-        return (match['distance_km'] as num?)?.toDouble() ?? 0.0;
-      }
-      return 0.0;
+      return (result as num?)?.toDouble();
     } catch (e) {
-      return 0.0;
+      return null;
     }
   }
 
@@ -636,15 +621,17 @@ class DiscoveryRepository {
 
     try {
       if (city != null) {
-        final result = await client
-            .from('profiles')
-            .select(
-              'id, display_name, gender, city, bio, relationship_intent, verification_status, trust_score, last_active_at, date_of_birth',
-            )
-            .eq('city', city)
-            .neq('id', userId)
-            .order('last_active_at', ascending: false)
-            .limit(limit);
+        // Server-side: birthdates stay in the database, only derived ages
+        // cross the wire, and the same visibility filters as discovery
+        // apply (migration 046).
+        final result = await client.rpc(
+          'get_profiles_by_city',
+          params: {
+            'p_user_id': userId,
+            'p_city': city,
+            'p_limit': limit,
+          },
+        );
 
         return _mapGlobalProfiles(result as List, userId);
       }
@@ -665,8 +652,8 @@ class DiscoveryRepository {
       return UserProfile(
         id: row['id'] as String? ?? '',
         name: _displayName(row['display_name']),
-        // Computed from the stored birth date instead of a hard-coded 25.
-        age: _ageFromDateOfBirth(row['date_of_birth']),
+        // Server-derived age; the birthdate itself never leaves the DB.
+        age: (row['age'] as num?)?.toInt() ?? 0,
         gender: row['gender'] as String? ?? 'Prefer not to say',
         photos: const [],
         city: row['city'] as String? ?? '',
@@ -675,7 +662,7 @@ class DiscoveryRepository {
         bio: row['bio'] as String? ?? '',
         relationshipIntent: row['relationship_intent'] as String? ?? 'Dating',
         isPhotoVerified: row['verification_status'] == 'verified',
-        trustScore: row['trust_score'] as int? ?? 50,
+        trustScore: row['trust_score'] as int? ?? 0,
         commonInterests: const [],
         weekendAvailability: const {},
         voiceIntroUrl: '',

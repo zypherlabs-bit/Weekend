@@ -234,3 +234,40 @@ begin
 end $$;
 reset role;
 update auth.users set banned_until = null where id = harness.uid_b();
+
+\echo '--- 046: forged storage_path and photo read scope ---'
+set role authenticated;
+select harness.act(harness.uid_a());
+do $$
+declare
+    n integer;
+begin
+    -- F1: a row naming B's object path under A's user_id is rejected by
+    -- the path-ownership trigger, so it can never legitimise a read.
+    begin
+        insert into public.profile_photos (user_id, photo_url, storage_path)
+        values (harness.uid_a(), harness.uid_b() || '/1.jpg', harness.uid_b() || '/1.jpg');
+        perform harness.record(
+            'V-05/V-06', '046: forged storage_path into B folder is rejected', false, 'inserted');
+    exception when insufficient_privilege then
+        perform harness.record(
+            'V-05/V-06', '046: forged storage_path into B folder is rejected', true, 'trigger denied');
+    end;
+
+    -- F1: the same path cannot be registered twice.
+    begin
+        insert into public.profile_photos (user_id, photo_url, storage_path)
+        values (harness.uid_a(), harness.uid_a() || '/1.jpg', harness.uid_a() || '/1.jpg');
+        perform harness.record(
+            'V-05/V-06', '046: duplicate storage_path is rejected', false, 'inserted');
+    exception when unique_violation then
+        perform harness.record(
+            'V-05/V-06', '046: duplicate storage_path is rejected', true, 'unique violation');
+    end;
+
+    -- F8: approved photos of a banned owner are not listable, paths included.
+    select count(*) into n from public.profile_photos where user_id = harness.uid_e();
+    perform harness.record(
+        'V-05/V-06', '046: banned owner photo rows are hidden', n = 0, 'rows=' || n);
+end $$;
+reset role;

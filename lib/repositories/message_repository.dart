@@ -115,6 +115,18 @@ class MessageRepository {
           isUtc: true,
         ).toIso8601String();
         if (beforeId != null && beforeId.isNotEmpty) {
+          // beforeId is interpolated into a PostgREST .or() filter string:
+          // accept only a bare UUID so a crafted cursor cannot break out of
+          // the quoted value and rewrite the filter.
+          if (!RegExp(
+            r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+          ).hasMatch(beforeId)) {
+            throw ArgumentError.value(
+              beforeId,
+              'beforeId',
+              'Invalid message cursor.',
+            );
+          }
           query = query.or(
             'created_at.lt."$iso",'
             'and(created_at.eq."$iso",id.lt."$beforeId")',
@@ -140,20 +152,33 @@ class MessageRepository {
     }
   }
 
+  /// Maximum accepted message length; kept in step with the composer cap.
+  static const int maxMessageLength = 2000;
+
   Future<ChatMessage> sendMessage(String matchId, String text) async {
-    final client = _client;
-
-    if (client == null) {
-      final userId = SupabaseConfig.currentUserId;
-
-      return ChatMessage(
-        id: 'msg_${DateTime.now().millisecondsSinceEpoch}',
-        senderId: userId,
-        text: text,
-        timestamp: DateTime.now().millisecondsSinceEpoch,
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) {
+      throw ArgumentError.value(text, 'text', 'Message must not be empty.');
+    }
+    if (trimmed.length > maxMessageLength) {
+      throw ArgumentError.value(
+        text,
+        'text',
+        'Message is too long (max $maxMessageLength characters).',
       );
     }
+    final client = _client;
+
+    // No backend: fail loudly instead of fabricating a local `msg_...`
+    // success the other participant will never receive.
+    if (client == null) {
+      throw StateError(SupabaseConfig.configError);
+    }
     final userId = SupabaseConfig.currentUserId;
+    final authId = client.auth.currentUser?.id;
+    if (authId == null || userId != authId) {
+      throw StateError('You are not signed in, so the message was not sent.');
+    }
 
     final conversation = await client
         .from('conversations')
@@ -177,8 +202,8 @@ class MessageRepository {
         .from('messages')
         .insert({
           'conversation_id': conversationId,
-          'sender_id': userId,
-          'text': text,
+          'sender_id': authId,
+          'text': trimmed,
         })
         .select()
         .single();

@@ -7,6 +7,7 @@ import '../config/supabase_config.dart';
 
 import '../models/models.dart';
 import '../repositories/auth_repository.dart';
+import '../services/notification_service.dart';
 
 final supabaseProvider = Provider<SupabaseClient?>((ref) {
   return SupabaseConfig.client;
@@ -101,19 +102,54 @@ class AuthNotifier extends StateNotifier<WeekendAuthState> {
     );
   }
 
-  Future<void> _handleAuthStateChange(AuthState data) async {
-    // A primary (aal1) session must never satisfy a pending 2FA step-up.
-    if (state.needsMfaChallenge) return;
+  /// True when the persisted session is AAL1 but the account has a verified
+  /// factor (so AAL2 is required). This is the cold-start twin of the
+  /// step-up check in [signInWithEmail]: without it, killing the app on the
+  /// MFA screen and relaunching adopted the half-authenticated session as
+  /// fully signed in, bypassing the challenge entirely.
+  bool get _sessionNeedsMfaStepUp {
+    try {
+      final assurance = _repo.assuranceLevel();
+      return assurance != null && assurance.needsStepUp;
+    } catch (_) {
+      return false;
+    }
+  }
 
+  /// Best-effort FCM device-token upkeep around auth transitions: register
+  /// the token for the NEW user on sign-in, revoke it for the OLD user on
+  /// sign-out/deletion. Swallows failures - push registration must never
+  /// break authentication itself.
+  Future<void> _syncDeviceToken({required bool register}) async {
+    try {
+      if (register) {
+        await NotificationService().registerCurrentDevice();
+      } else {
+        await NotificationService().revokeDeviceToken();
+      }
+    } catch (_) {
+      // Best effort only.
+    }
+  }
+
+  Future<void> _handleAuthStateChange(AuthState data) async {
     final session = data.session;
     final user = session?.user;
 
+    // Sign-out always clears local state, even mid-MFA-challenge: the old
+    // early return below swallowed signedOut events while a challenge was
+    // pending, leaving a half-session marked authenticated.
     if (data.event == AuthChangeEvent.signedOut || user == null) {
-      if (state.isAuthenticated || state.awaitingEmailConfirmation) {
+      if (state.isAuthenticated ||
+          state.awaitingEmailConfirmation ||
+          state.needsMfaChallenge) {
         state = const WeekendAuthState(isLoading: false);
       }
       return;
     }
+
+    // A primary (aal1) session must never satisfy a pending 2FA step-up.
+    if (state.needsMfaChallenge) return;
 
     // Password-recovery link established a session: route the user to set a
     // new password instead of treating them as fully signed in.
@@ -133,11 +169,14 @@ class AuthNotifier extends StateNotifier<WeekendAuthState> {
     final confirmed = user.emailConfirmedAt != null;
 
     // First time this app instance sees the session: adopt it, then let the
-    // router decide between Personal Details and home.
+    // router decide between Personal Details and home. A persisted AAL1
+    // session for an account with a verified factor must step up to the MFA
+    // challenge instead of being adopted as fully authenticated.
     if (!state.isAuthenticated) {
       final needsSetup = await _profileNeedsSetup(user.id);
+      final needsStepUp = _sessionNeedsMfaStepUp;
       state = state.copyWith(
-        isAuthenticated: true,
+        isAuthenticated: !needsStepUp,
         isLoading: false,
         user: _profileFromAuth(user, 'User'),
         session: session!.accessToken,
@@ -145,12 +184,15 @@ class AuthNotifier extends StateNotifier<WeekendAuthState> {
         awaitingEmailConfirmation: false,
         clearPendingEmail: true,
         needsProfileSetup: needsSetup,
-        needsMfaChallenge: false,
+        needsMfaChallenge: needsStepUp,
+        mfaEnabled: needsStepUp ? true : state.mfaEnabled,
         clearError: true,
       );
+      if (needsStepUp) return;
       await _applyPendingSignupDetails(user.id);
       await _refreshMfaFlag();
       await _loadLocationPreferences(user.id);
+      await _syncDeviceToken(register: true);
       return;
     }
 
@@ -196,15 +238,19 @@ class AuthNotifier extends StateNotifier<WeekendAuthState> {
 
       if (user != null && session != null) {
         final needsSetup = await _profileNeedsSetup(user.id);
+        final needsStepUp = _sessionNeedsMfaStepUp;
         state = WeekendAuthState(
-          isAuthenticated: true,
+          isAuthenticated: !needsStepUp,
           isLoading: false,
+          needsMfaChallenge: needsStepUp,
+          mfaEnabled: needsStepUp,
 
           user: _profileFromAuth(user, 'User'),
           session: session.accessToken,
           emailVerified: user.emailConfirmedAt != null,
           needsProfileSetup: needsSetup,
         );
+        if (!needsStepUp) await _syncDeviceToken(register: true);
       } else {
         state = const WeekendAuthState(
           isLoading: false,
@@ -521,6 +567,7 @@ class AuthNotifier extends StateNotifier<WeekendAuthState> {
 
         await _refreshMfaFlag();
         await _loadLocationPreferences(response.user!.id);
+        await _syncDeviceToken(register: true);
       } else {
         state = state.copyWith(isLoading: false, isAuthenticated: false);
       }
@@ -634,6 +681,7 @@ class AuthNotifier extends StateNotifier<WeekendAuthState> {
             : false,
       );
       if (user != null) await _loadLocationPreferences(user.id);
+      await _syncDeviceToken(register: true);
       return true;
     } catch (e) {
       final allowed = attemptLimiter.registerAttempt(factorId);
@@ -740,21 +788,32 @@ class AuthNotifier extends StateNotifier<WeekendAuthState> {
       if (result.success) {
         // verifyAuthentication persists the session and fires the SDK's
         // signedIn event, so read the user from the client rather than
-        // assuming anything.
+        // assuming anything. A success flag with no user/session is NOT a
+        // sign-in: reporting isAuthenticated here retained the previous
+        // user via copyWith and let a stale identity ride along.
         final user = client.auth.currentUser;
+        if (user == null || result.session == null) {
+          state = state.copyWith(
+            isLoading: false,
+            isAuthenticated: false,
+            needsMfaChallenge: false,
+            error: 'Passkey sign-in did not establish a session. '
+                'Please try again.',
+          );
+          return;
+        }
         state = state.copyWith(
           isLoading: false,
           isAuthenticated: true,
-          user: user != null ? _profileFromAuth(user, 'User') : null,
+          user: _profileFromAuth(user, 'User'),
           session: result.session?.accessToken,
-          emailVerified: user?.emailConfirmedAt != null,
+          emailVerified: user.emailConfirmedAt != null,
           needsMfaChallenge: false,
-          needsProfileSetup: user != null
-              ? await _profileNeedsSetup(user.id)
-              : true,
+          needsProfileSetup: await _profileNeedsSetup(user.id),
           clearError: true,
         );
-        if (user != null) await _loadLocationPreferences(user.id);
+        await _loadLocationPreferences(user.id);
+        await _syncDeviceToken(register: true);
         return;
       }
 
@@ -777,6 +836,10 @@ class AuthNotifier extends StateNotifier<WeekendAuthState> {
   Future<void> signOut() async {
     final client = _client;
 
+    // Revoke this device's push registration while the session is still
+    // alive (RLS delete is owner-scoped); otherwise the next person to sign
+    // in on this phone inherits the previous account's notifications.
+    await _syncDeviceToken(register: false);
     if (client != null) {
       try {
         await client.auth.signOut();
@@ -789,6 +852,7 @@ class AuthNotifier extends StateNotifier<WeekendAuthState> {
 
   /// Sign out on all devices (revoke every session server-side).
   Future<void> signOutAllDevices() async {
+    await _syncDeviceToken(register: false);
     try {
       await _repo.signOutAllDevices();
     } catch (_) {
@@ -855,6 +919,9 @@ class AuthNotifier extends StateNotifier<WeekendAuthState> {
         );
         return false;
       }
+      // The account is gone server-side; drop this device's push row too so
+      // nothing keeps delivering to the deleted identity.
+      await _syncDeviceToken(register: false);
       state = const WeekendAuthState(isAuthenticated: false, isLoading: false);
       return true;
     } catch (e) {
@@ -867,8 +934,9 @@ class AuthNotifier extends StateNotifier<WeekendAuthState> {
   }
 
   /// Cancel a pending MFA challenge (back to the sign-in screen).
-  void cancelMfaChallenge() {
+  Future<void> cancelMfaChallenge() async {
     final client = _client;
+    await _syncDeviceToken(register: false);
     try {
       client?.auth.signOut();
     } catch (_) {}

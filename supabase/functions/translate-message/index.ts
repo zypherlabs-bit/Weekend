@@ -44,12 +44,16 @@ serve(async (req: Request) => {
 
     const {messageId, targetLanguage = 'English'} = await req.json();
 
-    if (!messageId) {
+    if (!messageId || typeof messageId !== 'string') {
       return new Response(
         JSON.stringify({error: 'messageId is required'}),
         {status: 400, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
       );
     }
+
+    const language = typeof targetLanguage === 'string'
+      ? targetLanguage.slice(0, 50)
+      : 'English';
 
     // Fetch the message text from the database using the service role.
     const supabase = createClient(
@@ -59,7 +63,7 @@ serve(async (req: Request) => {
 
     const { data: messageData, error: fetchError } = await supabase
       .from('messages')
-      .select('text')
+      .select('text, conversation_id')
       .eq('id', messageId)
       .single();
 
@@ -71,6 +75,24 @@ serve(async (req: Request) => {
       );
     }
 
+    // Broken-access-control fix: the service-role client bypasses RLS, so
+    // membership must be re-derived here. Only a participant of the
+    // message's conversation may read or persist its translation; any
+    // other authenticated user who learns a message UUID gets a 403.
+    const {data: membership} = await supabase
+      .from('conversation_members')
+      .select('user_id')
+      .eq('conversation_id', messageData.conversation_id)
+      .eq('user_id', authUserId)
+      .maybeSingle();
+
+    if (!membership) {
+      return new Response(
+        JSON.stringify({error: 'Forbidden'}),
+        {status: 403, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
+      );
+    }
+
     const text = messageData.text;
     if (!text) {
       return new Response(
@@ -79,7 +101,7 @@ serve(async (req: Request) => {
       );
     }
 
-    const prompt = `Translate the following chat message accurately to ${targetLanguage}. Output ONLY the translated text without extra comments:\n\n${text}`;
+    const prompt = `Translate the following chat message accurately to ${language}. Output ONLY the translated text without extra comments:\n\n${text.slice(0, 4000)}`;
 
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
@@ -96,7 +118,7 @@ serve(async (req: Request) => {
       const errText = await response.text();
       console.error('Gemini translation error:', errText);
       return new Response(
-        JSON.stringify({translatedText: `[Translated to ${targetLanguage}]: ${text}`}),
+        JSON.stringify({translatedText: `[Translated to ${language}]: ${text}`}),
         {status: 200, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
       );
     }
@@ -125,12 +147,11 @@ serve(async (req: Request) => {
   } catch (error) {
     const err = error as Error;
     console.error('Translation error:', err);
-    const body = await req.clone().json().catch(() => ({}));
-    const {messageId: fallbackId, text: fallbackText = ''} = body as {messageId?: string; text?: string};
-    const fallbackResult = fallbackText || `[Translation unavailable]`;
+    // Fail closed with a generic error: the previous fallback echoed
+    // client-supplied "text" back as if it were a translation result.
     return new Response(
-      JSON.stringify({translatedText: fallbackResult, source: 'fallback', messageId: fallbackId}),
-      {status: 200, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
+      JSON.stringify({error: 'Translation unavailable'}),
+      {status: 500, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
     );
   }
 });

@@ -80,7 +80,7 @@ class MatchRepository {
                 row['relationship_intent'] as String? ?? 'Dating',
             interests: interests,
             isPhotoVerified: row['is_photo_verified'] as bool? ?? false,
-            trustScore: row['trust_score'] as int? ?? 50,
+            trustScore: row['trust_score'] as int? ?? 0,
             commonInterests: shared,
           ),
           matchedAt:
@@ -236,7 +236,7 @@ class MatchRepository {
           bio: row['bio'] as String? ?? '',
           relationshipIntent: row['relationship_intent'] as String? ?? 'Dating',
           isPhotoVerified: row['is_photo_verified'] as bool? ?? false,
-          trustScore: row['trust_score'] as int? ?? 50,
+          trustScore: row['trust_score'] as int? ?? 0,
         ),
         // Surfaced so the card can be marked: `is_stand_out` was a write-only
         // column that no query ever read back.

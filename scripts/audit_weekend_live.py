@@ -27,10 +27,20 @@ import sys
 import tempfile
 import urllib.error
 import urllib.request
+import re
 from pathlib import Path
 from typing import Any
 
 DEFAULT_PROJECT_REF = "ocypgybqfushqfzisnvs"
+UUID_RE = re.compile(
+    r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+)
+
+
+def allowed_refs() -> set[str]:
+    """Refs this script may touch: production plus WEEKEND_ALLOWED_REFS."""
+    extra = os.environ.get("WEEKEND_ALLOWED_REFS", "")
+    return {DEFAULT_PROJECT_REF} | {r.strip() for r in extra.split(",") if r.strip()}
 QUERY_URL = "https://api.supabase.com/v1/projects/{ref}/database/query"
 
 # Only rows whose display_name contains this marker may ever be deleted.
@@ -44,6 +54,11 @@ def load_token() -> str:
         return token
     fallback = Path(tempfile.gettempdir()) / "sbp_token.txt"
     if fallback.exists():
+        print(
+            "WARNING: reading Management API token from plaintext temp file; "
+            "prefer SUPABASE_ACCESS_TOKEN from the environment.",
+            file=sys.stderr,
+        )
         return fallback.read_text(encoding="utf-8").strip()
     raise SystemExit(
         "No Management API token. Set SUPABASE_ACCESS_TOKEN or create "
@@ -189,9 +204,9 @@ def cleanup(token: str, ref: str) -> list[dict[str, Any]]:
     removed: list[dict[str, Any]] = []
     for row in doomed:
         row_id = str(row.get("id", ""))
-        # Refuse anything that is not a full UUID - guards against a malformed
-        # query result turning into a broad DELETE.
-        if len(row_id) != 36 or row_id.count("-") != 4:
+        # Refuse anything that is not a strict UUID - guards against a
+        # malformed query result turning into a broad DELETE.
+        if not UUID_RE.match(row_id):
             raise SystemExit(f"Refusing to delete unexpected id {row_id!r}")
         run_sql(f"delete from public.profiles where id = '{row_id}'::uuid", token, ref)
         removed.append({"id": row_id, "display_name": row.get("display_name")})
@@ -209,6 +224,12 @@ def main() -> int:
         f"{AUDIT_MARKER} (opt-in, marked rows only)",
     )
     args = parser.parse_args()
+
+    if args.ref not in allowed_refs():
+        raise SystemExit(
+            f"Refusing to run against project ref {args.ref!r}: not in the "
+            "allowlist (production ref, or WEEKEND_ALLOWED_REFS env var)."
+        )
 
     token = load_token()
     results = audit(token, args.ref)

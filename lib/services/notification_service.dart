@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:convert' show utf8;
 import 'dart:math' show Random;
+
+import 'package:crypto/crypto.dart' show sha256;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -283,6 +286,13 @@ class NotificationService {
     await _upsertToken(token);
   }
 
+  /// Register the current FCM token for the currently signed-in user.
+  ///
+  /// Called on every successful sign-in (not only at launch): a user who
+  /// signs in after the app started previously never got a `device_tokens`
+  /// row until the next restart, while the previous user's row lingered.
+  Future<void> registerCurrentDevice() => _saveDeviceToken();
+
   Future<void> _onTokenRefresh(String token) async {
     await _upsertToken(token);
   }
@@ -297,6 +307,11 @@ class NotificationService {
     if (deviceId == null) return;
 
     try {
+      // One FCM token must map to one account at a time: drop any stale
+      // row for this same token owned by the signed-in user (e.g. from
+      // before a device-id scheme change) before writing the fresh one.
+      // RLS scopes the delete to the caller's own rows.
+      await client.from('device_tokens').delete().eq('token', token);
       await client.from('device_tokens').upsert({
         'user_id': userId,
         'device_id': deviceId,
@@ -343,7 +358,11 @@ class NotificationService {
 
     final token = await _messaging.getToken();
     if (token == null) return null;
-    _persistentDeviceId = token.substring(0, 32);
+    // Never persist a slice of the FCM credential itself as the lookup key:
+    // `device_tokens.device_id` rows would carry 32 chars of a live push
+    // secret. A truncated SHA-256 of the token is just as stable per
+    // install and reveals nothing.
+    _persistentDeviceId = sha256.convert(utf8.encode(token)).toString().substring(0, 32);
     return _persistentDeviceId;
   }
 

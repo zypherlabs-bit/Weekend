@@ -81,11 +81,15 @@ export async function run(ctx) {
       {method: 'DELETE', service: true});
   }
 
+  // By design (045/046) any authenticated user may read an APPROVED photo
+  // of a visible, unblocked owner - via signed URL or direct object read;
+  // the audiences are identical. What must stay denied is everything the
+  // block/pending checks above already proved.
   const direct = await ctx.request(ctx.env.storageUrl, `/object/profile-photos/${path}`, {
     token: sessionC.access_token,
   });
-  ctx.record(name, 'C cannot download the private object directly',
-    [400, 401, 403, 404].includes(direct.status), `HTTP ${direct.status}`);
+  ctx.record(name, 'C can download an approved visible photo directly (by design)',
+    direct.status === 200, `HTTP ${direct.status}`);
 
   const garbled = await ctx.request(
     ctx.env.storageUrl, `/object/sign/profile-photos/${path}?token=not-a-real-token`, {});

@@ -101,11 +101,19 @@ begin
         perform harness.record('RLS', 'C cannot forge a like from A', true, 'RLS denied');
     end;
 
-    insert into public.likes (liker_id, liked_id)
-    values (harness.uid_c(), harness.uid_b())
-    on conflict (liker_id, liked_id) do nothing;
-    get diagnostics n = row_count;
-    perform harness.record('RLS', 'C can create own like', n = 1, 'rows=' || n);
+    -- 046: direct likes INSERT is revoked; likes go through record_like.
+    begin
+        insert into public.likes (liker_id, liked_id)
+        values (harness.uid_c(), harness.uid_b());
+        perform harness.record('RLS', 'C cannot insert a like directly (046 RPC-only)', false, 'inserted');
+    exception when insufficient_privilege then
+        perform harness.record('RLS', 'C cannot insert a like directly (046 RPC-only)', true, 'permission denied');
+    end;
+
+    perform public.record_like(harness.uid_b());
+    select count(*) into n from public.likes
+    where liker_id = harness.uid_c() and liked_id = harness.uid_b();
+    perform harness.record('RLS', 'C can create own like via record_like RPC', n = 1, 'rows=' || n);
 
     delete from public.likes where liker_id = harness.uid_a() and liked_id = harness.uid_b();
     get diagnostics n = row_count;
@@ -230,11 +238,17 @@ begin
     get diagnostics n = row_count;
     perform harness.record('RLS', 'A cannot update B membership', n = 0, 'rows=' || n);
 
-    update public.messages set text = 'edited by A'
-    where conversation_id = v_conv and sender_id = harness.uid_a()
-      and text = 'RLS delete me';
-    get diagnostics n = row_count;
-    perform harness.record('RLS', 'A can update own message', n = 1, 'rows=' || n);
+    -- 046: delivered message text is immutable for clients (grant revoked
+    -- except is_read, plus the content-protection trigger).
+    begin
+        update public.messages set text = 'edited by A'
+        where conversation_id = v_conv and sender_id = harness.uid_a()
+          and text = 'RLS delete me';
+        get diagnostics n = row_count;
+        perform harness.record('RLS', '046: A cannot edit own delivered message text', false, 'updated rows=' || n);
+    exception when insufficient_privilege then
+        perform harness.record('RLS', '046: A cannot edit own delivered message text', true, 'permission denied');
+    end;
 end $$;
 reset role;
 
@@ -253,10 +267,14 @@ begin
     )
     limit 1;
 
-    update public.messages set text = 'edited by B'
-    where conversation_id = v_conv and sender_id = harness.uid_a();
-    get diagnostics n = row_count;
-    perform harness.record('RLS', 'B cannot update A message', n = 0, 'rows=' || n);
+    begin
+        update public.messages set text = 'edited by B'
+        where conversation_id = v_conv and sender_id = harness.uid_a();
+        get diagnostics n = row_count;
+        perform harness.record('RLS', 'B cannot update A message', n = 0, 'rows=' || n);
+    exception when insufficient_privilege then
+        perform harness.record('RLS', 'B cannot update A message', true, 'permission denied');
+    end;
 
     delete from public.messages
     where conversation_id = v_conv and sender_id = harness.uid_a();
@@ -289,7 +307,7 @@ begin
     limit 1;
 
     delete from public.messages
-    where conversation_id = v_conv and sender_id = harness.uid_a() and text = 'edited by A';
+    where conversation_id = v_conv and sender_id = harness.uid_a() and text = 'RLS delete me';
     get diagnostics n = row_count;
     perform harness.record('RLS', 'A can delete own message', n = 1, 'rows=' || n);
 end $$;
@@ -572,6 +590,103 @@ begin
         perform harness.record('RLS', 'anon cannot read interests', false, 'read');
     exception when insufficient_privilege then
         perform harness.record('RLS', 'anon cannot read interests', true, 'permission denied');
+    end;
+end $$;
+reset role;
+
+\echo '--- RLS: 046 master remediation ---'
+set role authenticated;
+select harness.act(harness.uid_a());
+do $$
+declare
+    n integer;
+    v_conv uuid;
+    v_fields jsonb;
+begin
+    -- F7: exact birthdate / referral code are not directly selectable.
+    begin
+        perform 1 from public.profiles where date_of_birth is not null limit 1;
+        perform harness.record('RLS', '046: authenticated cannot SELECT date_of_birth directly', false, 'selected');
+    exception when insufficient_privilege then
+        perform harness.record('RLS', '046: authenticated cannot SELECT date_of_birth directly', true, 'permission denied');
+    end;
+
+    begin
+        perform 1 from public.profiles where referral_code is not null limit 1;
+        perform harness.record('RLS', '046: authenticated cannot SELECT referral_code directly', false, 'selected');
+    exception when insufficient_privilege then
+        perform harness.record('RLS', '046: authenticated cannot SELECT referral_code directly', true, 'permission denied');
+    end;
+
+    -- Own sensitive fields remain available self-scoped.
+    v_fields := public.get_my_profile_fields();
+    perform harness.record('RLS', '046: get_my_profile_fields returns own fields',
+        v_fields ? 'date_of_birth' and v_fields ? 'referral_code', v_fields::text);
+
+    -- F7 policy: inactive F is not readable by A; active B still is.
+    select count(*) into n from public.profiles where id = harness.uid_f();
+    perform harness.record('RLS', '046: A cannot read inactive F profile row', n = 0, 'rows=' || n);
+
+    -- F5: reports/referrals direct inserts are revoked (RPC-only paths).
+    begin
+        insert into public.reports (reporter_id, reported_id, report_type)
+        values (harness.uid_a(), harness.uid_b(), 'spam');
+        perform harness.record('RLS', '046: direct reports INSERT is revoked', false, 'inserted');
+    exception when insufficient_privilege then
+        perform harness.record('RLS', '046: direct reports INSERT is revoked', true, 'permission denied');
+    end;
+
+    begin
+        insert into public.referrals (referrer_id, referee_id, referral_code, status)
+        values (harness.uid_a(), harness.uid_b(), 'WKND-TEST046', 'pending');
+        perform harness.record('RLS', '046: direct referrals INSERT is revoked', false, 'inserted');
+    exception when insufficient_privilege then
+        perform harness.record('RLS', '046: direct referrals INSERT is revoked', true, 'permission denied');
+    end;
+
+    -- F5e: delivered message text is immutable for clients.
+    select c.id into v_conv
+    from public.conversations c
+    join public.matches m on m.id = c.match_id
+    where (m.user_a_id, m.user_b_id) in (
+        (least(harness.uid_a(), harness.uid_b()), greatest(harness.uid_a(), harness.uid_b()))
+    ) limit 1;
+
+    begin
+        update public.messages set text = 'rewritten' where conversation_id = v_conv and sender_id = harness.uid_a();
+        get diagnostics n = row_count;
+        perform harness.record('RLS', '046: sender cannot rewrite delivered message text', false, 'updated rows=' || n);
+    exception when insufficient_privilege then
+        perform harness.record('RLS', '046: sender cannot rewrite delivered message text', true, 'permission denied');
+    end;
+
+    -- F13: notification content is server-assigned; is_read would be fine.
+    begin
+        update public.notifications set title = 'forged safety alert' where user_id = harness.uid_a();
+        get diagnostics n = row_count;
+        perform harness.record('RLS', '046: owner cannot rewrite notification content', false, 'updated rows=' || n);
+    exception when insufficient_privilege then
+        perform harness.record('RLS', '046: owner cannot rewrite notification content', true, 'denied');
+    end;
+
+    -- F13: owners can delete their own device tokens (sign-out revocation).
+    delete from public.device_tokens where user_id = harness.uid_a();
+    get diagnostics n = row_count;
+    perform harness.record('RLS', '046: owner can delete own device tokens', n >= 1, 'rows=' || n);
+end $$;
+reset role;
+
+-- F6: a banned caller cannot create likes even through the RPC.
+set role authenticated;
+select harness.act(harness.uid_e());
+do $$
+begin
+    begin
+        perform public.record_like(harness.uid_a());
+        perform harness.record('RLS', '046: banned caller like is rejected', false, 'accepted');
+    exception when others then
+        perform harness.record('RLS', '046: banned caller like is rejected',
+            sqlerrm = 'Account unavailable', sqlerrm);
     end;
 end $$;
 reset role;

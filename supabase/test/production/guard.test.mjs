@@ -13,7 +13,7 @@ function env(overrides = {}) {
     PRODUCTION_DB_URL: `postgresql://postgres:secret@db.${PRODUCTION_REF}.supabase.co:5432/postgres`,
     PRODUCTION_PROJECT_REF: PRODUCTION_REF,
     BACKUP_VERIFIED_AT: '2026-12-14T01:00:00Z',
-    STAGING_GO_EVIDENCE: 'reports/staging/STAGING_GO.md@c1314c8',
+    STAGING_GO_EVIDENCE: 'b5ab6a8c8e6a138ce1c1e064b0d648fadcd93ba4',
     ...overrides,
   };
 }
@@ -67,6 +67,13 @@ test('an invalid backup timestamp is refused', () => {
   assert.throws(
     () => assertProductionTarget(env({BACKUP_VERIFIED_AT: 'yesterday-ish'}), NOW),
     (error) => error instanceof ProductionRefused && /valid ISO timestamp/.test(error.message),
+  );
+});
+
+test('free-text staging GO evidence is refused', () => {
+  assert.throws(
+    () => assertProductionTarget(env({STAGING_GO_EVIDENCE: 'staging looked fine to me'}), NOW),
+    (error) => error instanceof ProductionRefused && /STAGING_GO_EVIDENCE/.test(error.message),
   );
 });
 

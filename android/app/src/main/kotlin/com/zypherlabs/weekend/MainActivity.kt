@@ -43,6 +43,7 @@ import io.flutter.embedding.engine.FlutterEngine
 class MainActivity : FlutterFragmentActivity() {
 
     private var vpnSecurityChannel: VpnSecurityChannel? = null
+    private var androidIntentsChannel: AndroidIntentsChannel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,17 +66,25 @@ class MainActivity : FlutterFragmentActivity() {
             this,
             flutterEngine.dartExecutor.binaryMessenger,
         ).also { it.attach() }
+        androidIntentsChannel = AndroidIntentsChannel(
+            this,
+            flutterEngine.dartExecutor.binaryMessenger,
+        ).also { it.attach() }
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         vpnSecurityChannel?.dispose()
         vpnSecurityChannel = null
+        androidIntentsChannel?.dispose()
+        androidIntentsChannel = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
     override fun onDestroy() {
         vpnSecurityChannel?.dispose()
         vpnSecurityChannel = null
+        androidIntentsChannel?.dispose()
+        androidIntentsChannel = null
         super.onDestroy()
     }
 }

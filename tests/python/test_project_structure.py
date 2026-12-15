@@ -284,13 +284,22 @@ def test_flutter_analyze_clean() -> CheckResult:
 def test_flutter_tests_pass() -> CheckResult:
     """RUNTIME: `flutter test` passes."""
     code, out = run_tool(["flutter", "test", "--reporter", "compact"], timeout=900)
-    ok = code == 0 and "All tests passed" in out
+    # With staging-integration tests skipped, the compact reporter says
+    # "All other tests passed!" rather than "All tests passed!". Accept both,
+    # but still require a zero exit code.
+    ok = code == 0 and (
+        "All tests passed" in out or "All other tests passed" in out
+    )
     tail = [ln for ln in out.splitlines() if ln.strip()][-1:] if out.strip() else [""]
     return CheckResult(
         name="flutter test",
         status=Status.PASS if ok else Status.FAIL,
         evidence=Evidence.RUNTIME,
-        detail="all passed" if ok else (tail[0][-100:] if tail else "no output"),
+        detail=(
+            "all passed (skips excluded)"
+            if ok
+            else (tail[0].strip()[-100:] if tail else "no output")
+        ),
     )
 
 def test_no_dummy_authentication() -> CheckResult:

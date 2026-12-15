@@ -131,7 +131,7 @@ jobs:
 
       - name: Staging/production guard tests
         working-directory: ${{ github.workspace }}
-        run: node --test supabase/test/staging/guard.test.mjs supabase/test/production/guard.test.mjs
+        run: node --test supabase/test/staging/guard.test.mjs supabase/test/production/guard.test.mjs supabase/test/production/verify_readiness.test.mjs
 
       - name: Install dependencies
         run: npm ci
@@ -149,7 +149,7 @@ jobs:
         run: npm run build
 
   # Real-schema database security suite: PostgreSQL 17 + PostGIS, the full
-  # migration chain 001-045, pre-fix probes, SQL assertions and PostgREST
+  # migration chain 001-046 (029 held by design), pre-fix probes, SQL assertions and PostgREST
   # probes. Runs on pull requests with no secrets.
   db-security:
     runs-on: ubuntu-24.04

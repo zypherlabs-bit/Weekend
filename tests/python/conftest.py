@@ -13,6 +13,7 @@ that a phone *ran* it. Reports keep the two apart.
 
 from __future__ import annotations
 
+import inspect
 import re
 import subprocess
 from dataclasses import dataclass
@@ -20,7 +21,78 @@ from enum import Enum
 from pathlib import Path
 from typing import Iterable, Sequence
 
+import pytest
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+# ---------------------------------------------------------------------------
+# CheckResult status enforcement
+# ---------------------------------------------------------------------------
+#
+# Most checks in this suite return a CheckResult instead of asserting. pytest
+# treats a non-None return as a warning and records the test as PASSED even
+# when the returned status is FAIL or NOT VERIFIED. That made historical
+# "336 passed / 0 failed" claims misleading. The hooks below make the returned
+# status authoritative: FAIL genuinely fails the test, NOT VERIFIED is an
+# explicit skip with its reason, and only PASS counts as a pass.
+
+
+def check_outcome(result: object) -> tuple[str | None, str]:
+    """Map a returned check result to (pytest outcome override, reason).
+
+    Returns ``(None, "")`` for results that are not check results or that
+    genuinely passed, so pytest's normal outcome stands.
+    """
+    status = getattr(result, "status", None)
+    if status is None or not hasattr(result, "name"):
+        return None, ""
+    value = getattr(status, "value", str(status))
+    name = getattr(result, "name", "check")
+    detail = getattr(result, "detail", "")
+    reason = f"{name}: {detail}".strip()
+    if value == "FAIL":
+        return "failed", reason
+    if value == "NOT VERIFIED":
+        return "skipped", reason
+    return None, ""
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_collection_modifyitems(items):
+    """Capture each check's return value on its item for the report hook."""
+    for item in items:
+        fn = getattr(item, "obj", None)
+        if not inspect.isfunction(fn):
+            continue
+
+        def make_wrapper(original, current_item=item):
+            def wrapper(*args, **kwargs):
+                result = original(*args, **kwargs)
+                if hasattr(result, "status") and hasattr(result, "name"):
+                    current_item._weekend_checkresult = result
+                return result
+
+            return wrapper
+
+        item.obj = make_wrapper(fn)
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    """Turn FAIL into a failure and NOT VERIFIED into an explicit skip."""
+    outcome = yield
+    report = outcome.get_result()
+    if call.when != "call":
+        return
+    result = getattr(item, "_weekend_checkresult", None)
+    override, reason = check_outcome(result)
+    if override == "failed":
+        report.outcome = "failed"
+        report.longrepr = f"CheckResult FAIL: {reason}"
+    elif override == "skipped":
+        report.outcome = "skipped"
+        report.longrepr = f"NOT VERIFIED: {reason}"
 
 
 class Status(str, Enum):
@@ -151,15 +223,20 @@ def function_body(sql: str, name: str) -> str | None:
     return _body_at(sql, matches[-1].start())
 
 
-def dart_defines_dart(source: str) -> bool:
-    """True if the Dart source references the given String.fromEnvironment key."""
+def dart_defines_dart(source: str, key: str) -> bool:
+    """True if the Dart source references the given String.fromEnvironment key.
+
+    ``key`` must be an explicit argument. A previous version referenced an
+    undefined module-level ``key`` and raised ``NameError`` on every call; the
+    regression tests in ``test_helper_integrity.py`` keep that from returning.
+    """
     return f"String.fromEnvironment('{key}')" in source or (
         f'String.fromEnvironment("{key}")' in source
     )
 
 
 def has_dart_defines(source: str, key: str) -> bool:
-    return dart_defines_dart(source)
+    return dart_defines_dart(source, key)
 
 
 def run_command(args: Sequence[str], cwd: Path = PROJECT_ROOT, timeout: int = 600):

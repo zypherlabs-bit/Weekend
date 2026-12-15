@@ -20,6 +20,31 @@
 
 ## Restore verification protocol (to execute at EXT-03)
 
+Record the result as `reports/backup/backup_evidence.json` in this shape (all
+fields required; the validator cannot invent any of them):
+
+```json
+{
+  "project_ref": "<production ref>",
+  "operator": "<name/email who performed the drill>",
+  "backup_at": "<ISO 8601 UTC timestamp of the verified backup>",
+  "integrity_check": "<what proved integrity, e.g. pg_dump restore + row-count sample>",
+  "restore_drill": {
+    "result": "success",
+    "performed_at": "<ISO 8601 UTC>",
+    "target_project_ref": "<disposable project ref, never the production ref>",
+    "evidence": "<path or URL to the drill log>"
+  }
+}
+```
+
+Validate before scheduling the deploy (offline, no credentials read):
+
+```bash
+node supabase/test/production/verify_backup_evidence.mjs \
+  --input reports/backup/backup_evidence.json
+```
+
 1. Restore latest backup into a fresh disposable Supabase project (never overwrite production).
 2. `supabase migration list` diff vs production baseline — must match exactly.
 3. Row-count + checksum sampling per application table; storage object count vs `profile_photos` rows.

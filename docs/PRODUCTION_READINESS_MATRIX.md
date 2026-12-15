@@ -28,7 +28,16 @@ Legend: ✅ verified this pass · 🚧 code-ready, live evidence pending · ❌ 
 | 20 | Play Console version-code uniqueness | ❌ | EXT-06 |
 | 21 | Public legal URLs live + DPDP/GDPR substance | ❌ | EXT-07 (`PRIVACY_AND_COMPLIANCE.md`) |
 | 22 | Store data-safety accuracy | 🚧 | Doc exists; must be reconciled after EXT-07 fixes + FCM status |
-| 23 | Mislabeled public v2.10.0 GitHub release | 🚧 | Description corrected; tag/assets preserved; owner disposition EXT-08 |
+| 23 | Mislabeled public v2.10.0 GitHub release | ❌ | Confirmed live 2026-12-15: only `app-release.apk`/`.aab`, **no checksum asset**; 2.9.3+23 binaries. Owner disposition EXT-08 pending; this is the suite's one genuine FAIL |
+| 24 | Offline production history reconciliation tool | ✅ | `supabase/test/production/reconcile_history.mjs` + 12 unit tests; no credentials read; handles held 029 |
+| 25 | Backup-evidence validation tool | ✅ | `supabase/test/production/verify_backup_evidence.mjs`; validates <24h, integrity, disposable restore drill; evidence bundle still owner-supplied |
+| 26 | Public policy pages reachable | ✅ (GitHub Pages) / ❌ (owned domain) | `/pages/*.html` verified HTTP 200 on 2026-12-15; `weekend.app` parked and legal substance remain EXT-07 |
+
+**Test-count correction (2026-12-15):** the Python suite's earlier "336 passed /
+0 failed" figure was inflated because check functions returned `FAIL` / `NOT
+VERIFIED` values that pytest treated as passes. The conftest hooks now enforce
+statuses: honest result is **328 passed / 26 skipped / 1 genuine FAIL** (EXT-08).
+No acceptance criterion was weakened to produce this number.
 
 ## Gate roll-up
 

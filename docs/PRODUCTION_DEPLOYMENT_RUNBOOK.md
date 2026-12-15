@@ -6,8 +6,22 @@
 
 1. **STAGING GO = GREEN** with evidence (`STAGING_CERTIFICATION_REPORT.md`), referenced by full commit SHA or URL (guard-enforced).
 2. **Written owner authorization** for this deployment (recorded in the change ticket), including the exact migration set (currently: 046 on top of the reconciled production baseline).
-3. **Verified backup within 24 hours**: backup/point-in-time-recovery timestamp, integrity check, and a *successful restore drill into a disposable project* recorded (EXT-03). A job-success message alone is not verification.
-4. **Read-only production migration-history reconciliation**: `supabase migration list` output diffed against 001–046 locally; discrepancies resolved *before* scheduling.
+3. **Verified backup within 24 hours**: backup/point-in-time-recovery timestamp, integrity check, and a *successful restore drill into a disposable project* recorded (EXT-03). A job-success message alone is not verification. Record the bundle in `reports/backup/backup_evidence.json` as specified in `ROLLBACK_AND_DISASTER_RECOVERY.md`, then validate it offline:
+
+   ```bash
+   node supabase/test/production/verify_backup_evidence.mjs \
+     --input reports/backup/backup_evidence.json
+   ```
+
+   The validator rejects stale/future timestamps, missing integrity checks, an unsuccessful restore drill, a drill into the production ref itself, or an absent evidence pointer. It cannot create the evidence — the restore must actually have happened.
+4. **Read-only production migration-history reconciliation**: `supabase migration list` output diffed against 001–046 locally; discrepancies resolved *before* scheduling. Capture and validate offline (no credentials are read by the validator):
+
+   ```bash
+   supabase migration list --db-url "$PRODUCTION_DB_URL" > prod-migrations.txt
+   node supabase/test/production/reconcile_history.mjs --input prod-migrations.txt
+   ```
+
+   Exit 0 means the recorded set matches the local chain (029 is a documented held gap); exit 2 lists missing, unexpected or held-but-applied numbers. Attach the JSON output to the change ticket.
 5. **`spatial_ref_sys` disposition** (EXT-04): vendor response or signed owner acceptance of the residual.
 6. Maintenance window + comms plan; rollback decision-maker identified (§4).
 7. GitHub `production` environment exists **with required reviewers** (W7 — verify in Settings → Environments; the workflow references it, it does not create protection).

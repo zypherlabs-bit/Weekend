@@ -32,3 +32,5 @@
 7. Record evidence here; only then may STAGING GO be marked GREEN.
 
 Historical note: earlier in-repo claims of "staging tests executed" were earned against the *production* project via `.env` probe accounts (`WEEKEND_INTEGRATION_TEST_REPORT.md`). That practice contradicts `test/integration/staging_harness.dart`'s own rule and is superseded by this report; no live test of any kind was run in this pass.
+
+**2026-12-15 verification note:** live Supabase probes in the Python suite are now gated behind `WEEKEND_ALLOW_LIVE_PROBES=1`, so a routine `pytest` run can no longer contact the configured (production) project just because a git-ignored `.env` exists. The suite result is 328 passed / 26 skipped (explicitly NOT VERIFIED) / 1 genuine FAIL (EXT-08); previously FAIL/NOT VERIFIED check results were silently counted as passes. Details: `docs/BLOCKER_CLOSURE_REPORT.md`. This does not change the AMBER verdict above.

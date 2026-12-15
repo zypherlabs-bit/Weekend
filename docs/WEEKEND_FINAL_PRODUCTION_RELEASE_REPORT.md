@@ -460,7 +460,7 @@ Authoritative consolidated record: `docs/MASTER_ENGINEERING_AUDIT.md`,
   (A8), CSP (A9). Typecheck clean, **13 tests**, build PASS, audit 0.
 - **CI/scripts:** all actions SHA-pinned, Supabase CLI pinned 3.6.0, PostgREST +
   Gradle checksums, release workflow fail-closed, guard tests in CI,
-  production-mutating script fenced. Python suite: **336 passed / 9 skipped**.
+  production-mutating script fenced. Python suite: **336 passed / 9 skipped** *(superseded 2026-12-15: returned FAIL/NOT VERIFIED results were counted as passes; honest result with status enforcement is 328 passed / 26 skipped / 1 genuine FAIL — see `BLOCKER_CLOSURE_REPORT.md`)*.
 - **Docs:** the 14 master documents now exist under their exact filenames;
   superseded GO certifications banner-marked. Release notes updated
   (001→046, 275 checks, 552 tests, honest artifact wording).

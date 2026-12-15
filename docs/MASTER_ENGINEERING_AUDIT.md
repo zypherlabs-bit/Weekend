@@ -1,6 +1,13 @@
 # Master Engineering Audit — Weekend
 
-**Date:** 2026-12-14 · **Branch:** `release/staging-live-verification-v2.10.0` · **Head audited:** `b5ab6a8c8e6a138ce1c1e064b0d648fadcd93ba4` (PR #7) · **App:** Weekend 2.10.0+24, `com.zypherlabs.weekend`, Flutter 3.41.9 / Dart 3.11.5, Supabase (PostgreSQL 17 + PostGIS + Edge Functions), Next.js admin.
+**Date:** 2026-12-14, verification addendum 2026-12-15 · **Branch:** `release/staging-live-verification-v2.10.0` · **Head audited:** `b5ab6a8c8e6a138ce1c1e064b0d648fadcd93ba4`; verification commit `6377f745d7dc34f217016c0576dc941ffb5ef9f9` (PR #7) · **App:** Weekend 2.10.0+24, `com.zypherlabs.weekend`, Flutter 3.41.9 / Dart 3.11.5, Supabase (PostgreSQL 17 + PostGIS + Edge Functions), Next.js admin.
+
+**2026-12-15 addendum:** the authoritative blocker-by-blocker closure record is
+`docs/BLOCKER_CLOSURE_REPORT.md`. It records eight genuine defects fixed in the
+verification harness, the offline EXT-03 preflight tooling, live HTTP checks of
+the public policy pages, and the honest gate decisions. The Python suite row
+below has been corrected: the old "336 passed / 0 failed" figure was inflated
+because returned `FAIL` results were silently counted as passes.
 
 This is the consolidated, evidence-backed audit for the 2026-12 master
 engineering pass. It supersedes the fragmented certification layer
@@ -21,8 +28,8 @@ in `DATABASE_SECURITY_AUDIT.md`, `API_SECURITY_AUDIT.md`,
 | Admin `npm audit --audit-level=high` | 0 vulnerabilities | local run |
 | DB local real-schema suite (PG17+PostGIS, migrations 001–046, idempotent re-apply, 275 SQL checks) | **PASS** | local disposable cluster, trust auth, port 55433; CI `db-security` runs the same runner |
 | Edge Functions `deno check` (all 10) | PASS | Deno 2.9.9 |
-| Python `pytest tests/python` | **336 passed, 9 skipped (8 documented remap skips), 0 failed** | local run (suite is NOT in CI — see W3-note in tracker) |
-| Staging/production guard tests | 24/24 pass | `node --test` |
+| Python `pytest tests/python` | **328 passed, 26 skipped (explicit NOT VERIFIED), 1 genuine FAIL** (EXT-08 release checksum) | local run 2026-12-15; FAIL/NOT VERIFIED now enforced by conftest hooks (previously reported as passes); suite is NOT in CI — see W3-note in tracker |
+| Staging/production guard + EXT-03 readiness tests | **36/36 pass** | `node --test` (12 new tests wired into CI admin job) |
 | Secret scan (tracked files) | No real credentials; hits are synthetic test passwords/dummy harness secrets | scripted scan 2026-12-14 |
 
 ## 2. Architecture (as found)
@@ -98,11 +105,11 @@ RLS enabled on every application table; coordinate columns never grantable (039)
 ## 5. Test evidence summary
 
 - Flutter: 552 pass / 36 staging-integration skipped (by design, no staging defines) / 0 fail.
-- Python: 336 pass / 9 skip (8 remap skips FE-TEST-01 + 1 pre-existing) / 0 fail. Suite is not wired into CI (gap tracked).
+- Python (2026-12-15 honest status enforcement): 328 pass / 26 skip / 1 genuine FAIL (EXT-08). Suite is not wired into CI (gap tracked). See §1 addendum and `BLOCKER_CLOSURE_REPORT.md`.
 - DB local suite: 275 checks pass across 11 sections on PG17+PostGIS (migrations 001–046 replayed twice).
 - Admin: typecheck clean, 13 Vitest pass, production build pass, audit 0.
 - Edge: `deno check` clean for all 10 functions.
-- Guards: 24/24.
+- Guards and offline EXT-03 readiness validators: 36/36 (added 2026-12-15).
 - **Not executed:** live staging integration (no staging project), physical-device tests (no devices), load/performance (no staging), backup restore (no credentials). None of these are claimed anywhere in this pass.
 
 ## 6. External blockers (unchanged by code; owner/Supabase/Play actions)
@@ -111,11 +118,11 @@ RLS enabled on every application table; coordinate columns never grantable (039)
 |---|---|---|
 | EXT-01 | No isolated Supabase staging project; no GitHub `staging` environment/secrets | STAGING GO |
 | EXT-02 | No physical Android devices (emulator ≠ device gate) | STAGING GO, PUBLIC RELEASE GO |
-| EXT-03 | Production backup/restore never verified; production migration history unreconciled (read-only) | PRODUCTION GO |
+| EXT-03 | Production backup/restore never verified; production migration history unreconciled (read-only). Offline validators now prepared: `supabase/test/production/reconcile_history.mjs`, `verify_backup_evidence.mjs` | PRODUCTION GO |
 | EXT-04 | `spatial_ref_sys` vendor disposition (support case prepared: `docs/SUPABASE_SPATIAL_REF_SYS_SUPPORT_REQUEST.md`) | PRODUCTION GO |
 | EXT-05 | Written production authorization + maintenance window | PRODUCTION GO |
 | EXT-06 | Play Console version-code 24 availability unconfirmed (`docs/PLAY_CONSOLE_VERSION_CODE_VERIFICATION.md`) | PUBLIC RELEASE GO |
-| EXT-07 | Public legal URLs dead (`weekend.app` parked); DPDP/GDPR substance gaps (§`PRIVACY_AND_COMPLIANCE.md`) | PUBLIC RELEASE GO |
+| EXT-07 | `weekend.app` parked and legal substance/identity gaps remain; GitHub Pages policy pages at `/pages/*.html` **verified HTTP 200** on 2026-12-15 (§`BLOCKER_CLOSURE_REPORT.md`) | PUBLIC RELEASE GO |
 | EXT-08 | Mislabeled public `v2.10.0` GitHub release (2.9.3+23 assets): description corrected, tag/assets preserved; disposition is owner's | PUBLIC RELEASE GO |
 
 ## 7. Documentation contradictions found (disposition)

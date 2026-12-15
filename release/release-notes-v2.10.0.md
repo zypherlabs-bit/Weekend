@@ -59,7 +59,7 @@ release gates passed.
 - Flutter: `flutter analyze` clean; **552 tests passed, 36 skipped**
   (staging integration, skipped by design without a staging backend).
 - Admin: typecheck, 13 Vitest tests and Next.js 16.5.1 production build passed.
-- Python suite: **336 passed, 9 skipped** (8 documented card-remap skips).
+- Python suite (2026-12-15 honest status enforcement): **328 passed, 26 skipped, 1 genuine FAIL**. The earlier "336 passed / 0 failed" figure was inflated because returned `FAIL` / `NOT VERIFIED` results were counted as passes. The single genuine failure is EXT-08: the public `v2.10.0` release has no SHA-256 checksum asset and contains mislabeled 2.9.3+23 binaries. No gate was rounded up; see `docs/BLOCKER_CLOSURE_REPORT.md`.
 - All 10 Edge Functions pass `deno check` type-checking.
 - Admin `npm audit`: **0 vulnerabilities**. Pub (211 packages) and Android
   Maven (174 coordinates after the Guava 33.7.2-android pin): **0 OSV

@@ -1,6 +1,11 @@
 # Final Production Certification — Weekend
 
-**Date:** 2026-12-14 · **Baseline:** `b5ab6a8` + master engineering pass (this change set) · **Branch/PR:** `release/staging-live-verification-v2.10.0` / #7 · **Target:** 2.10.0+24 (version code pending EXT-06)
+**Date:** 2026-12-14, verification addendum 2026-12-15 · **Baseline:** `b5ab6a8` + master engineering pass, verified commit `6377f745d7dc34f217016c0576dc941ffb5ef9f9` · **Branch/PR:** `release/staging-live-verification-v2.10.0` / #7 · **Target:** 2.10.0+24 (version code pending EXT-06)
+
+**2026-12-15 verification addendum.** The authoritative blocker-by-blocker
+closure record is `docs/BLOCKER_CLOSURE_REPORT.md`. Nothing in this addendum
+changes the three gate decisions below. No staging or production system was
+contacted, and no gate was marked GREEN without live evidence.
 
 This is the authoritative certification for the current tree. It replaces
 all earlier GO/NO-GO certifications (banner-marked superseded where they
@@ -22,8 +27,10 @@ cannot be supplied from engineering are reported BLOCKED, never rounded up.
 - Database: migrations **001–046** replay cleanly **twice** on disposable PostgreSQL 17 + PostGIS; local real-schema suite **275/275 checks pass** (RLS, column grants, storage scope, discovery safety, blocks, deletion). CI `db-security` runs the same runner incl. PostgREST probes.
 - Edge Functions: all 10 pass `deno check`; F1/F2/F3/F14a authorization fixes in place.
 - Admin: typecheck clean, 13/13 tests, production build passes, `npm audit` 0; A1–A11 fixed.
-- Python: 336 passed / 9 skipped-with-reason / 0 failed.
-- CI: actions SHA-pinned, CLI pinned, checksums verified, guards in PR CI, release workflow fail-closed.
+- Python (2026-12-15, honest status enforcement): **328 passed / 26 skipped-with-reason / 1 genuine FAIL**. The prior "336 passed / 0 failed" claim was inflated because returned `FAIL` and `NOT VERIFIED` results were counted as passes; the hooks in `tests/python/conftest.py` now make the returned status authoritative. Eight stale/buggy checks were repaired and ten assert-based regression tests added. The one remaining FAIL is EXT-08 (the public `v2.10.0` release has no SHA-256 asset and contains mislabeled 2.9.3+23 binaries) — it is a real open blocker, not suppressed.
+- CI: actions SHA-pinned, CLI pinned, checksums verified, guards in PR CI, release workflow fail-closed; 36/36 guard + offline EXT-03 readiness tests (12 new, added 2026-12-15).
+- EXT-03 preparation (offline, no credentials): `supabase/test/production/reconcile_history.mjs` and `verify_backup_evidence.mjs` validate captured migration history and a human-attested backup/restore bundle; exact owner commands are in `docs/BLOCKER_CLOSURE_REPORT.md` and `PRODUCTION_DEPLOYMENT_RUNBOOK.md`.
+- Public policy URLs under `https://zypherlabs-bit.github.io/Weekend/pages/` (`privacy.html`, `delete-account.html`, `terms.html`, `dating-safety.html`, `child-safety.html`, `community-guidelines.html`) verified HTTP 200 with read-only HEAD requests on 2026-12-15. Canonical owned-domain URLs and legal substance remain owner/counsel work (EXT-07).
 - No tracked secrets found (scripted scan); `.env`/keystores remain ignored/untracked; **no production data was read, modified, or deleted in this pass, and `.env` was not read.**
 
 ## What is explicitly NOT certified

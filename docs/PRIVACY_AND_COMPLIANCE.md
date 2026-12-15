@@ -1,6 +1,15 @@
 # Privacy & Compliance — Weekend
 
-**Date:** 2026-12-14 · **Status: NOT READY for public release.** This document inventories what exists, what is contradicted, and what qualified legal review must still decide. **It is not legal advice and claims no certification.**
+**Date:** 2026-12-14, URL verification 2026-12-15 · **Status: NOT READY for public release.** This document inventories what exists, what is contradicted, and what qualified legal review must still decide. **It is not legal advice and claims no certification.**
+
+**2026-12-15 verification:** the GitHub Pages policy pages under
+`https://zypherlabs-bit.github.io/Weekend/pages/` are **live** (HTTP 200):
+`privacy.html`, `delete-account.html`, `terms.html`, `dating-safety.html`,
+`child-safety.html`, `community-guidelines.html`. The earlier "GitHub Pages
+404" claim used the `/docs/...` path; the Pages site is configured with `/docs`
+as its root, so `/pages/...` is correct. This closes only the hosting portion
+of gap 1 below — the owned `weekend.app` URLs and the legal substance remain
+unresolved. Evidence: `docs/BLOCKER_CLOSURE_REPORT.md`.
 
 ## What exists in-repo
 
@@ -14,7 +23,7 @@
 
 ## Hard gaps (block PUBLIC RELEASE GO)
 
-1. **Public URLs dead.** `weekend.app` serves a parking stub on `/privacy`, `/terms`, `/safety`; GitHub Pages 404. Google Play requires live, working policy URLs. Only raw-GitHub markdown resolves today.
+1. **Owned-domain public URLs dead.** `weekend.app` serves a parking stub on `/privacy`, `/terms`, `/safety`. Working (verified HTTP 200) policy URLs exist on GitHub Pages at `/pages/*.html` and in raw markdown, but Google Play expects a stable, owned policy URL; the owner must publish one on a controlled domain or formally accept the Pages URLs. Legal substance gaps below are unchanged.
 2. **No DPDP Act (India) substance.** Zero mentions of the Digital Personal Data Protection Act anywhere in docs: no data-fiduciary identity, Data Principal rights (access, correction, erasure, grievance), consent withdrawal mechanics, breach notification to the Board/affected principals, or a grievance officer.
 3. **GDPR partial.** Data portability/export is **not implemented** (no export feature in `lib/`), breach-notification process is documented-only. EU-facing claims must not be made until implemented or geo-scoped.
 4. **Retention schedule absent.** No per-category periods (messages, location buckets, `crossed_paths_log`, reports, ad events, backups). `privacy.md` itself defers this to operators.

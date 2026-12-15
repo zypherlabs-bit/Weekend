@@ -1,6 +1,6 @@
 # Production Blocker Closure Report — Weekend
 
-**Date:** 2026-12-15 · **Repository:** `zypherlabs-bit/Weekend` · **PR:** [#7](https://github.com/zypherlabs-bit/Weekend/pull/7) (open, base `master`) · **Branch:** `release/staging-live-verification-v2.10.0` · **Verified HEAD of this pass:** `6377f745d7dc34f217016c0576dc941ffb5ef9f9` (parent `efa9b44226e9a74ddb8bfa583467316384324651`) · **Target:** `2.10.0+24`
+**Date:** 2026-12-15 · **Repository:** `zypherlabs-bit/Weekend` · **PR:** [#7](https://github.com/zypherlabs-bit/Weekend/pull/7) (open, base `master`) · **Branch:** `release/staging-live-verification-v2.10.0` · **Code commit of this pass:** `6377f745d7dc34f217016c0576dc941ffb5ef9f9` (parent `efa9b44226e9a74ddb8bfa583467316384324651`); **documentation commit:** `a09b9da` · **Target:** `2.10.0+24`
 
 This report replaces any earlier blocker register whose claims were not
 re-verified against the live repository. Every statement below was checked
@@ -203,10 +203,13 @@ pass. The single remaining failure is a true open blocker (EXT-08).
 ## Evidence and provenance
 
 - Verification commit: `6377f745d7dc34f217016c0576dc941ffb5ef9f9`
-- CI triggered by that push:
-  [run 49484255543](https://github.com/zypherlabs-bit/Weekend/actions/runs/49484255543),
-  [run 49484246254](https://github.com/zypherlabs-bit/Weekend/actions/runs/49484246254)
-  (final conclusion recorded after the runs complete).
+- CI: because `ci.yml` uses `cancel-in-progress: true` per ref, successive
+  pushes supersede earlier runs. The two runs triggered by the code commit
+  (`49484255543`, `49484246254`) were cancelled by the later documentation
+  push; they are **not** evidence of a result. The authoritative run is the
+  latest CI run on this branch's HEAD — check the live Actions page for PR #7:
+  https://github.com/zypherlabs-bit/Weekend/actions/workflows/ci.yml. Its
+  `admin` job includes the 36 guard/readiness tests added in this pass.
 - Prior green CI on the audited baseline:
   [run 49246764156](https://github.com/zypherlabs-bit/Weekend/actions/runs/49246764156).
 - Local results (`flutter analyze`, `flutter test`, admin typecheck/tests/audit,

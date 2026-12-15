@@ -1,0 +1,9 @@
+STAGING MIGRATION LOG - NOT EXECUTED
+
+Reason: no staging Supabase project exists and no valid Supabase access
+credential is available in this environment.
+
+Local equivalent evidence (disposable PostgreSQL 17.11): migrations 039 and
+040 were applied twice to a harness database and passed every assertion.
+See two_identity_harness.txt, two_identity_harness_phase_k.txt and
+../MIGRATION_REVIEW.md.

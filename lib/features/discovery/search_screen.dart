@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../models/models.dart';
 import '../../providers/search_provider.dart';
-import '../../widgets/weekend_empty_state.dart';
+import '../../widgets/weekend_states.dart';
 
 /// Vocabulary used by the filter chips.
 ///
@@ -133,18 +133,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   Widget _buildBody(SearchState state, SearchNotifier notifier) {
     if (state.isLoading && state.profiles.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const WeekendLoadingState(message: 'Searching…');
     }
 
     if (state.hasError && state.profiles.isEmpty) {
-      return WeekendEmptyState(
-        icon: Icons.cloud_off_rounded,
-        title: 'Search failed',
-        subtitle:
+      // F-004: a failed load is an error, not an empty result set. Use the
+      // shared error state (with retry) rather than the empty-state widget.
+      return WeekendErrorState(
+        message:
             state.error ??
             'We could not reach the server. Check your connection.',
-        actionLabel: 'Retry',
-        onAction: () => notifier.refresh(),
+        onRetry: () => notifier.refresh(),
       );
     }
 
@@ -174,7 +173,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             if (state.isLoadingMore) {
               return const Padding(
                 padding: EdgeInsets.symmetric(vertical: 20),
-                child: Center(child: CircularProgressIndicator()),
+                child: WeekendLoadingState(message: 'Loading more profiles…'),
               );
             }
             return Padding(

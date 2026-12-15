@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../models/models.dart';
 import '../../providers/feature_providers.dart';
@@ -12,9 +13,16 @@ import '../../providers/weekend_provider.dart'
 import '../../repositories/discovery_repository.dart';
 import '../../services/ad_service.dart';
 import '../../repositories/ad_repository.dart';
-import '../../theme/app_theme.dart';
+import '../../core/widgets/atoms/weekend_tag.dart';
+import '../../core/widgets/molecules/weekend_section.dart';
 import '../../widgets/match_celebration_dialog.dart';
+import '../../widgets/weekend_states.dart';
+import '../../core/theme/app_motion.dart';
+import '../../core/theme/app_radii.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../widgets/weekend_design_system.dart';
+import '../../core/widgets/organisms/weekend_bottom_sheet.dart';
+import '../../core/widgets/atoms/weekend_badge.dart';
 
 class DiscoverScreen extends ConsumerStatefulWidget {
   const DiscoverScreen({super.key});
@@ -27,6 +35,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen>
   final AdService _adService = AdService(repository: AdRepository());
   final Set<String> _impressionSubmitted = {};
 
+  bool _celebrationListenerRegistered = false;
+
   @override
   bool get wantKeepAlive => true;
 
@@ -37,13 +47,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _adService.startActiveDiscoveryTimer();
-    });
-    ref.listen<WeekendState>(weekendProvider, (previous, next) {
-      if (previous?.recentMatchCelebration == null &&
-          next.recentMatchCelebration != null &&
-          mounted) {
-        _showMatchCelebration(next.recentMatchCelebration!);
-      }
     });
   }
 
@@ -104,19 +107,17 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen>
   }
 
   void _openProfile(UserProfile profile) {
-    showModalBottomSheet<void>(
+    WeekendBottomSheet.show(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      title: profile.name,
       builder: (context) => _ProfileDetailSheet(profile: profile),
     );
   }
 
   void _showFilterSheet() {
-    showModalBottomSheet<void>(
+    WeekendBottomSheet.show(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      title: 'Discovery Filters',
       builder: (context) => const _DiscoveryFilterSheet(),
     );
   }
@@ -125,6 +126,19 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen>
   Widget build(BuildContext context) {
     super.build(context);
     final state = ref.watch(weekendProvider);
+    final surge = ref.watch(surgeProvider);
+
+    if (!_celebrationListenerRegistered) {
+      ref.listen<WeekendState>(weekendProvider, (previous, next) {
+        if (previous?.recentMatchCelebration == null &&
+            next.recentMatchCelebration != null &&
+            mounted) {
+          _showMatchCelebration(next.recentMatchCelebration!);
+        }
+      });
+      _celebrationListenerRegistered = true;
+    }
+
     final profiles = state.deckProfiles;
     final topProfile = profiles.isEmpty ? null : profiles.last;
 
@@ -132,148 +146,114 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen>
       _recordSeenImpression(topProfile);
     }
 
-    // The discovery tabs stay anchored above the swipe deck.
-    final header = _DiscoveryHeader(
-      state: state,
-      onFilterTap: _showFilterSheet,
-    );
-
     if (topProfile == null) {
       return _EmptyDiscovery(
         onAdjustFilters: _showFilterSheet,
         onRediscover: () =>
             ref.read(weekendProvider.notifier).loadDiscoveryProfiles(),
+        onExplore: () => context.push('/explore'),
+        onWeekendPlans: () => context.push('/plans'),
+        isLoading: state.isLoadingDiscovery,
+        errorMessage: state.discoveryError,
       );
     }
 
-    return Column(
-      children: [
-        header,
-        Expanded(
-          child: SwipeDeck(
-            profiles: profiles.reversed.map((profile) {
-              return SwipeProfile(
-                id: profile.id,
-                name: profile.name,
-                age: profile.age,
-                photoUrls: profile.photos,
-                subtitle: profile.bio.isEmpty ? null : profile.bio,
-              );
-            }).toList(),
-            onAction: (SwipeProfile profile, SwipeDirection direction) async {
-              final notifier = ref.read(weekendProvider.notifier);
-              try {
-                if (direction == SwipeDirection.pass) {
-                  await notifier.swipeLeft(profile.id);
-                } else {
-                  final current = ref.read(weekendProvider);
-                  final userProfile = current.deckProfiles.firstWhere(
-                    (candidate) => candidate.id == profile.id,
-                    orElse: () => throw StateError('profile not in deck'),
-                  );
-                  await notifier.swipeRight(
-                    userProfile,
-                    isStandOut: direction == SwipeDirection.superLike,
-                  );
-                }
+    // Immersive full-bleed layout: the deck (and its photograph) fills the
+    // entire area between the status bar and the bottom navigation. The
+    // old mode-tab row and header are gone - no layout space is spent on
+    // chrome. Discovery modes, radius, Explore and Weekend Plans live in
+    // the filter sheet behind the single floating tune button, and a live
+    // surge is a small pill over the photo's top-left corner.
+    final topPadding = MediaQuery.paddingOf(context).top;
 
-                // Weekend's notifier removes the card optimistically and
-                // restores it internally only when the server write genuinely
-                // fails. If the profile is still in the deck, restoration
-                // happened, so SwipeDeck restores its copy too: no profile is
-                // silently lost and no false match is created.
-                final stillPresent = ref
-                    .read(weekendProvider)
-                    .deckProfiles
-                    .any((candidate) => candidate.id == profile.id);
-                return !stillPresent;
-              } catch (_) {
-                return false;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        SwipeDeck(
+          profiles: profiles.reversed.map((profile) {
+            return SwipeProfile(
+              id: profile.id,
+              name: profile.name,
+              age: profile.age,
+              photoUrls: profile.photos,
+              subtitle: profile.bio.isEmpty ? null : profile.bio,
+              distanceDisplay: profile.distanceDisplay.isNotEmpty
+                  ? profile.distanceDisplay
+                  : null,
+              city: profile.city.isNotEmpty ? profile.city : null,
+              isPhotoVerified: profile.isPhotoVerified,
+              relationshipIntent: profile.relationshipIntent.isNotEmpty
+                  ? profile.relationshipIntent
+                  : null,
+              interests: profile.commonInterests.isNotEmpty
+                  ? profile.commonInterests
+                  : profile.interests,
+            );
+          }).toList(),
+          onAction: (SwipeProfile profile, SwipeDirection direction) async {
+            final notifier = ref.read(weekendProvider.notifier);
+            try {
+              if (direction == SwipeDirection.pass) {
+                await notifier.swipeLeft(profile.id);
+              } else {
+                final current = ref.read(weekendProvider);
+                final userProfile = current.deckProfiles.firstWhere(
+                  (candidate) => candidate.id == profile.id,
+                  orElse: () => throw StateError('profile not in deck'),
+                );
+                await notifier.swipeRight(
+                  userProfile,
+                  isStandOut: direction == SwipeDirection.superLike,
+                );
               }
-            },
-            onProfileTap: (SwipeProfile profile) {
-              final current = ref.read(weekendProvider);
-              final userProfile = current.deckProfiles.firstWhere(
-                (candidate) => candidate.id == profile.id,
-                orElse: () => throw StateError('profile not in deck'),
-              );
-              if (mounted) {
-                _openProfile(userProfile);
-              }
-            },
-            onEmpty: () =>
-                ref.read(weekendProvider.notifier).loadDiscoveryProfiles(),
+
+              final stillPresent = ref
+                  .read(weekendProvider)
+                  .deckProfiles
+                  .any((candidate) => candidate.id == profile.id);
+              return !stillPresent;
+            } catch (_) {
+              return false;
+            }
+          },
+          onProfileTap: (SwipeProfile profile) {
+            final current = ref.read(weekendProvider);
+            final userProfile = current.deckProfiles.firstWhere(
+              (candidate) => candidate.id == profile.id,
+              orElse: () => throw StateError('profile not in deck'),
+            );
+            if (mounted) {
+              _openProfile(userProfile);
+            }
+          },
+          onEmpty: () =>
+              ref.read(weekendProvider.notifier).loadDiscoveryProfiles(),
+        ),
+        Positioned(
+          top: topPadding + 8,
+          right: 16,
+          child: WeekendGlassIconButton(
+            icon: Icons.tune_rounded,
+            semanticLabel: 'Discovery filters',
+            onPressed: _showFilterSheet,
           ),
         ),
-      ],
-    );
-  }
-}
-
-class _DiscoveryHeader extends ConsumerWidget {
-  final WeekendState state;
-  final VoidCallback onFilterTap;
-  const _DiscoveryHeader({required this.state, required this.onFilterTap});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final surge = ref.watch(surgeProvider);
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Tab row - transparent background so photo shows through
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 6, 12, 6),
-          child: Row(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (final mode in DiscoveryMode.values)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: _ModeTab(
-                            label: mode.title,
-                            selected: state.selectedMode == mode,
-                            onTap: () {
-                              ref
-                                  .read(weekendProvider.notifier)
-                                  .selectDiscoveryMode(mode);
-                              ref
-                                  .read(weekendProvider.notifier)
-                                  .loadDiscoveryProfiles();
-                            },
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              _FilterButton(onTap: onFilterTap),
-            ],
-          ),
-        ),
-        // Surge banner - use glass effect for readability over photo
-        if (surge.active) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+        if (surge.active)
+          Positioned(
+            top: topPadding + 8,
+            left: 16,
             child: Semantics(
               label: 'Swipe surge is active in ${surge.city}',
-              child: WeekendGlass(
+              child: WeekendGlass.subtle(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
+                  horizontal: WeekendSpacing.md,
+                  vertical: WeekendSpacing.sm,
                 ),
-                radius: 14,
-                blurSigma: 12,
-                child: const Text(
+                radius: WeekendRadius.md,
+                child: Text(
                   'Swipe surge active',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -281,7 +261,6 @@ class _DiscoveryHeader extends ConsumerWidget {
               ),
             ),
           ),
-        ],
       ],
     );
   }
@@ -300,35 +279,54 @@ class _ModeTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Semantics(
       button: true,
       selected: selected,
       label: label,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: AnimatedContainer(
-          duration: WeekendMotion.quick,
-          curve: WeekendMotion.curve,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            color: selected
-                ? theme.colorScheme.primary
-                : (theme.brightness == Brightness.dark
-                      ? Colors.white.withValues(alpha: 0.12)
-                      : Colors.black.withValues(alpha: 0.08)),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: selected
-                  ? theme.colorScheme.primary
-                  : Colors.white.withValues(alpha: 0.3),
+      // Own transparent Material so the InkWell does not depend on an
+      // ancestor Scaffold (same pattern as WeekendChip).
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: WeekendRadius.pillRadius,
+          child: AnimatedContainer(
+            duration: AppMotion.quick,
+            curve: AppMotion.curve,
+            constraints: const BoxConstraints(minHeight: 48),
+            alignment: Alignment.center,
+            padding: EdgeInsets.symmetric(
+              horizontal: WeekendSpacing.lg,
+              vertical: WeekendSpacing.sm,
             ),
-          ),
-          child: Text(
-            label,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: selected ? theme.colorScheme.onPrimary : Colors.white,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            decoration: BoxDecoration(
+              color: selected
+                  ? scheme.primary
+                  : (theme.brightness == Brightness.dark
+                        ? Colors.white.withValues(alpha: 0.12)
+                        : Colors.black.withValues(alpha: 0.08)),
+              borderRadius: WeekendRadius.pillRadius,
+              border: Border.all(
+                color: selected
+                    ? scheme.primary
+                    : (theme.brightness == Brightness.dark
+                          ? Colors.white.withValues(alpha: 0.3)
+                          : scheme.onSurface.withValues(alpha: 0.14)),
+              ),
+            ),
+            child: Text(
+              label,
+              style: theme.textTheme.labelMedium?.copyWith(
+                // Unselected tabs previously hardcoded Colors.white, which
+                // was invisible on the light-theme chip fill.
+                color: selected
+                    ? scheme.onPrimary
+                    : (theme.brightness == Brightness.dark
+                          ? Colors.white
+                          : scheme.onSurface),
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              ),
             ),
           ),
         ),
@@ -337,31 +335,29 @@ class _ModeTab extends StatelessWidget {
   }
 }
 
-class _FilterButton extends StatelessWidget {
-  final VoidCallback onTap;
-  const _FilterButton({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return WeekendGlass(
-      padding: const EdgeInsets.all(10),
-      radius: 22,
-      blurSigma: 12,
-      child: IconButton(
-        icon: const Icon(Icons.tune_rounded, color: Colors.white),
-        onPressed: onTap,
-        tooltip: 'Discovery filters',
-      ),
-    );
-  }
-}
-
 class _EmptyDiscovery extends StatelessWidget {
   final VoidCallback onAdjustFilters;
   final VoidCallback onRediscover;
+
+  /// Explore and Weekend Plans stay reachable from here (existing routes
+  /// `/explore` and `/plans`) now that they are no longer bottom tabs and
+  /// the Discover header row is gone.
+  final VoidCallback? onExplore;
+  final VoidCallback? onWeekendPlans;
+
+  /// F-004/F-008: while a discovery load is in flight (or has failed with
+  /// no profiles to show) this surface renders the shared loading/error
+  /// states instead of claiming the deck is genuinely empty.
+  final bool isLoading;
+  final String? errorMessage;
+
   const _EmptyDiscovery({
     required this.onAdjustFilters,
     required this.onRediscover,
+    this.onExplore,
+    this.onWeekendPlans,
+    this.isLoading = false,
+    this.errorMessage,
   });
 
   @override
@@ -372,236 +368,115 @@ class _EmptyDiscovery extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        // Background atmosphere
         const WeekendAtmosphere(child: SizedBox.expand()),
-        // Content
         SafeArea(
           top: true,
           bottom: false,
           child: Column(
             children: [
-              // Top tabs header (empty state still shows tabs)
-              _DiscoveryHeader(
-                state: WeekendState.initial(),
-                onFilterTap: onAdjustFilters,
-              ),
-              Expanded(
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.people_outline_rounded,
-                          size: 64,
-                          color: Colors.white38,
-                        ),
-                        const SizedBox(height: 16),
-                        const Text(
-                          'No profiles right now',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Try another discovery mode or adjust your filters.',
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.7),
-                            fontSize: 14,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 24),
-                        WeekendGlassButton(
-                          label: 'Adjust filters',
-                          onPressed: onAdjustFilters,
-                          primary: true,
-                        ),
-                        const SizedBox(height: 12),
-                        WeekendGlassButton(
-                          label: 'Rediscover',
-                          onPressed: onRediscover,
-                          primary: false,
-                        ),
-                      ],
-                    ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Padding(
+                  padding: const EdgeInsets.only(
+                    right: WeekendSpacing.md,
+                    top: WeekendSpacing.sm,
+                  ),
+                  child: WeekendGlassIconButton(
+                    icon: Icons.tune_rounded,
+                    semanticLabel: 'Discovery filters',
+                    onPressed: onAdjustFilters,
                   ),
                 ),
               ),
-              // Bottom spacing for nav bar
+              Expanded(
+                child: isLoading
+                    ? const WeekendLoadingState(message: 'Loading profiles…')
+                    : errorMessage != null
+                    ? WeekendErrorState(
+                        message: errorMessage!,
+                        onRetry: onRediscover,
+                      )
+                    : Center(
+                        // Scrollable so short/landscape heights cannot
+                        // overflow (Phase D regression: 138dp overflow at
+                        // 640x360, 10dp at 320x560).
+                        child: SingleChildScrollView(
+                          child: Padding(
+                            padding: EdgeInsets.all(WeekendSpacing.xxl),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 560),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.people_outline_rounded,
+                                    size: 64,
+                                    color: Colors.white38,
+                                  ),
+                                  const SizedBox(height: WeekendSpacing.lg),
+                                  Text(
+                                    'No profiles right now',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headlineSmall
+                                        ?.copyWith(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                  ),
+                                  const SizedBox(height: WeekendSpacing.md),
+                                  Text(
+                                    'Try another discovery mode or adjust your filters.',
+                                    style: TextStyle(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.7,
+                                      ),
+                                      fontSize: 14,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  const SizedBox(height: WeekendSpacing.xl),
+                                  WeekendGlassButton(
+                                    label: 'Adjust filters',
+                                    onPressed: onAdjustFilters,
+                                    primary: true,
+                                  ),
+                                  const SizedBox(height: WeekendSpacing.md),
+                                  WeekendGlassButton(
+                                    label: 'Rediscover',
+                                    onPressed: onRediscover,
+                                    primary: false,
+                                  ),
+                                  if (onExplore != null) ...[
+                                    const SizedBox(height: WeekendSpacing.md),
+                                    WeekendGlassButton(
+                                      label: 'Explore',
+                                      icon: Icons.explore_outlined,
+                                      onPressed: onExplore,
+                                      primary: false,
+                                    ),
+                                  ],
+                                  if (onWeekendPlans != null) ...[
+                                    const SizedBox(height: WeekendSpacing.md),
+                                    WeekendGlassButton(
+                                      label: 'Weekend Plans',
+                                      icon: Icons.event_rounded,
+                                      onPressed: onWeekendPlans,
+                                      primary: false,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+              ),
               SizedBox(height: 80 + bottomInset),
             ],
           ),
         ),
       ],
-    );
-  }
-}
-
-class _Tag extends StatelessWidget {
-  final String label;
-  const _Tag({required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(color: Colors.white70, fontSize: 12),
-      ),
-    );
-  }
-}
-
-class _SheetHeader extends StatelessWidget {
-  final UserProfile profile;
-  const _SheetHeader({required this.profile});
-
-  @override
-  Widget build(BuildContext context) {
-    final age = profile.age > 0 ? profile.age : null;
-    final photo = profile.photos.isNotEmpty ? profile.photos.first : null;
-    return Column(
-      children: [
-        if (photo != null) ...[
-          ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: CachedNetworkImage(
-              imageUrl: photo,
-              height: 140,
-              width: double.infinity,
-              fit: BoxFit.cover,
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                profile.name,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            if (age != null) ...[
-              const SizedBox(width: 8),
-              Text(
-                '$age',
-                style: const TextStyle(color: Colors.white70, fontSize: 20),
-              ),
-            ],
-            if (profile.isPhotoVerified) ...[
-              const SizedBox(width: 8),
-              const Icon(
-                Icons.verified_rounded,
-                color: Color(0xFF6FD08C),
-                size: 20,
-              ),
-            ],
-          ],
-        ),
-        if (profile.city.trim().isNotEmpty ||
-            profile.distanceDisplay.trim().isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Text(
-            [
-              if (profile.city.trim().isNotEmpty) profile.city.trim(),
-              if (profile.distanceDisplay.trim().isNotEmpty)
-                profile.distanceDisplay,
-            ].join('  ·  '),
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.7),
-              fontSize: 14,
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _SheetSection extends StatelessWidget {
-  final String title;
-  final Widget child;
-  const _SheetSection({required this.title, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 12),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-class _DetailRow extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-  const _DetailRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 16, color: Colors.white38),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: const TextStyle(color: Colors.white70, fontSize: 14),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -612,150 +487,205 @@ class _ProfileDetailSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DraggableScrollableSheet(
-      initialChildSize: 0.66,
-      minChildSize: 0.5,
-      maxChildSize: 0.92,
-      expand: false,
-      builder: (context, scrollController) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: Color(0xFF1C162E),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-          ),
-          child: Column(
-            children: [
-              const SizedBox(height: 10),
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.white24,
-                  borderRadius: BorderRadius.circular(2),
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    // Hosted by WeekendBottomSheet.show, which already provides the drag
+    // handle, title and its own draggable scroll view. Nesting another
+    // DraggableScrollableSheet + ListView here gave the inner sheet
+    // infinite-height constraints ("BoxConstraints forces an infinite
+    // height") whenever a profile was tapped open. Shrink-wrap instead
+    // and let the host scroll.
+    return WeekendGlass.strong(
+      padding: EdgeInsets.zero,
+      radius: WeekendRadius.xl,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          WeekendSpacing.lg,
+          WeekendSpacing.lg,
+          WeekendSpacing.lg,
+          WeekendSpacing.xxl,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildProfileHeader(theme, scheme),
+            if (profile.bio.trim().isNotEmpty) ...[
+              WeekendSection(
+                title: 'About',
+                child: Text(
+                  profile.bio.trim(),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    height: 1.5,
+                  ),
                 ),
               ),
-              Expanded(
-                child: ListView(
-                  controller: scrollController,
-                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
+            ],
+            if (profile.interests.isNotEmpty) ...[
+              WeekendSection(
+                title: 'Interests',
+                child: WeekendTagGroup(
+                  tags: profile.interests
+                      .map((i) => WeekendTagData(label: i))
+                      .toList(),
+                  highlightedLabels: profile.commonInterests.toSet(),
+                ),
+              ),
+            ],
+            if (profile.prompts.isNotEmpty) ...[
+              WeekendSection(
+                title: 'Prompts',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _SheetHeader(profile: profile),
-                    if (profile.bio.trim().isNotEmpty) ...[
-                      _SheetSection(
-                        title: 'About',
-                        child: Text(
-                          profile.bio.trim(),
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 15,
-                            height: 1.5,
-                          ),
+                    for (final prompt in profile.prompts)
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: WeekendSpacing.md,
+                        ),
+                        child: WeekendDetailRow(
+                          icon: Icons.chat_bubble_outline_rounded,
+                          label: prompt.questionText,
+                          value: prompt.answer,
                         ),
                       ),
-                    ],
-                    if (profile.interests.isNotEmpty) ...[
-                      _SheetSection(
-                        title: 'Interests',
-                        child: Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            for (final interest in profile.interests)
-                              _Tag(label: interest),
-                          ],
-                        ),
-                      ),
-                    ],
-                    if (profile.prompts.isNotEmpty) ...[
-                      _SheetSection(
-                        title: 'Prompts',
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (final prompt in profile.prompts)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
-                                child: _DetailRow(
-                                  icon: Icons.chat_bubble_outline_rounded,
-                                  label: prompt.questionText,
-                                  value: prompt.answer,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
-                    _SheetSection(
-                      title: 'About them',
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (profile.occupation.trim().isNotEmpty)
-                            _DetailRow(
-                              icon: Icons.work_rounded,
-                              label: 'Occupation',
-                              value: profile.occupation,
-                            ),
-                          if (profile.education.trim().isNotEmpty)
-                            _DetailRow(
-                              icon: Icons.school_rounded,
-                              label: 'Education',
-                              value: profile.education,
-                            ),
-                          if (profile.heightCm != null)
-                            _DetailRow(
-                              icon: Icons.height_rounded,
-                              label: 'Height',
-                              value: '${profile.heightCm} cm',
-                            ),
-                          if (profile.languages.isNotEmpty)
-                            _DetailRow(
-                              icon: Icons.translate_rounded,
-                              label: 'Languages',
-                              value: profile.languages.join(', '),
-                            ),
-                          if (profile.smoking != null)
-                            _DetailRow(
-                              icon: Icons.smoke_free_rounded,
-                              label: 'Smoking',
-                              value: profile.smoking!,
-                            ),
-                          if (profile.drinking != null)
-                            _DetailRow(
-                              icon: Icons.wine_bar_rounded,
-                              label: 'Drinking',
-                              value: profile.drinking!,
-                            ),
-                        ],
-                      ),
-                    ),
-                    _SheetSection(
-                      title: 'Trust',
-                      child: Row(
-                        children: [
-                          _DetailRow(
-                            icon: Icons.shield_rounded,
-                            label: 'Verification',
-                            value: profile.isPhotoVerified
-                                ? 'Photo verified'
-                                : 'Not photo verified',
-                          ),
-                          const SizedBox(width: 16),
-                          _DetailRow(
-                            icon: Icons.trending_up_rounded,
-                            label: 'Trust score',
-                            value: '${profile.trustScore}%',
-                          ),
-                        ],
-                      ),
-                    ),
                   ],
                 ),
               ),
             ],
+            WeekendSection(
+              title: 'About them',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (profile.occupation.trim().isNotEmpty)
+                    WeekendDetailRow(
+                      icon: Icons.work_rounded,
+                      label: 'Occupation',
+                      value: profile.occupation,
+                    ),
+                  if (profile.education.trim().isNotEmpty)
+                    WeekendDetailRow(
+                      icon: Icons.school_rounded,
+                      label: 'Education',
+                      value: profile.education,
+                    ),
+                  if (profile.heightCm != null)
+                    WeekendDetailRow(
+                      icon: Icons.height_rounded,
+                      label: 'Height',
+                      value: '${profile.heightCm} cm',
+                    ),
+                  if (profile.languages.isNotEmpty)
+                    WeekendDetailRow(
+                      icon: Icons.translate_rounded,
+                      label: 'Languages',
+                      value: profile.languages.join(', '),
+                    ),
+                  if (profile.smoking != null)
+                    WeekendDetailRow(
+                      icon: Icons.smoke_free_rounded,
+                      label: 'Smoking',
+                      value: profile.smoking!,
+                    ),
+                  if (profile.drinking != null)
+                    WeekendDetailRow(
+                      icon: Icons.wine_bar_rounded,
+                      label: 'Drinking',
+                      value: profile.drinking!,
+                    ),
+                ],
+              ),
+            ),
+            WeekendSection(
+              title: 'Trust',
+              child: Row(
+                children: [
+                  Expanded(
+                    child: WeekendDetailRow(
+                      icon: Icons.shield_rounded,
+                      label: 'Verification',
+                      value: profile.isPhotoVerified
+                          ? 'Photo verified'
+                          : 'Not photo verified',
+                    ),
+                  ),
+                  const SizedBox(width: WeekendSpacing.lg),
+                  Expanded(
+                    child: WeekendDetailRow(
+                      icon: Icons.trending_up_rounded,
+                      label: 'Trust score',
+                      value: '${profile.trustScore}%',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProfileHeader(ThemeData theme, ColorScheme scheme) {
+    final age = profile.age > 0 ? profile.age : null;
+    final photo = profile.photos.isNotEmpty ? profile.photos.first : null;
+
+    return Column(
+      children: [
+        if (photo != null) ...[
+          ClipRRect(
+            borderRadius: BorderRadius.circular(WeekendRadius.xl),
+            child: CachedNetworkImage(
+              imageUrl: photo,
+              height: 140,
+              width: double.infinity,
+              fit: BoxFit.cover,
+            ),
           ),
-        );
-      },
+          const SizedBox(height: WeekendSpacing.lg),
+        ],
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                profile.name,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: scheme.onSurface,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            if (age != null) ...[
+              const SizedBox(width: WeekendSpacing.md),
+              Text(
+                '$age',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+            if (profile.isPhotoVerified) ...[
+              const SizedBox(width: WeekendSpacing.md),
+              WeekendBadge.verified(),
+            ],
+          ],
+        ),
+        if (profile.city.trim().isNotEmpty ||
+            profile.distanceDisplay.trim().isNotEmpty) ...[
+          const SizedBox(height: WeekendSpacing.md),
+          Text(
+            [
+              if (profile.city.trim().isNotEmpty) profile.city.trim(),
+              if (profile.distanceDisplay.trim().isNotEmpty)
+                profile.distanceDisplay,
+            ].join('  ·  '),
+            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 14),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -777,98 +707,154 @@ class _DiscoveryFilterSheetState extends ConsumerState<_DiscoveryFilterSheet> {
     _radius = ref.read(weekendProvider).locationPreferences.discoveryRadiusKm;
   }
 
+  void _openRoute(String path) {
+    final router = GoRouter.of(context);
+    Navigator.pop(context);
+    router.push(path);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+    final selectedMode = ref.watch(weekendProvider).selectedMode;
+
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Discovery Filters',
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: theme.colorScheme.onSurface,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'Discovery radius: $_radius km',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 12),
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              thumbColor: theme.colorScheme.primary,
-              activeTrackColor: theme.colorScheme.primary,
-              inactiveTrackColor: theme.colorScheme.surfaceContainerHighest,
-              trackHeight: 4,
-            ),
-            child: Slider(
-              value: _radius.toDouble(),
-              min: 1,
-              max: 100,
-              divisions: 20,
-              label: '$_radius km',
-              onChanged: (value) {
-                setState(() => _radius = value.round());
-                ref.read(weekendProvider.notifier).setDiscoveryRadius(_radius);
-              },
-            ),
-          ),
-          const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            height: 56,
-            child: ElevatedButton(
-              onPressed: () async {
-                try {
-                  await ref
-                      .read(weekendProvider.notifier)
-                      .saveLocationPreferences();
-                  if (context.mounted) Navigator.pop(context);
-                } catch (e) {
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: const Text(
-                        'Filters could not be saved. Check your connection.',
-                      ),
-                      backgroundColor: theme.colorScheme.error,
-                    ),
-                  );
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: theme.colorScheme.primary,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(28),
+      child: WeekendGlass.strong(
+        padding: EdgeInsets.all(WeekendSpacing.xl),
+        radius: WeekendRadius.xl,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // No drag handle/title here: WeekendBottomSheet.show already
+            // renders both (duplicating them produced a sheet-in-sheet
+            // with two "Discovery Filters" headings).
+            //
+            // The discovery modes used to be a tab row above the deck.
+            // They now live here, behind the floating tune button, so the
+            // photograph keeps the whole screen; selecting a mode reloads
+            // the deck exactly as the old tabs did.
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Discovery mode',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: theme.colorScheme.onSurface,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-              child: const Text(
-                'Apply Filters',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: WeekendSpacing.md),
+            Wrap(
+              spacing: WeekendSpacing.sm,
+              runSpacing: WeekendSpacing.sm,
+              children: [
+                for (final mode in DiscoveryMode.values)
+                  _ModeTab(
+                    label: mode.title,
+                    selected: selectedMode == mode,
+                    onTap: () {
+                      ref
+                          .read(weekendProvider.notifier)
+                          .selectDiscoveryMode(mode);
+                      ref
+                          .read(weekendProvider.notifier)
+                          .loadDiscoveryProfiles();
+                    },
+                  ),
+              ],
+            ),
+            const SizedBox(height: WeekendSpacing.xl),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Discovery radius: $_radius km',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: WeekendSpacing.lg),
+            SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                thumbColor: theme.colorScheme.primary,
+                activeTrackColor: theme.colorScheme.primary,
+                inactiveTrackColor: theme.colorScheme.surfaceContainerHighest,
+                trackHeight: 4,
+              ),
+              child: Slider(
+                value: _radius.toDouble(),
+                min: 1,
+                max: 100,
+                divisions: 20,
+                label: '$_radius km',
+                onChanged: (value) {
+                  setState(() => _radius = value.round());
+                  ref
+                      .read(weekendProvider.notifier)
+                      .setDiscoveryRadius(_radius);
+                },
+              ),
+            ),
+            const SizedBox(height: WeekendSpacing.xl),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.explore_outlined),
+              title: const Text('Explore'),
+              subtitle: const Text(
+                'Nearby people, weekend previews and crossed paths',
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => _openRoute('/explore'),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.event_rounded),
+              title: const Text('Weekend Plans'),
+              subtitle: const Text('People and plans in your area'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => _openRoute('/plans'),
+            ),
+            const SizedBox(height: WeekendSpacing.xl),
+            SizedBox(
+              width: double.infinity,
+              height: 56,
+              child: ElevatedButton(
+                onPressed: () async {
+                  try {
+                    await ref
+                        .read(weekendProvider.notifier)
+                        .saveLocationPreferences();
+                    if (context.mounted) Navigator.pop(context);
+                  } catch (e) {
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: const Text(
+                          'Filters could not be saved. Check your connection.',
+                        ),
+                        backgroundColor: theme.colorScheme.error,
+                      ),
+                    );
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: theme.colorScheme.primary,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: WeekendRadius.pillRadius,
+                  ),
+                ),
+                child: const Text(
+                  'Apply Filters',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

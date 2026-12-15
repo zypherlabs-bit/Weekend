@@ -1,0 +1,11 @@
+AFTER F-022 PROBE - NOT EXECUTED
+
+Reason: migration 040 is not deployed to the configured Supabase project.
+No valid deployment credential exists in this environment and no production
+migration approval has been given.
+
+Before-state reproduced 2026-12-13 (see before_f022_probe.txt):
+  submit_report(active target, invalid category): HTTP 400; server message: Profile unavailable
+
+Required to complete: restore Supabase access, deploy 040, re-run
+tool/phase_j/probe_f022.ps1 and record the result here.

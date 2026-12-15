@@ -50,13 +50,25 @@ class ReferralRepository {
   ) async {
     final client = _client;
 
-    if (client == null) return;
+    if (client == null) {
+      throw StateError(SupabaseConfig.configError);
+    }
 
-    await client.from('referrals').insert({
-      'referrer_id': referrerId,
-      'referee_id': refereeId,
-      'referral_code': code,
-      'status': 'pending',
-    });
+    // Routed through the `record_referral` RPC (migration 017) instead of a
+    // direct INSERT: the RPC forces status='pending', resolves the inviter
+    // from the code server-side, and requires referee == auth.uid(). A
+    // direct insert let any client write status='successful' rows and
+    // inflate referral stats. Throws when the server refuses.
+    final recorded = await client.rpc(
+      'record_referral',
+      params: {
+        'p_referral_code': code,
+        'p_referee_id': refereeId,
+        'p_inviter_id': referrerId,
+      },
+    );
+    if (recorded != true) {
+      throw StateError('That referral code could not be recorded.');
+    }
   }
 }

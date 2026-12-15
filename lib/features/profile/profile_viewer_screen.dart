@@ -1,11 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/models.dart';
 import '../../providers/weekend_provider.dart';
-import '../../theme/app_theme.dart';
 import '../../widgets/weekend_design_system.dart';
 
 /// Immersive profile photo viewer.
@@ -32,7 +32,7 @@ class ProfileViewerScreen extends ConsumerStatefulWidget {
       _ProfileViewerScreenState();
 }
 
-const _kPlaceholderColor = Color(0xFF2E244A);
+const _kPlaceholderColor = AppColors.midnightVioletCard;
 
 class _ProfileViewerScreenState extends ConsumerState<ProfileViewerScreen> {
   late final PageController _pageController;
@@ -142,7 +142,7 @@ class _PhotoTile extends StatelessWidget {
           height: 24,
           child: CircularProgressIndicator(
             strokeWidth: 2.5,
-            color: AppTheme.sunsetCoral,
+            color: AppColors.sunsetCoral,
           ),
         ),
       ),
@@ -223,7 +223,7 @@ class _PhotoIndicator extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(5),
           color: active
-              ? AppTheme.sunsetCoral
+              ? AppColors.sunsetCoral
               : Colors.white.withValues(alpha: 0.55),
         ),
       );
@@ -276,7 +276,7 @@ class _DetailsSection extends StatelessWidget {
                 const Icon(
                   Icons.verified_rounded,
                   size: 18,
-                  color: AppTheme.onlineGreen,
+                  color: AppColors.onlineGreen,
                 ),
               ],
             ],

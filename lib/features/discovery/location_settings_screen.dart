@@ -5,7 +5,7 @@ import '../../config/supabase_config.dart';
 
 import '../../models/models.dart';
 import '../../providers/weekend_provider.dart';
-import '../../theme/app_theme.dart';
+import '../../core/theme/app_colors.dart';
 
 class LocationSettingsScreen extends ConsumerStatefulWidget {
   const LocationSettingsScreen({super.key});
@@ -166,7 +166,7 @@ class _LocationSettingsScreenState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? Colors.red : AppTheme.onlineGreen,
+        backgroundColor: isError ? AppColors.errorRed : AppColors.onlineGreen,
         duration: Duration(seconds: isError ? 5 : 3),
       ),
     );

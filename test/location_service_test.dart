@@ -25,13 +25,22 @@ void main() {
     });
 
     group('formatDistanceWithAway', () {
-      test('formats with "away" suffix for meters', () {
-        expect(LocationService.formatDistanceWithAway(0.5), '500 m away');
+      // Privacy buckets (anti-triangulation): sub-kilometre distances are
+      // never shown in metres for other people's profiles.
+      test('formats sub-kilometre distances as "Nearby"', () {
+        expect(LocationService.formatDistanceWithAway(0.5), 'Nearby');
+        expect(LocationService.formatDistanceWithAway(0.0), 'Nearby');
       });
 
-      test('formats with "away" suffix for km', () {
-        expect(LocationService.formatDistanceWithAway(5.0), '5.0 km away');
+      test('formats whole kilometres under 10 km', () {
+        expect(LocationService.formatDistanceWithAway(5.0), '5 km away');
+        expect(LocationService.formatDistanceWithAway(5.4), '5 km away');
+      });
+
+      test('rounds to 5 km steps at 10 km and beyond', () {
         expect(LocationService.formatDistanceWithAway(25.0), '25 km away');
+        expect(LocationService.formatDistanceWithAway(27.0), '25 km away');
+        expect(LocationService.formatDistanceWithAway(28.0), '30 km away');
       });
     });
 

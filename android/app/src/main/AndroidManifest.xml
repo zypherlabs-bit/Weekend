@@ -15,8 +15,10 @@
     <!-- Notifications (Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
-    <!-- Voice intros - audio recording -->
-    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- No RECORD_AUDIO: the voice-intro service was dead code with no
+         callers (and unsafe upload semantics), so it was removed rather
+         than shipped with a microphone permission it never used at runtime
+         through any wired-up flow. -->
     <!-- Storage permissions are intentionally NOT declared:
          scoped storage (API 29+) makes legacy external storage
          access unavailable, and the app uses the system Photo

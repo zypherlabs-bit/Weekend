@@ -8,13 +8,12 @@ import '../../models/models.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/weekend_design_system.dart';
 import '../../widgets/weekend_empty_state.dart';
+import '../../widgets/weekend_states.dart';
 import '../../services/location_service.dart';
 import '../../providers/interactions_provider.dart';
 import '../../providers/feature_providers.dart';
 import '../likes/likes_screen.dart';
-import '../notifications/notifications_screen.dart';
 import '../profile/profile_screen.dart';
-import '../discovery/explore_screen.dart';
 import '../discovery/discover_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -27,33 +26,31 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   int _currentIndex = 0;
   bool _showLocationBanner = false;
 
-  /// Reads the notification badge.
-  int get _unreadNotifications => ref.watch(unreadCountProvider);
-
   /// The tab stack.
   ///
-  /// Both new surfaces are embedded rather than pushed so switching tabs
-  /// preserves their scroll position and loaded pages, which is the point of an
-  /// IndexedStack. `onNavigate` routes notification taps back through the tab
-  /// index instead of trying to push onto a navigation stack that does not exist
-  /// at this depth.
+  /// Five primary destinations: Discover, Likes, Matches, Chats, Profile.
+  /// Explore is no longer a bottom tab; it remains reachable at the
+  /// existing `/explore` route (from Discover's filter sheet and empty
+  /// state), as is Weekend Plans at `/plans`. Notifications likewise
+  /// remains a reachable route at `/notifications`.
+  ///
+  /// Each surface is embedded rather than pushed so switching tabs preserves
+  /// their scroll position and loaded pages, which is the point of an
+  /// IndexedStack.
   List<Widget> get _screens => [
     const DiscoverScreen(),
-    const ExploreScreen(),
-    MatchesScreen(onDiscoverTap: () => setState(() => _currentIndex = 0)),
-    const ProfileTabScreen(),
     // Embedded rather than pushed so switching tabs preserves their scroll
     // position and loaded pages.
     LikesScreen(onOpenDiscover: () => setState(() => _currentIndex = 0)),
-    NotificationCentreScreen(
-      onNavigate: (type) => setState(() {
-        _currentIndex = switch (type) {
-          'new_like' => 4,
-          'new_match' || 'new_message' => 2,
-          _ => _currentIndex,
-        };
-      }),
+    MatchesScreen(onDiscoverTap: () => setState(() => _currentIndex = 0)),
+    // Chats: the same match data, filtered to conversations that have
+    // started (a message exists or something is unread). Matches keeps
+    // everyone; Chats is where talking happens.
+    MatchesScreen(
+      conversationsOnly: true,
+      onDiscoverTap: () => setState(() => _currentIndex = 0),
     ),
+    const ProfileTabScreen(),
   ];
   @override
   void initState() {
@@ -95,10 +92,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: WeekendAtmosphere(
-        child: Stack(
+        // The location banner is in layout flow (not a Stack overlay), so
+        // it pushes tab content down instead of covering screen titles,
+        // the first chat row and profile headers on every tab.
+        child: Column(
           children: [
-            IndexedStack(index: _currentIndex, children: _screens),
             if (_showLocationBanner) _buildLocationBanner(),
+            Expanded(
+              child: IndexedStack(index: _currentIndex, children: _screens),
+            ),
           ],
         ),
       ),
@@ -108,8 +110,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Widget _buildLocationBanner() {
     final theme = Theme.of(context);
-    return Align(
-      alignment: Alignment.topCenter,
+    return SafeArea(
+      bottom: false,
       child: Material(
         color: Colors.transparent,
         child: Container(
@@ -156,7 +158,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       horizontal: 10,
                       vertical: 4,
                     ),
-                    minimumSize: const Size(0, 34),
+                    minimumSize: const Size(0, 48),
                   ),
                   child: const Text('Allow'),
                 ),
@@ -211,23 +213,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
           BottomNavigationBarItem(
             icon: Semantics(
-              label: 'Explore tab',
+              label: 'Likes tab',
               child: Icon(
                 _currentIndex == 1
-                    ? Icons.explore_rounded
-                    : Icons.explore_outlined,
+                    ? Icons.star_rounded
+                    : Icons.star_outline_rounded,
               ),
             ),
-            label: 'Explore',
-            tooltip: 'Explore',
+            label: 'Likes',
+            tooltip: 'People who liked you',
           ),
           BottomNavigationBarItem(
             icon: Semantics(
-              label: 'Chat tab',
+              label: 'Matches tab',
+              child: Icon(
+                _currentIndex == 2
+                    ? Icons.people_rounded
+                    : Icons.people_outline_rounded,
+              ),
+            ),
+            label: 'Matches',
+            tooltip: 'Your mutual matches',
+          ),
+          BottomNavigationBarItem(
+            icon: Semantics(
+              label: 'Chats tab',
               child: Stack(
                 children: [
                   Icon(
-                    _currentIndex == 2
+                    _currentIndex == 3
                         ? Icons.chat_bubble_rounded
                         : Icons.chat_bubble_outline_rounded,
                   ),
@@ -263,82 +277,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ],
               ),
             ),
-            label: 'Chat',
-            tooltip: 'Chat',
+            label: 'Chats',
+            tooltip: 'Messages and matches',
           ),
           BottomNavigationBarItem(
             icon: Semantics(
               label: 'Profile tab',
               child: Icon(
-                _currentIndex == 3
+                _currentIndex == 4
                     ? Icons.person_rounded
                     : Icons.person_outline_rounded,
               ),
             ),
             label: 'Profile',
             tooltip: 'Profile',
-          ),
-          // Reached by tap-through from the Chat tab rather than by a tab of
-          // its own: six bottom tabs is past what a phone tab bar carries well,
-          // and matches + conversations are the same surface, so the two entry
-          // points belong together. Both are real routes (/likes, /notifications)
-          // so they are also deep-linkable.
-          BottomNavigationBarItem(
-            icon: Semantics(
-              label: 'Likes you tab',
-              child: Icon(
-                _currentIndex == 4
-                    ? Icons.star_rounded
-                    : Icons.star_outline_rounded,
-              ),
-            ),
-            label: 'Likes',
-            tooltip: 'People who liked you',
-          ),
-          BottomNavigationBarItem(
-            icon: Semantics(
-              label: 'Notifications tab',
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Icon(
-                    _currentIndex == 5
-                        ? Icons.notifications_rounded
-                        : Icons.notifications_none_rounded,
-                  ),
-                  if (_unreadNotifications > 0)
-                    Positioned(
-                      right: -6,
-                      top: -4,
-                      child: Semantics(
-                        label: '$_unreadNotifications unread notifications',
-                        child: Container(
-                          padding: const EdgeInsets.all(2),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.primary,
-                            shape: BoxShape.circle,
-                          ),
-                          constraints: const BoxConstraints(
-                            minWidth: 16,
-                            minHeight: 16,
-                          ),
-                          child: Text(
-                            '$_unreadNotifications',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            label: 'Alerts',
-            tooltip: 'Notifications',
           ),
         ],
       ),
@@ -348,26 +300,60 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
 class MatchesScreen extends ConsumerWidget {
   final VoidCallback? onDiscoverTap;
-  const MatchesScreen({super.key, this.onDiscoverTap});
+
+  /// Chats tab: show only matches whose conversation has started (they
+  /// have a real last message or unread mail). The Matches tab shows
+  /// everyone. Derived from the same `MatchItem` data - no extra fetch.
+  final bool conversationsOnly;
+
+  const MatchesScreen({
+    super.key,
+    this.onDiscoverTap,
+    this.conversationsOnly = false,
+  });
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(weekendProvider);
+    // Phase F: watch only the fields this screen renders.
+    final (matches, isLoadingMatches, matchesError) = ref.watch(
+      weekendProvider.select(
+        (s) => (s.matches, s.isLoadingMatches, s.matchesError),
+      ),
+    );
+    final visible = conversationsOnly
+        ? matches
+              .where(
+                (m) =>
+                    m.unreadCount > 0 ||
+                    (m.lastMessage.isNotEmpty &&
+                        m.lastMessage != 'No messages yet'),
+              )
+              .toList()
+        : matches;
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
-        child: state.matches.isEmpty
+        child: matches.isEmpty && isLoadingMatches
+            ? const WeekendLoadingState(message: 'Loading matches…')
+            : matches.isEmpty && matchesError != null
+            ? WeekendErrorState(
+                message: matchesError,
+                onRetry: () => ref.read(weekendProvider.notifier).loadMatches(),
+              )
+            : visible.isEmpty
             ? WeekendEmptyState(
                 icon: Icons.chat_bubble_outline_rounded,
-                title: 'No Matches Yet',
-                subtitle: 'Start discovering profiles to find your matches!',
+                title: conversationsOnly ? 'No Chats Yet' : 'No Matches Yet',
+                subtitle: conversationsOnly
+                    ? 'When a match starts talking, the conversation will show up here.'
+                    : 'Start discovering profiles to find your matches!',
                 actionLabel: 'Discover',
                 onAction: onDiscoverTap,
               )
             : ListView.builder(
                 padding: const EdgeInsets.all(16),
-                itemCount: state.matches.length,
+                itemCount: visible.length,
                 itemBuilder: (context, index) {
-                  final match = state.matches[index];
+                  final match = visible[index];
                   return MatchCard(match: match);
                 },
               ),

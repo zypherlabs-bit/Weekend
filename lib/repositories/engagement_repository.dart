@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../config/supabase_config.dart';
 import '../models/models.dart';
 import '../services/photo_url_service.dart';
+import 'profile_repository.dart' show ProfileRepository;
 
 /// Spotlight activation and Photo Insights, both backed by migration 031's
 /// server RPCs. No fake counters: insights are only surfaced when the
@@ -168,6 +169,16 @@ class VerificationRepository {
     final me = SupabaseConfig.currentUserId;
     if (client == null || me.isEmpty || selfieBytes.isEmpty) return '';
 
+    // Same repository-boundary normalization as profile photos: decode for
+    // real and re-encode, so a header-only "JPEG" or an EXIF/GPS-carrying
+    // payload is rejected/stripped before it reaches Storage.
+    final Uint8List uploadBytes;
+    try {
+      uploadBytes = ProfileRepository.normalizeImageForUpload(selfieBytes);
+    } on FormatException {
+      return '';
+    }
+
     final path = _storagePathForSelfie(me);
 
     try {
@@ -175,7 +186,7 @@ class VerificationRepository {
           .from(_bucket)
           .uploadBinary(
             path,
-            selfieBytes,
+            uploadBytes,
             fileOptions: const FileOptions(
               contentType: 'image/jpeg',
               upsert: false,

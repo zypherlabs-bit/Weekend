@@ -31,6 +31,23 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT_REF = "ocypgybqfushqfzisnvs"
+
+# --- Production fence (S1) -------------------------------------------------
+# This script MUTATES the live production project (owner-level SQL incl.
+# cascade DELETEs, real profile overwrites, storage writes) using a
+# Management API token and plaintext temp-file credentials. It must never
+# run by accident: require BOTH an explicit env opt-in and a typed flag.
+if os.environ.get("WEEKEND_ALLOW_PROD_E2E") != "1" or (
+    "--i-understand-this-mutates-production" not in sys.argv
+):
+    sys.exit(
+        "REFUSING TO RUN: scripts/live_supabase_e2e.py mutates the LIVE "
+        "production project with owner-level SQL. To run it deliberately:\n"
+        "  set WEEKEND_ALLOW_PROD_E2E=1\n"
+        "  python scripts/live_supabase_e2e.py --i-understand-this-mutates-production\n"
+        "Prefer the isolated staging harness (supabase/test/staging/) for "
+        "all destructive/integration testing."
+    )
 MGT = f"https://api.supabase.com/v1/projects/{PROJECT_REF}/database/query"
 TEMP = Path(os.environ["TEMP"])
 

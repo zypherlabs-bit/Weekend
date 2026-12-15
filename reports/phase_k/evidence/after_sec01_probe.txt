@@ -1,0 +1,11 @@
+AFTER SEC-01 PROBE - NOT EXECUTED
+
+Reason: migration 039 is not deployed to the configured Supabase project.
+No valid deployment credential exists in this environment and no production
+migration approval has been given.
+
+Before-state reproduced 2026-12-13 (see before_sec01_probe.txt):
+  A reads B coordinates (cross-account): HTTP 200; row-count=1; coordinates-returned=True
+
+Required to complete: restore Supabase access, deploy 039, re-run
+tool/phase_j/probe_sec01.ps1 and record the result here.

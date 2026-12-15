@@ -136,7 +136,7 @@ class _NotificationCentreScreenState
 
   Widget _buildBody(NotificationCentreState state) {
     if (state.isLoading && state.items.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const WeekendLoadingState(message: 'Loading notifications…');
     }
 
     if (state.error != null && state.items.isEmpty) {
@@ -174,7 +174,7 @@ class _NotificationCentreScreenState
         if (index >= state.items.length) {
           return const Padding(
             padding: EdgeInsets.all(24),
-            child: Center(child: CircularProgressIndicator()),
+            child: WeekendLoadingState(message: 'Loading more notifications…'),
           );
         }
 

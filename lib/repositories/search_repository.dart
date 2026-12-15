@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../config/supabase_config.dart';
 import '../models/discovery_preferences.dart';
 import '../models/models.dart';
+import '../services/location_service.dart';
 import '../services/photo_url_service.dart';
 
 /// Outcome of a [SearchRepository.search] call.
@@ -140,11 +141,8 @@ class SearchRepository {
     return name.isEmpty ? 'Weekend member' : name;
   }
 
-  static String _formatDistance(double km) {
-    if (km < 1) return '${(km * 1000).round()} m away';
-    if (km < 10) return '${km.toStringAsFixed(1)} km away';
-    return '${km.round()} km away';
-  }
+  static String _formatDistance(double km) =>
+      LocationService.formatDistanceWithAway(km);
 
   /// Map an RPC failure to something the user can act on. The "not
   /// authorized" case is the assert_self guard firing, which means the

@@ -91,6 +91,24 @@ class AppLockService with WidgetsBindingObserver {
     if (!enabled) locked.value = false;
   }
 
+  /// Disable the app lock, but only after [authenticate] succeeds.
+  ///
+  /// The lock surface previously exposed a "Turn off app lock" button that
+  /// called [setLockEnabled] directly: anyone holding an unlocked phone
+  /// could strip the lock protection without presenting any credential,
+  /// defeating the exact threat (device in hand) the lock exists for.
+  /// This seam makes "authenticate first" a property of the service, not a
+  /// convention callers can forget: a failed or cancelled prompt leaves the
+  /// lock enabled and the app locked. Returns true only when the lock was
+  /// actually turned off.
+  Future<bool> disableLockAfterAuthentication(
+    Future<bool> Function() authenticate,
+  ) async {
+    if (!await authenticate()) return false;
+    await setLockEnabled(false);
+    return true;
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     switch (state) {

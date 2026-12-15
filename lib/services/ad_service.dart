@@ -6,7 +6,11 @@ import '../repositories/ad_repository.dart';
 
 class AdService extends ChangeNotifier {
   final AdRepository _repository;
-  final AdConfig config;
+  AdConfig _config;
+
+  /// Latest server-supplied ad configuration (applied on every fetch), or
+  /// the constructor-provided default until the first fetch returns.
+  AdConfig get config => _config;
 
   bool _adTimerStarted = false;
   int _activeDiscoverySeconds = 0;
@@ -27,8 +31,9 @@ class AdService extends ChangeNotifier {
   String? get adError => _adError;
   bool get shouldShowAd => !_adDisplayed && _adEligible && _adTimerStarted;
 
-  AdService({required AdRepository repository, this.config = const AdConfig()})
-    : _repository = repository;
+  AdService({required AdRepository repository, AdConfig config = const AdConfig()})
+    : _repository = repository,
+      _config = config;
 
   /// Start the active discovery timer. This begins counting active seconds.
   /// Only call when the user is actively browsing the discovery feed.
@@ -124,6 +129,10 @@ class AdService extends ChangeNotifier {
     try {
       final (ad, fetchedConfig) = await _repository.fetchAd(userId);
 
+      // The server config was destructured and discarded before: interval
+      // or enable/disable changes made server-side silently never applied.
+      _config = fetchedConfig;
+
       if (ad != null) {
         _adId = ad.id;
         _adLoading = false;
@@ -138,7 +147,8 @@ class AdService extends ChangeNotifier {
       }
     } catch (e) {
       _adLoading = false;
-      _adError = e.toString();
+      // Never surface raw exception text (may carry URLs/hosts) in ad state.
+      _adError = 'Could not load ad';
       notifyListeners();
       return null;
     }

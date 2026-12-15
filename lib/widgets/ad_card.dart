@@ -249,7 +249,7 @@ class AdCard extends StatelessWidget {
     if (ad.clickAction == 'external_url' && ad.destinationUrl.isNotEmpty) {
       // Validate URL before opening — only allow https
       final uri = Uri.tryParse(ad.destinationUrl);
-      if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http')) {
+      if (uri != null && uri.scheme == 'https') {
         if (await canLaunchUrl(uri)) {
           await launchUrl(uri, mode: LaunchMode.externalApplication);
         }

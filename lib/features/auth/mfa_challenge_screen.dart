@@ -153,7 +153,10 @@ class _MfaChallengeScreenState extends ConsumerState<MfaChallengeScreen> {
                   const SizedBox(height: 12),
                   Text(
                     authState.error!,
-                    style: const TextStyle(color: AppColors.errorRed, fontSize: 13),
+                    style: const TextStyle(
+                      color: AppColors.errorRed,
+                      fontSize: 13,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ],

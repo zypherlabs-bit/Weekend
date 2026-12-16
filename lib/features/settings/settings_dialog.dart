@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../safety/safety_dialogs.dart';
 import 'privacy_modes_dialog.dart';
@@ -15,6 +16,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../repositories/auth_repository.dart';
 import '../../config/supabase_config.dart';
+import '../../config/legal_links.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/weekend_design_system.dart';
 import '../../core/theme/app_colors.dart';
@@ -566,6 +568,8 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
                     children: [
                       const _AppearanceSelector(),
                       const SizedBox(height: 6),
+                      const _LegalLinks(),
+                      const SizedBox(height: 6),
                       SwitchListTile(
                         secondary: Icon(
                           Icons.notifications_active_outlined,
@@ -965,6 +969,70 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Public policy documents, reachable from inside the app.
+///
+/// Google Play requires the privacy policy and the account-deletion page to be
+/// easy to find, including for reviewers testing a signed build. These links
+/// point only at the verified GitHub Pages copies; the parked `weekend.app`
+/// domain is intentionally never used here.
+class _LegalLinks extends StatelessWidget {
+  const _LegalLinks();
+
+  Future<void> _open(BuildContext context, String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) return;
+
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    void showFailure() {
+      messenger?.showSnackBar(
+        const SnackBar(
+          content: Text('Could not open that page. Check your connection.'),
+        ),
+      );
+    }
+
+    try {
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!opened && context.mounted) showFailure();
+    } catch (_) {
+      if (context.mounted) showFailure();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Legal & safety information',
+            style: theme.textTheme.titleMedium,
+          ),
+          const SizedBox(height: 3),
+          Text(
+            'Policies and safety guidance are published online.',
+            style: theme.textTheme.bodySmall?.copyWith(color: muted),
+          ),
+          const SizedBox(height: 6),
+          for (final entry in WeekendLegalLinks.entries)
+            ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.open_in_new_rounded, size: 18, color: muted),
+              title: Text(entry.label, style: theme.textTheme.bodyMedium),
+              onTap: () => _open(context, entry.url),
+            ),
+        ],
+      ),
     );
   }
 }

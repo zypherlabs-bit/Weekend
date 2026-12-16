@@ -626,11 +626,7 @@ class DiscoveryRepository {
         // apply (migration 046).
         final result = await client.rpc(
           'get_profiles_by_city',
-          params: {
-            'p_user_id': userId,
-            'p_city': city,
-            'p_limit': limit,
-          },
+          params: {'p_user_id': userId, 'p_city': city, 'p_limit': limit},
         );
 
         return _mapGlobalProfiles(result as List, userId);

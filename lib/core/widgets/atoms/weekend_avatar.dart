@@ -58,7 +58,10 @@ class WeekendAvatar extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.onlineGreen,
               shape: BoxShape.circle,
-              border: Border.all(color: theme.scaffoldBackgroundColor, width: 2),
+              border: Border.all(
+                color: theme.scaffoldBackgroundColor,
+                width: 2,
+              ),
             ),
             child: Icon(
               Icons.verified_rounded,
@@ -81,35 +84,29 @@ class WeekendAvatar extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.onlineGreen,
               shape: BoxShape.circle,
-              border: Border.all(color: theme.scaffoldBackgroundColor, width: 2),
+              border: Border.all(
+                color: theme.scaffoldBackgroundColor,
+                width: 2,
+              ),
             ),
           ),
         ),
       );
     }
 
-    final child = Stack(
-      clipBehavior: Clip.none,
-      children: [
-        avatar,
-        ...badges,
-      ],
-    );
+    final child = Stack(clipBehavior: Clip.none, children: [avatar, ...badges]);
 
     if (onTap == null) return child;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: child,
-    );
+    return GestureDetector(onTap: onTap, child: child);
   }
 
   Widget _buildPlaceholder(ThemeData theme) => Container(
-        width: radius * 2,
-        height: radius * 2,
-        color: theme.colorScheme.surfaceContainerHighest,
-        child: const Icon(Icons.person_outline, size: 24),
-      );
+    width: radius * 2,
+    height: radius * 2,
+    color: theme.colorScheme.surfaceContainerHighest,
+    child: const Icon(Icons.person_outline, size: 24),
+  );
 
   Widget _buildFallback(ThemeData theme) {
     final initials = _getInitials(name);

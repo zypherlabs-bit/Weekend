@@ -44,8 +44,8 @@ class ChatMessageBubble extends StatelessWidget {
             ),
           )
         : (isOutgoing && showAvatar)
-            ? const SizedBox(width: 40)
-            : const SizedBox.shrink();
+        ? const SizedBox(width: 40)
+        : const SizedBox.shrink();
 
     final nameWidget = (!isOutgoing && showAvatar && senderName != null)
         ? Padding(
@@ -71,8 +71,8 @@ class ChatMessageBubble extends StatelessWidget {
             color: isOutgoing
                 ? scheme.primary
                 : (scheme.brightness == Brightness.dark
-                    ? scheme.surfaceContainerHigh
-                    : scheme.surfaceContainerHighest),
+                      ? scheme.surfaceContainerHigh
+                      : scheme.surfaceContainerHighest),
             borderRadius: BorderRadius.only(
               topLeft: const Radius.circular(20),
               topRight: const Radius.circular(20),
@@ -135,11 +135,7 @@ class ChatMessageBubble extends StatelessWidget {
           ),
         ),
         if (isOutgoing && message.timestamp > 0)
-          Positioned(
-            bottom: -2,
-            right: -4,
-            child: _buildStatusIcon(theme),
-          ),
+          Positioned(bottom: -2, right: -4, child: _buildStatusIcon(theme)),
       ],
     );
 
@@ -176,18 +172,18 @@ class ChatMessageBubble extends StatelessWidget {
         : const SizedBox.shrink();
 
     final messageColumn = Column(
-      crossAxisAlignment: isOutgoing ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-      children: [
-        nameWidget,
-        bubble,
-        timestampWidget,
-      ],
+      crossAxisAlignment: isOutgoing
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
+      children: [nameWidget, bubble, timestampWidget],
     );
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       child: Row(
-        mainAxisAlignment: isOutgoing ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: isOutgoing
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           avatar,

@@ -797,7 +797,8 @@ class AuthNotifier extends StateNotifier<WeekendAuthState> {
             isLoading: false,
             isAuthenticated: false,
             needsMfaChallenge: false,
-            error: 'Passkey sign-in did not establish a session. '
+            error:
+                'Passkey sign-in did not establish a session. '
                 'Please try again.',
           );
           return;

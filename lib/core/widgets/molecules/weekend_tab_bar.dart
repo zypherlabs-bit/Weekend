@@ -38,7 +38,8 @@ class WeekendTabBar extends StatelessWidget {
         unselectedLabelColor ?? scheme.onSurfaceVariant;
 
     return Container(
-      padding: padding ?? const EdgeInsets.symmetric(horizontal: WeekendSpacing.md),
+      padding:
+          padding ?? const EdgeInsets.symmetric(horizontal: WeekendSpacing.md),
       child: TabBar(
         controller: controller,
         tabs: tabs.asMap().entries.map((entry) {
@@ -99,10 +100,7 @@ class WeekendTabBar extends StatelessWidget {
     switch (variant) {
       case TabBarVariant.underline:
         return UnderlineTabIndicator(
-          borderSide: BorderSide(
-            color: color,
-            width: 3,
-          ),
+          borderSide: BorderSide(color: color, width: 3),
           insets: const EdgeInsets.symmetric(horizontal: WeekendSpacing.sm),
         );
       case TabBarVariant.pill:
@@ -211,15 +209,7 @@ class WeekendTab {
   final Widget content;
   final IconData? icon;
 
-  const WeekendTab({
-    required this.label,
-    required this.content,
-    this.icon,
-  });
+  const WeekendTab({required this.label, required this.content, this.icon});
 }
 
-enum TabBarVariant {
-  underline,
-  pill,
-  box,
-}
+enum TabBarVariant { underline, pill, box }

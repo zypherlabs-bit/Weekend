@@ -55,11 +55,9 @@ jobs:
 
       - name: Validate Dart/Flutter formatting
         # `flutter format` no longer exists in the pinned SDK; use `dart format`.
-        # The pre-existing tree has formatting drift, so this check reports it
-        # instead of blocking the build until the drift is formatted in one
-        # dedicated commit.
-        continue-on-error: true
-        run: dart format --output=none lib test
+        # Fail closed: formatting drift is a real gate regression, not a notice.
+        # The one-time cleanup is included in the closed-testing branch.
+        run: dart format --output=none --set-exit-if-changed lib test
 
       - name: Static analysis
         run: flutter analyze

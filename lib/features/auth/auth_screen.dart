@@ -125,8 +125,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.3,
                             shadows: const [
-                              Shadow(
-                                  color: Color(0x66000000), blurRadius: 10),
+                              Shadow(color: Color(0x66000000), blurRadius: 10),
                             ],
                           ),
                         ),
@@ -251,15 +250,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             children: [
                               Expanded(
                                 child: Divider(
-                                  color:
-                                      theme.colorScheme.outlineVariant.withValues(
-                                    alpha: 0.55,
-                                  ),
+                                  color: theme.colorScheme.outlineVariant
+                                      .withValues(alpha: 0.55),
                                 ),
                               ),
                               Padding(
                                 padding: EdgeInsets.symmetric(
-                                    horizontal: WeekendSpacing.md),
+                                  horizontal: WeekendSpacing.md,
+                                ),
                                 child: Text(
                                   'or',
                                   style: theme.textTheme.labelSmall,
@@ -267,10 +265,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               ),
                               Expanded(
                                 child: Divider(
-                                  color:
-                                      theme.colorScheme.outlineVariant.withValues(
-                                    alpha: 0.55,
-                                  ),
+                                  color: theme.colorScheme.outlineVariant
+                                      .withValues(alpha: 0.55),
                                 ),
                               ),
                             ],

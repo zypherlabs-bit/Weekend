@@ -12,10 +12,14 @@ technical description.
 
 | Version | Supported | Notes |
 |---------|-----------|-------|
-| 2.2.x | ✅ | Current release line (`v2.2.0` is the latest published release) |
+| 2.10.x | ✅ | Current release line (closed-testing candidate `2.10.1+25`) |
+| 2.9.x | ⚠️ | Security fixes only where a published artifact needs them |
+| ≤ 2.8.x | ❌ | Superseded; no longer maintained |
 | 1.0.x | ❌ | Historic Kotlin/Compose-era release, no longer maintained |
 
-Security fixes are applied to the latest released version and to `master`.
+Security fixes are applied to the latest released version and to the active
+release branches. Do not install artifacts from unsupported lines — earlier
+files in this repository include debug-signed APKs that cannot be updated.
 
 ---
 

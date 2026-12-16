@@ -41,14 +41,8 @@ class WeekendDialog extends StatelessWidget {
       icon: icon,
       destructive: destructive,
       actions: [
-        TextButton(
-          onPressed: onCancel ?? () {},
-          child: Text(cancelText),
-        ),
-        FilledButton(
-          onPressed: onConfirm,
-          child: Text(confirmText),
-        ),
+        TextButton(onPressed: onCancel ?? () {}, child: Text(cancelText)),
+        FilledButton(onPressed: onConfirm, child: Text(confirmText)),
       ],
     );
   }
@@ -68,10 +62,7 @@ class WeekendDialog extends StatelessWidget {
       icon: Icons.delete_forever_rounded,
       destructive: true,
       actions: [
-        TextButton(
-          onPressed: onCancel ?? () {},
-          child: Text(cancelText),
-        ),
+        TextButton(onPressed: onCancel ?? () {}, child: Text(cancelText)),
         FilledButton(
           onPressed: onConfirm,
           style: FilledButton.styleFrom(backgroundColor: AppColors.errorRed),
@@ -95,10 +86,7 @@ class WeekendDialog extends StatelessWidget {
       icon: Icons.error_outline_rounded,
       destructive: true,
       actions: [
-        TextButton(
-          onPressed: () {},
-          child: Text(dismissText),
-        ),
+        TextButton(onPressed: () {}, child: Text(dismissText)),
         if (onRetry != null)
           FilledButton(
             onPressed: onRetry,
@@ -121,10 +109,7 @@ class WeekendDialog extends StatelessWidget {
       content: Text(message),
       icon: Icons.check_circle_rounded,
       actions: [
-        FilledButton(
-          onPressed: onContinue ?? () {},
-          child: Text(continueText),
-        ),
+        FilledButton(onPressed: onContinue ?? () {}, child: Text(continueText)),
       ],
     );
   }
@@ -182,12 +167,10 @@ class _DialogContent extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            (isDark ? theme.colorScheme.surface : theme.colorScheme.surface).withValues(
-              alpha: (isDark ? 0.21 : 0.67).clamp(0.0, 1.0),
-            ),
-            (isDark ? theme.colorScheme.surface : theme.colorScheme.surface).withValues(
-              alpha: isDark ? 0.16 : 0.62,
-            ),
+            (isDark ? theme.colorScheme.surface : theme.colorScheme.surface)
+                .withValues(alpha: (isDark ? 0.21 : 0.67).clamp(0.0, 1.0)),
+            (isDark ? theme.colorScheme.surface : theme.colorScheme.surface)
+                .withValues(alpha: isDark ? 0.16 : 0.62),
           ],
         ),
         border: Border.all(
@@ -222,10 +205,11 @@ class _DialogContent extends StatelessWidget {
                         height: 38,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: (destructive
-                                  ? theme.colorScheme.error
-                                  : theme.colorScheme.primary)
-                              .withValues(alpha: 0.14),
+                          color:
+                              (destructive
+                                      ? theme.colorScheme.error
+                                      : theme.colorScheme.primary)
+                                  .withValues(alpha: 0.14),
                         ),
                         child: Icon(
                           icon,

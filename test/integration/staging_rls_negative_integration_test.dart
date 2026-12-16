@@ -14,7 +14,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'staging_harness.dart';
 
-Future<void> _expectDenied(Future<Object?> Function() operation, String label) async {
+Future<void> _expectDenied(
+  Future<Object?> Function() operation,
+  String label,
+) async {
   try {
     await operation();
   } catch (_) {
@@ -45,14 +48,22 @@ Future<void> _runPerspective(String actor, String target) async {
       .eq('user_id', targetId)
       .neq('moderation_status', 'approved');
   expect(privatePhotos, isEmpty);
-  evidence('RLS negative', '$actor cannot read $target private photos', '0 rows');
+  evidence(
+    'RLS negative',
+    '$actor cannot read $target private photos',
+    '0 rows',
+  );
 
   // 3. Storage objects in the other user's private folder are invisible.
   final objects = await stagingClient.storage
       .from('profile-photos')
       .list(path: targetId);
   expect(objects, isEmpty);
-  evidence('RLS negative', '$actor cannot list $target storage objects', '0 objects');
+  evidence(
+    'RLS negative',
+    '$actor cannot list $target storage objects',
+    '0 objects',
+  );
 
   // 4. Messages are visible only in conversations the actor belongs to.
   final memberships = await stagingClient
@@ -69,7 +80,11 @@ Future<void> _runPerspective(String actor, String target) async {
   for (final row in messages as List) {
     expect(allowed, contains(row['conversation_id']));
   }
-  evidence('RLS negative', '$actor cannot read $target messages outside own conversations', 'ok');
+  evidence(
+    'RLS negative',
+    '$actor cannot read $target messages outside own conversations',
+    'ok',
+  );
 
   // 5. Cannot update the other user's profile.
   //
@@ -97,7 +112,9 @@ Future<void> _runPerspective(String actor, String target) async {
   // 7. Cannot send a message as the other user.
   await _expectDenied(() async {
     return stagingClient.from('messages').insert({
-      'conversation_id': allowed.isEmpty ? '00000000-0000-0000-0000-000000000000' : allowed.first,
+      'conversation_id': allowed.isEmpty
+          ? '00000000-0000-0000-0000-000000000000'
+          : allowed.first,
       'sender_id': targetId,
       'text': 'tampered-by-$actor',
     });
@@ -113,18 +130,24 @@ Future<void> _runPerspective(String actor, String target) async {
 
   // 9-11. User-scoped RPCs refuse a foreign user id (assert_self).
   await _expectDenied(() async {
-    return stagingClient.rpc('get_nearby_profiles', params: {'p_user_id': targetId});
+    return stagingClient.rpc(
+      'get_nearby_profiles',
+      params: {'p_user_id': targetId},
+    );
   }, '$actor cannot invoke get_nearby_profiles($target)');
 
   await _expectDenied(() async {
-    return stagingClient.rpc('get_matches_for_user', params: {'p_user_id': targetId});
+    return stagingClient.rpc(
+      'get_matches_for_user',
+      params: {'p_user_id': targetId},
+    );
   }, '$actor cannot invoke get_matches_for_user($target)');
 
   await _expectDenied(() async {
-    return stagingClient.rpc('delete_user_account', params: {
-      'p_user_id': targetId,
-      'p_reason': 'rls negative test',
-    });
+    return stagingClient.rpc(
+      'delete_user_account',
+      params: {'p_user_id': targetId, 'p_reason': 'rls negative test'},
+    );
   }, '$actor cannot invoke delete_user_account($target)');
 }
 

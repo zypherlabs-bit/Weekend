@@ -34,7 +34,8 @@ class WeekendBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
 
     final sheet = _BottomSheetContent(
       title: title,
@@ -45,10 +46,7 @@ class WeekendBottomSheet extends StatelessWidget {
     );
 
     if (reduceMotion) {
-      return SafeArea(
-        top: false,
-        child: sheet,
-      );
+      return SafeArea(top: false, child: sheet);
     }
 
     return SafeArea(
@@ -147,7 +145,12 @@ class _BottomSheetContent extends StatelessWidget {
                 ),
               if (title != null)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(WeekendSpacing.lg, 0, WeekendSpacing.lg, WeekendSpacing.md),
+                  padding: const EdgeInsets.fromLTRB(
+                    WeekendSpacing.lg,
+                    0,
+                    WeekendSpacing.lg,
+                    WeekendSpacing.md,
+                  ),
                   child: Row(
                     children: [
                       Expanded(
@@ -227,7 +230,12 @@ class WeekendPersistentBottomSheet extends StatelessWidget {
             ),
           if (title != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(WeekendSpacing.lg, 0, WeekendSpacing.lg, WeekendSpacing.md),
+              padding: const EdgeInsets.fromLTRB(
+                WeekendSpacing.lg,
+                0,
+                WeekendSpacing.lg,
+                WeekendSpacing.md,
+              ),
               child: Row(
                 children: [
                   Expanded(
@@ -243,10 +251,7 @@ class WeekendPersistentBottomSheet extends StatelessWidget {
               ),
             ),
           Expanded(
-            child: SingleChildScrollView(
-              padding: padding,
-              child: child,
-            ),
+            child: SingleChildScrollView(padding: padding, child: child),
           ),
         ],
       ),

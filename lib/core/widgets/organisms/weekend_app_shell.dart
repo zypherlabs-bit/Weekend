@@ -27,11 +27,7 @@ class _WeekendAppShellState extends State<WeekendAppShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: SafeArea(
-        top: true,
-        bottom: false,
-        child: widget.child,
-      ),
+      body: SafeArea(top: true, bottom: false, child: widget.child),
       bottomNavigationBar: widget.showBottomNav
           ? WeekendBottomNavigation(
               currentIndex: widget.currentIndex,
@@ -67,9 +63,7 @@ class WeekendBottomNavigation extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surface.withValues(alpha: 0.9),
         border: Border(
-          top: BorderSide(
-            color: scheme.outlineVariant.withValues(alpha: 0.3),
-          ),
+          top: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.3)),
         ),
         boxShadow: [
           BoxShadow(
@@ -173,7 +167,9 @@ class _NavItem extends StatelessWidget {
                   children: [
                     Icon(
                       isActive ? activeIcon : icon,
-                      color: isActive ? scheme.primary : scheme.onSurfaceVariant.withValues(alpha: 0.6),
+                      color: isActive
+                          ? scheme.primary
+                          : scheme.onSurfaceVariant.withValues(alpha: 0.6),
                       size: 26,
                     ),
                     if (badgeCount > 0)
@@ -186,7 +182,10 @@ class _NavItem extends StatelessWidget {
                             color: scheme.error,
                             shape: BoxShape.circle,
                           ),
-                          constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                          constraints: const BoxConstraints(
+                            minWidth: 16,
+                            minHeight: 16,
+                          ),
                           child: Text(
                             badgeCount > 99 ? '99+' : badgeCount.toString(),
                             style: const TextStyle(
@@ -204,7 +203,9 @@ class _NavItem extends StatelessWidget {
                 Text(
                   label,
                   style: theme.textTheme.labelSmall?.copyWith(
-                    color: isActive ? scheme.primary : scheme.onSurfaceVariant.withValues(alpha: 0.6),
+                    color: isActive
+                        ? scheme.primary
+                        : scheme.onSurfaceVariant.withValues(alpha: 0.6),
                     fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
@@ -239,7 +240,8 @@ class WeekendTopAppBar extends StatelessWidget implements PreferredSizeWidget {
   });
 
   @override
-  Size get preferredSize => Size.fromHeight(kToolbarHeight + (bottom?.preferredSize.height ?? 0));
+  Size get preferredSize =>
+      Size.fromHeight(kToolbarHeight + (bottom?.preferredSize.height ?? 0));
 
   @override
   Widget build(BuildContext context) {

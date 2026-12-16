@@ -13,17 +13,17 @@ import 'app_typography.dart';
 class WeekendTheme {
   /// Builds the light [ThemeData].
   static ThemeData light() => _build(
-        brightness: Brightness.light,
-        scheme: AppColors.lightScheme,
-        background: AppColors.lightBackgroundColor,
-      );
+    brightness: Brightness.light,
+    scheme: AppColors.lightScheme,
+    background: AppColors.lightBackgroundColor,
+  );
 
   /// Builds the dark [ThemeData].
   static ThemeData dark() => _build(
-        brightness: Brightness.dark,
-        scheme: AppColors.darkScheme,
-        background: AppColors.darkBackgroundColor,
-      );
+    brightness: Brightness.dark,
+    scheme: AppColors.darkScheme,
+    background: AppColors.darkBackgroundColor,
+  );
 
   static ThemeData _build({
     required Brightness brightness,
@@ -140,9 +140,7 @@ class WeekendTheme {
             fontWeight: FontWeight.w700,
             letterSpacing: 0.1,
           ),
-          shape: RoundedRectangleBorder(
-            borderRadius: WeekendRadius.mdRadius,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: WeekendRadius.mdRadius),
           elevation: 0,
         ),
       ),
@@ -155,9 +153,7 @@ class WeekendTheme {
             fontWeight: FontWeight.w700,
             letterSpacing: 0.1,
           ),
-          shape: RoundedRectangleBorder(
-            borderRadius: WeekendRadius.mdRadius,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: WeekendRadius.mdRadius),
           elevation: 0,
         ),
       ),
@@ -169,9 +165,7 @@ class WeekendTheme {
           textStyle: textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w600,
           ),
-          shape: RoundedRectangleBorder(
-            borderRadius: WeekendRadius.mdRadius,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: WeekendRadius.mdRadius),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -180,9 +174,7 @@ class WeekendTheme {
           textStyle: textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w600,
           ),
-          shape: RoundedRectangleBorder(
-            borderRadius: WeekendRadius.smRadius,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: WeekendRadius.smRadius),
         ),
       ),
       snackBarTheme: SnackBarThemeData(

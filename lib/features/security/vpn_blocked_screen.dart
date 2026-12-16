@@ -347,9 +347,8 @@ class _VpnIllustration extends StatelessWidget {
                   end: Alignment.bottomRight,
                   colors: [
                     accent.withValues(alpha: 0.92),
-                    (isDark ? AppColors.violet : AppColors.violetDeep).withValues(
-                      alpha: 0.92,
-                    ),
+                    (isDark ? AppColors.violet : AppColors.violetDeep)
+                        .withValues(alpha: 0.92),
                   ],
                 ),
                 boxShadow: [

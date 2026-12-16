@@ -91,9 +91,12 @@ class MatchRepository {
           lastMessage: row['last_message_text'] as String? ?? '',
           // An absent last message means "no messages yet" — reporting it as
           // "Just now" invented an activity timestamp that never happened.
+          // A single malformed timestamp from the server must not throw and
+          // discard the whole matches list. Fall back to a neutral label rather
+          // than inventing a relative time.
           lastMessageTime: lastMessageAt == null
               ? 'No messages yet'
-              : _formatRelativeTime(DateTime.parse(lastMessageAt)),
+              : _formatRelativeTimeOrUnknown(lastMessageAt),
           unreadCount: row['unread_count'] as int? ?? 0,
           sharedInterests: shared,
           conversationId: row['conversation_id'] as String? ?? '',
@@ -278,6 +281,16 @@ class MatchRepository {
     } catch (_) {
       return 0;
     }
+  }
+
+  /// Formats a server timestamp without ever throwing on bad data.
+  ///
+  /// `DateTime.parse` throws on malformed input; inside the row-mapping loop
+  /// that would fail the entire `fetchMatches` call for every match. A neutral
+  /// label is truthful when the timestamp cannot be interpreted.
+  String _formatRelativeTimeOrUnknown(String raw) {
+    final parsed = DateTime.tryParse(raw);
+    return parsed == null ? 'Message sent' : _formatRelativeTime(parsed);
   }
 
   String _formatRelativeTime(DateTime time) {

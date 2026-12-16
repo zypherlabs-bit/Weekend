@@ -1,0 +1,39 @@
+Weekend
+Make Every Weekend Brighter.
+
+Meet people nearby who actually want the same thing you do.
+
+Weekend is a free dating and social discovery app for Android. Tell us what
+you enjoy and who you want to meet, and Weekend shows you people nearby who
+share it — no endless scrolling, no paywall on the first swipe.
+
+HOW IT WORKS
+Create a profile, add your interests and turn on location. Weekend then shows
+nearby profiles you can like or pass on. When two people like each other, it
+is a match and the chat opens.
+
+WHAT IS FREE
+Creating an account, building a profile, liking, passing, matching and
+chatting are all free. Weekend does not charge to match or to message.
+
+FEATURES
+• Nearby discovery with a distance filter you control
+• Filters for age, distance, relationship intent and shared interests
+• Real chat — messages to your matches in real time
+• Weekend Plans — create or join plans for things to do locally
+• Photo verification — submit a selfie and earn a verification badge
+• Safety Centre — block or report anyone, from a profile or a chat
+• Passkeys and two-factor authentication
+• Biometric app lock on supported devices
+• Open source — the app is on GitHub under the MIT licence
+
+PRIVACY AND SAFETY
+Weekend is for adults 18 and over. Your exact coordinates are never shown to
+other people: distance is calculated on our servers and shown rounded, and
+only an approximate location leaves your phone. Your photos are private until
+you post them. Block and report are one tap away from every profile and chat.
+
+Delete your account any time in Settings, or request deletion through our
+public account-deletion page.
+
+Weekend is free and open source.

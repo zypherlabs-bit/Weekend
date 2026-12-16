@@ -1,0 +1,47 @@
+Weekend — Play Store metadata (2.10.1+25)
+==========================================
+
+App name:            Weekend — Dating & Matchmaking   (30 chars, fits exactly)
+Package name:        com.zypherlabs.weekend
+Version name:        2.10.1
+Version code:        25
+Default language:    English (US)
+Category:            Dating
+Tags:                Dating, Relationships, Social Networking
+App type:            App (not a game)
+Price:               Free
+Target audience:     Adults 18+; not made for children
+
+Privacy policy URL:  https://zypherlabs-bit.github.io/Weekend/pages/privacy.html
+Account deletion URL:https://zypherlabs-bit.github.io/Weekend/pages/delete-account.html
+Terms of Service:    https://zypherlabs-bit.github.io/Weekend/pages/terms.html
+Dating safety:       https://zypherlabs-bit.github.io/Weekend/pages/dating-safety.html
+Child safety:        https://zypherlabs-bit.github.io/Weekend/pages/child-safety.html
+Community rules:     https://zypherlabs-bit.github.io/Weekend/pages/community-guidelines.html
+
+Support email:       OWNER ACTION — must be a real, monitored mailbox.
+                     Docs currently reference support@weekend.app / privacy@
+                     weekend.app / safety@weekend.app, all on a PARKED domain
+                     and UNVERIFIED. Do not enter a placeholder in Play Console.
+
+Support website:     https://github.com/zypherlabs-bit/Weekend (verified repo)
+
+Short description:   see SHORT_DESCRIPTION.txt
+Full description:    see FULL_DESCRIPTION.txt
+Release notes:       see RELEASE_NOTES.txt
+
+Artwork:             assets/app-icon-512.png (512x512)
+                     assets/feature-graphic-1024x500.png (1024x500)
+Phone screenshots:   OWNER ACTION — see SCREENSHOTS_OWNER_ACTION.md.
+                     None were fabricated or copied from stale captures.
+
+Artifacts:           Weekend-v2.10.1-release.apk  (manual install / QA)
+                     Weekend-v2.10.1-release.aab  (upload this to Play)
+Checksums:           SHA256SUMS.txt
+
+Declaration reminders (owner to complete in Play Console):
+- Data safety: use DATA_SAFETY_WORKSHEET.md; do not invent declarations.
+- Content rating: dating app with user-generated content; expect Mature 17+.
+- Child Safety Standards self-certification is required for dating apps.
+- App access: provide working reviewer credentials (APP_ACCESS_INSTRUCTIONS.md).
+- Ads / AI: confirm disclosures for the ads backend and Gemini edge functions.

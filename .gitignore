@@ -89,3 +89,9 @@ docs/readme/_preview.html
 .opencode/*.local.json
 
 apk_analysis/
+
+# Closed-testing release binaries are generated build outputs, not source.
+# The APK exceeds GitHub's 100 MB single-file limit, so neither artifact can
+# be committed; SHA256SUMS.txt and all submission metadata are committed.
+/play_store_submission/*.apk
+/play_store_submission/*.aab

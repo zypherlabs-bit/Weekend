@@ -1,0 +1,11 @@
+Weekend 2.10.1 (version code 25) — closed-testing candidate
+
+• Fresh signed release build for closed testing against the live backend.
+• Verified privacy, terms, account-deletion and safety pages are now reachable
+  from Settings inside the app.
+• Hardened match history: a malformed server timestamp no longer hides all
+  matches.
+• Security and release-gate remediation from the master audit.
+
+No advertising or analytics SDK was added. This build is for closed testing
+only; it is not a public production release.

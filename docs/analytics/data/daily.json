@@ -2,13 +2,13 @@
   "schema_version": 1,
   "timezone": "UTC",
   "tracking_started": "2026-09-23",
-  "generated_at": "2026-12-18T03:56:34Z",
+  "generated_at": "2026-12-19T03:52:21Z",
   "apk": {
-    "live_downloads": 222,
+    "live_downloads": 225,
     "archived_downloads": 3,
-    "total_downloads": 225,
+    "total_downloads": 228,
     "asset_counts": {
-      "app-release.apk": 97,
+      "app-release.apk": 100,
       "Weekend-v2.9.3-release.apk": 4,
       "Weekend-v2.9.2-release.apk": 3,
       "Weekend-v2.9.1-release.apk": 10,
@@ -33,7 +33,7 @@
     "version": "2.10.0",
     "published_at": "2026-12-08T18:30:59Z",
     "apk_asset": "app-release.apk",
-    "apk_downloads": 8,
+    "apk_downloads": 11,
     "sha256": null
   },
   "days": [
@@ -939,8 +939,8 @@
     },
     {
       "date": "2026-12-17",
-      "repository_views": null,
-      "repository_unique_visitors": null,
+      "repository_views": 0,
+      "repository_unique_visitors": 0,
       "repository_clones": null,
       "repository_unique_cloners": null,
       "apk_downloads_daily": 0,
@@ -954,11 +954,20 @@
       "repository_unique_cloners": null,
       "apk_downloads_daily": 5,
       "apk_downloads_cumulative": 225
+    },
+    {
+      "date": "2026-12-19",
+      "repository_views": null,
+      "repository_unique_visitors": null,
+      "repository_clones": null,
+      "repository_unique_cloners": null,
+      "apk_downloads_daily": 3,
+      "apk_downloads_cumulative": 228
     }
   ],
   "traffic_window_totals": {
-    "views": 59,
-    "unique_visitors": 26
+    "views": 48,
+    "unique_visitors": 21
   },
-  "traffic_fetched_at": "2026-12-18T03:56:33Z"
+  "traffic_fetched_at": "2026-12-19T03:52:20Z"
 }

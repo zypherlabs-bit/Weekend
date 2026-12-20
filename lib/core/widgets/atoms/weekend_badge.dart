@@ -4,14 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radii.dart';
 
 /// Semantic badge type for different use cases.
-enum WeekendBadgeType {
-  verified,
-  online,
-  match,
-  newMessage,
-  spotlight,
-  custom,
-}
+enum WeekendBadgeType { verified, online, match, newMessage, spotlight, custom }
 
 /// Semantic badge for verification, online status, match status, etc.
 class WeekendBadge extends StatelessWidget {
@@ -32,8 +25,10 @@ class WeekendBadge extends StatelessWidget {
     this.backgroundColor,
     this.fontSize = 11,
     this.padding = const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-  }) : assert(type != null || (label != null && icon != null),
-            'Either type or both label and icon must be provided');
+  }) : assert(
+         type != null || (label != null && icon != null),
+         'Either type or both label and icon must be provided',
+       );
 
   const WeekendBadge.verified({
     super.key,
@@ -100,18 +95,20 @@ class WeekendBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final badgeColor = color ??
+    final badgeColor =
+        color ??
         (type == WeekendBadgeType.verified
             ? AppColors.onlineGreen
             : type == WeekendBadgeType.online
-                ? AppColors.onlineGreen
-                : type == WeekendBadgeType.match
-                    ? AppColors.sunsetCoral
-                    : type == WeekendBadgeType.spotlight
-                        ? AppColors.goldenPeach
-                        : theme.colorScheme.primary);
+            ? AppColors.onlineGreen
+            : type == WeekendBadgeType.match
+            ? AppColors.sunsetCoral
+            : type == WeekendBadgeType.spotlight
+            ? AppColors.goldenPeach
+            : theme.colorScheme.primary);
 
-    final bgColor = backgroundColor ??
+    final bgColor =
+        backgroundColor ??
         (type == WeekendBadgeType.newMessage
             ? AppColors.sunsetCoral
             : badgeColor.withValues(alpha: 0.16));
@@ -138,7 +135,9 @@ class WeekendBadge extends StatelessWidget {
             Text(
               label!,
               style: TextStyle(
-                color: type == WeekendBadgeType.newMessage ? Colors.white : badgeColor,
+                color: type == WeekendBadgeType.newMessage
+                    ? Colors.white
+                    : badgeColor,
                 fontSize: fontSize,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.2,

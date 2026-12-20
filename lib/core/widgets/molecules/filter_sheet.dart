@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../models/models.dart';
-import '../atoms/weekend_button.dart'
-    show WeekendButton, WeekendButtonVariant;
+import '../atoms/weekend_button.dart' show WeekendButton, WeekendButtonVariant;
 import '../atoms/weekend_chip.dart';
 import '../../../core/theme/app_radii.dart';
 
@@ -137,7 +136,9 @@ class _FilterSheetState extends State<FilterSheet> {
                   ),
                   Text(
                     '${_ageRange.start.round()} - ${_ageRange.end.round()} years',
-                    style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 24),
 
@@ -180,7 +181,12 @@ class _FilterSheetState extends State<FilterSheet> {
                   _buildSectionTitle('Genders', theme),
                   const SizedBox(height: 12),
                   _buildChipGroup(
-                    options: ['Man', 'Woman', 'Non-binary', 'Prefer not to say'],
+                    options: [
+                      'Man',
+                      'Woman',
+                      'Non-binary',
+                      'Prefer not to say',
+                    ],
                     selected: _selectedGenders,
                     onChanged: (value) => setState(() {
                       if (_selectedGenders.contains(value)) {
@@ -196,7 +202,12 @@ class _FilterSheetState extends State<FilterSheet> {
                   _buildSectionTitle('Interested In', theme),
                   const SizedBox(height: 12),
                   _buildChipGroup(
-                    options: ['Man', 'Woman', 'Non-binary', 'Prefer not to say'],
+                    options: [
+                      'Man',
+                      'Woman',
+                      'Non-binary',
+                      'Prefer not to say',
+                    ],
                     selected: _selectedInterestedIn,
                     onChanged: (value) => setState(() {
                       if (_selectedInterestedIn.contains(value)) {
@@ -212,7 +223,12 @@ class _FilterSheetState extends State<FilterSheet> {
                   _buildSectionTitle('Relationship Intent', theme),
                   const SizedBox(height: 12),
                   _buildChipGroup(
-                    options: ['Dating', 'Long-term relationship', 'New people & Friendships', 'Dating & Weekend Plans'],
+                    options: [
+                      'Dating',
+                      'Long-term relationship',
+                      'New people & Friendships',
+                      'Dating & Weekend Plans',
+                    ],
                     selected: _selectedRelationshipIntents,
                     onChanged: (value) => setState(() {
                       if (_selectedRelationshipIntents.contains(value)) {
@@ -314,7 +330,8 @@ class _FilterSheetState extends State<FilterSheet> {
       runSpacing: 8,
       children: options.map((option) {
         final isSelected = selected.contains(option);
-        final disabled = maxSelected != null &&
+        final disabled =
+            maxSelected != null &&
             selected.length >= maxSelected &&
             !isSelected;
 
@@ -330,25 +347,50 @@ class _FilterSheetState extends State<FilterSheet> {
   Widget _buildLifestyleChips() {
     return Column(
       children: [
-        _buildSingleChoiceRow('Smoking', ['Never', 'Social', 'Regular', 'Former', 'Prefer not to say'],
-            _selectedSmoking, (v) => setState(() => _selectedSmoking = v)),
+        _buildSingleChoiceRow(
+          'Smoking',
+          ['Never', 'Social', 'Regular', 'Former', 'Prefer not to say'],
+          _selectedSmoking,
+          (v) => setState(() => _selectedSmoking = v),
+        ),
         const SizedBox(height: 12),
-        _buildSingleChoiceRow('Drinking', ['Never', 'Socially', 'Regularly', 'Prefer not to say'],
-            _selectedDrinking, (v) => setState(() => _selectedDrinking = v)),
+        _buildSingleChoiceRow(
+          'Drinking',
+          ['Never', 'Socially', 'Regularly', 'Prefer not to say'],
+          _selectedDrinking,
+          (v) => setState(() => _selectedDrinking = v),
+        ),
         const SizedBox(height: 12),
-        _buildSingleChoiceRow('Exercise', ['Often', 'Sometimes', 'Rarely', 'Prefer not to say'],
-            _selectedExercise, (v) => setState(() => _selectedExercise = v)),
+        _buildSingleChoiceRow(
+          'Exercise',
+          ['Often', 'Sometimes', 'Rarely', 'Prefer not to say'],
+          _selectedExercise,
+          (v) => setState(() => _selectedExercise = v),
+        ),
         const SizedBox(height: 12),
-        _buildSingleChoiceRow('Pets', ['Dog', 'Cat', 'Bird', 'Fish', 'No pets', 'Prefer not to say'],
-            _selectedPets, (v) => setState(() => _selectedPets = v)),
+        _buildSingleChoiceRow(
+          'Pets',
+          ['Dog', 'Cat', 'Bird', 'Fish', 'No pets', 'Prefer not to say'],
+          _selectedPets,
+          (v) => setState(() => _selectedPets = v),
+        ),
         const SizedBox(height: 12),
-        _buildSingleChoiceRow('Children', ['No', 'Yes', 'Prefer not to say'],
-            _selectedChildren, (v) => setState(() => _selectedChildren = v)),
+        _buildSingleChoiceRow(
+          'Children',
+          ['No', 'Yes', 'Prefer not to say'],
+          _selectedChildren,
+          (v) => setState(() => _selectedChildren = v),
+        ),
       ],
     );
   }
 
-  Widget _buildSingleChoiceRow(String title, List<String> options, String? selected, ValueChanged<String> onChanged) {
+  Widget _buildSingleChoiceRow(
+    String title,
+    List<String> options,
+    String? selected,
+    ValueChanged<String> onChanged,
+  ) {
     final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -380,7 +422,9 @@ class _FilterSheetState extends State<FilterSheet> {
   void _applyFilters() {
     _filters = _filters.copyWith(
       maxDistanceKm: _distance,
-      searchCity: _cityController.text.trim().isEmpty ? null : _cityController.text.trim(),
+      searchCity: _cityController.text.trim().isEmpty
+          ? null
+          : _cityController.text.trim(),
       genders: _selectedGenders.toList(),
       interestedIn: _selectedInterestedIn.toList(),
       ageMin: _ageRange.start.round(),
@@ -419,17 +463,52 @@ class _FilterSheetState extends State<FilterSheet> {
   }
 
   List<String> _allInterests() => [
-        'Coffee', 'Music', 'Travel', 'Hiking', 'Movies', 'Gaming', 'Art',
-        'Sports', 'Fitness', 'Food', 'Cooking', 'Reading', 'Photography',
-        'Dancing', 'Yoga', 'Running', 'Cycling', 'Swimming', 'Books',
-        'Podcasts', 'Technology', 'Science', 'History', 'Nature',
-      ];
+    'Coffee',
+    'Music',
+    'Travel',
+    'Hiking',
+    'Movies',
+    'Gaming',
+    'Art',
+    'Sports',
+    'Fitness',
+    'Food',
+    'Cooking',
+    'Reading',
+    'Photography',
+    'Dancing',
+    'Yoga',
+    'Running',
+    'Cycling',
+    'Swimming',
+    'Books',
+    'Podcasts',
+    'Technology',
+    'Science',
+    'History',
+    'Nature',
+  ];
 
   List<String> _allLanguages() => [
-        'English', 'Spanish', 'French', 'German', 'Italian', 'Portuguese',
-        'Chinese', 'Japanese', 'Korean', 'Hindi', 'Arabic', 'Russian',
-        'Dutch', 'Swedish', 'Norwegian', 'Danish', 'Finnish', 'Polish',
-      ];
+    'English',
+    'Spanish',
+    'French',
+    'German',
+    'Italian',
+    'Portuguese',
+    'Chinese',
+    'Japanese',
+    'Korean',
+    'Hindi',
+    'Arabic',
+    'Russian',
+    'Dutch',
+    'Swedish',
+    'Norwegian',
+    'Danish',
+    'Finnish',
+    'Polish',
+  ];
 }
 
 /// Shows the filter sheet as a modal bottom sheet.

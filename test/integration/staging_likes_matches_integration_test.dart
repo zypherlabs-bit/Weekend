@@ -41,8 +41,10 @@ void main() {
 
   stagingTest('LIKES-01 A likes B and the like is recorded', () async {
     await signInAs('A');
-    final outcome = await MatchRepository()
-        .recordLike(currentUserId, StagingRuntime.id('B'));
+    final outcome = await MatchRepository().recordLike(
+      currentUserId,
+      StagingRuntime.id('B'),
+    );
     expect(outcome, isNot(LikeOutcome.failed));
     evidence('Likes & matching', 'LIKES-01', 'A->B outcome=$outcome');
   });
@@ -50,18 +52,25 @@ void main() {
   stagingTest('LIKES-02 B sees the incoming like from A', () async {
     await signInAs('B');
     final received = await MatchRepository().fetchReceivedLikes();
-    expect(received.map((like) => like.profile.id), contains(StagingRuntime.id('A')));
+    expect(
+      received.map((like) => like.profile.id),
+      contains(StagingRuntime.id('A')),
+    );
     evidence('Likes & matching', 'LIKES-02', 'B sees inbound like from A');
   });
 
   stagingTest('LIKES-03 mutual like creates a match visible to both', () async {
     await signInAs('B');
-    final outcome = await MatchRepository()
-        .recordLike(currentUserId, StagingRuntime.id('A'));
+    final outcome = await MatchRepository().recordLike(
+      currentUserId,
+      StagingRuntime.id('A'),
+    );
     expect(outcome, equals(LikeOutcome.matched));
 
     final bMatches = await MatchRepository().fetchMatches(currentUserId);
-    final bMatch = bMatches.firstWhere((m) => m.user.id == StagingRuntime.id('A'));
+    final bMatch = bMatches.firstWhere(
+      (m) => m.user.id == StagingRuntime.id('A'),
+    );
     _matchId = bMatch.id;
     expect(_matchId, isNotNull);
     expect(bMatch.conversationId, isNotEmpty);
@@ -70,20 +79,30 @@ void main() {
     await signInAs('A');
     final aMatches = await MatchRepository().fetchMatches(currentUserId);
     expect(aMatches.map((m) => m.id), contains(_matchId));
-    evidence('Likes & matching', 'LIKES-03', 'matchId=$_matchId visible to both');
+    evidence(
+      'Likes & matching',
+      'LIKES-03',
+      'matchId=$_matchId visible to both',
+    );
   });
 
   stagingTest('LIKES-04 duplicate like is absorbed, not duplicated', () async {
     await signInAs('A');
-    final outcome = await MatchRepository()
-        .recordLike(currentUserId, StagingRuntime.id('B'));
+    final outcome = await MatchRepository().recordLike(
+      currentUserId,
+      StagingRuntime.id('B'),
+    );
     expect(outcome, isNot(LikeOutcome.failed));
     final matches = await MatchRepository().fetchMatches(currentUserId);
     expect(
       matches.where((m) => m.user.id == StagingRuntime.id('B')).length,
       equals(1),
     );
-    evidence('Likes & matching', 'LIKES-04', 'duplicate like did not multiply match');
+    evidence(
+      'Likes & matching',
+      'LIKES-04',
+      'duplicate like did not multiply match',
+    );
   });
 
   stagingTest('LIKES-05 unmatch removes the match for both parties', () async {
@@ -97,7 +116,10 @@ void main() {
     await signInAs('B');
     final bMatches = await MatchRepository().fetchMatches(currentUserId);
     expect(bMatches.map((m) => m.id), isNot(contains(_matchId)));
-    evidence('Likes & matching', 'LIKES-05', 'unmatch removed match for A and B');
+    evidence(
+      'Likes & matching',
+      'LIKES-05',
+      'unmatch removed match for A and B',
+    );
   });
 }
-

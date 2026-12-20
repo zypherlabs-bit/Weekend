@@ -25,7 +25,8 @@ class WeekendSectionHeader extends StatelessWidget {
       children: [
         Text(
           title,
-          style: titleStyle ??
+          style:
+              titleStyle ??
               theme.textTheme.titleMedium?.copyWith(
                 color: theme.colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
@@ -63,10 +64,7 @@ class WeekendSection extends StatelessWidget {
       children: [
         WeekendSectionHeader(title: title, action: action),
         const SizedBox(height: WeekendSpacing.sm),
-        Padding(
-          padding: padding ?? EdgeInsets.zero,
-          child: child,
-        ),
+        Padding(padding: padding ?? EdgeInsets.zero, child: child),
       ],
     );
   }
@@ -114,7 +112,8 @@ class WeekendDetailRow extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: labelStyle ??
+                  style:
+                      labelStyle ??
                       TextStyle(
                         color: theme.colorScheme.onSurfaceVariant.withValues(
                           alpha: 0.7,
@@ -125,7 +124,8 @@ class WeekendDetailRow extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: valueStyle ??
+                  style:
+                      valueStyle ??
                       TextStyle(
                         color: theme.colorScheme.onSurface,
                         fontSize: 14,

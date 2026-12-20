@@ -7,6 +7,65 @@ import '../services/passkey_service.dart';
 // opt-in is granted once here rather than at every call site.
 // ignore_for_file: experimental_member_use
 
+/// Outcome of a server-side account-deletion call.
+///
+/// [reference] is the opaque public reference from the deletion lifecycle
+/// (migration 047) when the backend created one; it is null on older
+/// deployments that predate the lifecycle records. [status] is the safe
+/// lifecycle state (`completed`, `failed`, ...) or the backend's reason code.
+class AccountDeletionResult {
+  final bool success;
+  final String? reference;
+  final String? status;
+  final String? message;
+
+  const AccountDeletionResult({
+    required this.success,
+    this.reference,
+    this.status,
+    this.message,
+  });
+
+  const AccountDeletionResult.failure(
+    String this.message,
+    this.reference,
+    this.status,
+  ) : success = false;
+
+  /// Parse an Edge Function JSON body. Used for both `2xx` responses returned
+  /// in `response.data` and error bodies carried by `FunctionException`.
+  static AccountDeletionResult fromBody(Map<dynamic, dynamic> body) {
+    final reference = body['reference']?.toString();
+    final status = body['status']?.toString();
+    final message = (body['error'] ?? body['message'])?.toString();
+    return AccountDeletionResult(
+      success: body['success'] == true || status == 'completed',
+      reference: (reference == null || reference == 'null') ? null : reference,
+      status: (status == null || status == 'null') ? null : status,
+      message: message,
+    );
+  }
+
+  @override
+  String toString() =>
+      'AccountDeletionResult(success: $success, status: $status, '
+      'reference: $reference)';
+}
+
+/// Thrown by [AuthRepository.deleteAccount] so existing callers that expect a
+/// failure to throw keep working - now without losing the lifecycle
+/// reference/status that explains where the deletion stopped.
+class AccountDeletionException implements Exception {
+  final String message;
+  final String? reference;
+  final String? status;
+
+  const AccountDeletionException(this.message, {this.reference, this.status});
+
+  @override
+  String toString() => message;
+}
+
 /// Data source for authentication, sessions and Supabase MFA (TOTP 2FA).
 ///
 /// 2FA uses Supabase Auth's native MFA implementation:
@@ -142,28 +201,99 @@ class AuthRepository {
   /// person at the keyboard owns the account. It previously read `password`
   /// from the body and never verified it.
   ///
-  /// Returns `true` when the backend confirms deletion. Throws on failure so
-  /// the UI can surface the real backend error instead of a fake success.
-  Future<bool> deleteAccount({
+  /// Full-result variant used by the provider/UI so a failure still carries
+  /// the lifecycle reference and safe status for display and support.
+  ///
+  /// Server failures are returned, not thrown: Supabase's functions client
+  /// throws a [FunctionException] for non-2xx responses whose body carries
+  /// the reference/status, and discarding that body (the previous behaviour)
+  /// left the user with an opaque exception string.
+  Future<AccountDeletionResult> deleteAccountWithResult({
     required String password,
     String reason = 'user_request',
   }) async {
     final client = _client;
-    if (client == null) return false;
+    if (client == null) {
+      return const AccountDeletionResult.failure(
+        'Account deletion is unavailable without a backend connection.',
+        null,
+        null,
+      );
+    }
     final session = client.auth.currentSession;
     final userId = client.auth.currentUser?.id;
-    if (session == null || userId == null) return false;
-    final response = await client.functions.invoke(
-      'account-deletion',
-      body: {'userId': userId, 'reason': reason, 'password': password},
-    );
-    final data = response.data;
-    if (data is Map<String, dynamic>) {
-      if (data['success'] == true) return true;
-      final error = data['error']?.toString() ?? 'Account deletion failed.';
-      throw Exception(error);
+    if (session == null || userId == null) {
+      return const AccountDeletionResult.failure(
+        'Please sign in again before deleting your account.',
+        null,
+        null,
+      );
     }
-    return response.status == 200;
+    try {
+      final response = await client.functions.invoke(
+        'account-deletion',
+        body: {'userId': userId, 'reason': reason, 'password': password},
+      );
+      final data = response.data;
+      if (data is Map) {
+        final parsed = AccountDeletionResult.fromBody(data);
+        if (parsed.success || response.status == 200) {
+          return AccountDeletionResult(
+            success: true,
+            reference: parsed.reference,
+            status: parsed.status ?? 'completed',
+            message: parsed.message,
+          );
+        }
+        return AccountDeletionResult.failure(
+          parsed.message ?? 'Account deletion failed.',
+          parsed.reference,
+          parsed.status,
+        );
+      }
+      return AccountDeletionResult(
+        success: response.status == 200,
+        status: response.status == 200 ? 'completed' : null,
+        message: response.status == 200 ? null : 'Account deletion failed.',
+      );
+    } on FunctionException catch (e) {
+      final details = e.details;
+      if (details is Map) {
+        final parsed = AccountDeletionResult.fromBody(details);
+        return AccountDeletionResult.failure(
+          parsed.message ?? 'Account deletion failed. Please try again.',
+          parsed.reference,
+          parsed.status,
+        );
+      }
+      return AccountDeletionResult.failure(
+        'Account deletion failed (HTTP ${e.status}). Please try again.',
+        null,
+        null,
+      );
+    }
+  }
+
+  /// Returns `true` when the backend confirms deletion.
+  ///
+  /// Throws [AccountDeletionException] on failure so the UI can surface the
+  /// real backend error (with its lifecycle reference) instead of a fake
+  /// success. Kept for existing callers/tests; the provider uses
+  /// [deleteAccountWithResult] directly.
+  Future<bool> deleteAccount({
+    required String password,
+    String reason = 'user_request',
+  }) async {
+    final result = await deleteAccountWithResult(
+      password: password,
+      reason: reason,
+    );
+    if (result.success) return true;
+    throw AccountDeletionException(
+      result.message ?? 'Account deletion failed.',
+      reference: result.reference,
+      status: result.status,
+    );
   }
 
   // ---------------------------------------------------------------- MFA/2FA

@@ -7,3 +7,9 @@
 
 [local]
 project_id = "weekend-local"
+
+[functions.account-deletion-web]
+verify_jwt = false
+
+[functions.account-deletion]
+verify_jwt = true

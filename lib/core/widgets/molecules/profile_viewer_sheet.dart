@@ -39,7 +39,10 @@ class _ProfileViewerSheetState extends State<ProfileViewerSheet> {
   @override
   void initState() {
     super.initState();
-    _currentIndex = widget.initialIndex.clamp(0, widget.profile.photos.length - 1);
+    _currentIndex = widget.initialIndex.clamp(
+      0,
+      widget.profile.photos.length - 1,
+    );
     _pageController = PageController(initialPage: _currentIndex);
   }
 
@@ -89,7 +92,8 @@ class _ProfileViewerSheetState extends State<ProfileViewerSheet> {
                       PageView.builder(
                         controller: _pageController,
                         itemCount: photos.length,
-                        onPageChanged: (index) => setState(() => _currentIndex = index),
+                        onPageChanged: (index) =>
+                            setState(() => _currentIndex = index),
                         itemBuilder: (context, index) {
                           final url = photos[index];
                           return CachedNetworkImage(
@@ -99,7 +103,9 @@ class _ProfileViewerSheetState extends State<ProfileViewerSheet> {
                             height: double.infinity,
                             placeholder: (context, url) => Container(
                               color: scheme.surfaceContainerHighest,
-                              child: const Center(child: CircularProgressIndicator()),
+                              child: const Center(
+                                child: CircularProgressIndicator(),
+                              ),
                             ),
                             errorWidget: (context, url, error) => Container(
                               color: scheme.surfaceContainerHighest,
@@ -116,7 +122,10 @@ class _ProfileViewerSheetState extends State<ProfileViewerSheet> {
                           right: 0,
                           child: Center(
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.5),
                                 borderRadius: WeekendRadius.pillRadius,
@@ -143,8 +152,10 @@ class _ProfileViewerSheetState extends State<ProfileViewerSheet> {
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
                   children: [
                     _buildHeader(theme, scheme),
-                    if (widget.profile.bio.isNotEmpty) _buildSection('About', widget.profile.bio, theme),
-                    if (widget.profile.interests.isNotEmpty) _buildInterests(theme),
+                    if (widget.profile.bio.isNotEmpty)
+                      _buildSection('About', widget.profile.bio, theme),
+                    if (widget.profile.interests.isNotEmpty)
+                      _buildInterests(theme),
                     if (widget.profile.prompts.isNotEmpty) _buildPrompts(theme),
                     _buildAboutThem(theme),
                     _buildTrustSection(theme),
@@ -194,17 +205,16 @@ class _ProfileViewerSheetState extends State<ProfileViewerSheet> {
             ],
           ],
         ),
-        if (widget.profile.city.isNotEmpty || widget.profile.distanceDisplay.isNotEmpty) ...[
+        if (widget.profile.city.isNotEmpty ||
+            widget.profile.distanceDisplay.isNotEmpty) ...[
           const SizedBox(height: 8),
           Text(
             [
               if (widget.profile.city.isNotEmpty) widget.profile.city,
-              if (widget.profile.distanceDisplay.isNotEmpty) widget.profile.distanceDisplay,
+              if (widget.profile.distanceDisplay.isNotEmpty)
+                widget.profile.distanceDisplay,
             ].join('  ·  '),
-            style: TextStyle(
-              color: scheme.onSurfaceVariant,
-              fontSize: 14,
-            ),
+            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 14),
           ),
         ],
       ],
@@ -255,10 +265,12 @@ class _ProfileViewerSheetState extends State<ProfileViewerSheet> {
             spacing: 8,
             runSpacing: 8,
             children: widget.profile.interests
-                .map((interest) => WeekendChip(
-                      label: interest,
-                      icon: _interestIcon(interest),
-                    ))
+                .map(
+                  (interest) => WeekendChip(
+                    label: interest,
+                    icon: _interestIcon(interest),
+                  ),
+                )
                 .toList(),
           ),
         ],
@@ -315,23 +327,68 @@ class _ProfileViewerSheetState extends State<ProfileViewerSheet> {
           ),
           const SizedBox(height: 12),
           if (profile.occupation.isNotEmpty)
-            _DetailRow(icon: Icons.work_rounded, label: 'Occupation', value: profile.occupation, theme: theme),
+            _DetailRow(
+              icon: Icons.work_rounded,
+              label: 'Occupation',
+              value: profile.occupation,
+              theme: theme,
+            ),
           if (profile.education.isNotEmpty)
-            _DetailRow(icon: Icons.school_rounded, label: 'Education', value: profile.education, theme: theme),
+            _DetailRow(
+              icon: Icons.school_rounded,
+              label: 'Education',
+              value: profile.education,
+              theme: theme,
+            ),
           if (profile.heightCm != null)
-            _DetailRow(icon: Icons.height_rounded, label: 'Height', value: '${profile.heightCm} cm', theme: theme),
+            _DetailRow(
+              icon: Icons.height_rounded,
+              label: 'Height',
+              value: '${profile.heightCm} cm',
+              theme: theme,
+            ),
           if (profile.languages.isNotEmpty)
-            _DetailRow(icon: Icons.translate_rounded, label: 'Languages', value: profile.languages.join(', '), theme: theme),
+            _DetailRow(
+              icon: Icons.translate_rounded,
+              label: 'Languages',
+              value: profile.languages.join(', '),
+              theme: theme,
+            ),
           if (profile.smoking != null)
-            _DetailRow(icon: Icons.smoke_free_rounded, label: 'Smoking', value: profile.smoking!, theme: theme),
+            _DetailRow(
+              icon: Icons.smoke_free_rounded,
+              label: 'Smoking',
+              value: profile.smoking!,
+              theme: theme,
+            ),
           if (profile.drinking != null)
-            _DetailRow(icon: Icons.wine_bar_rounded, label: 'Drinking', value: profile.drinking!, theme: theme),
+            _DetailRow(
+              icon: Icons.wine_bar_rounded,
+              label: 'Drinking',
+              value: profile.drinking!,
+              theme: theme,
+            ),
           if (profile.exercise != null)
-            _DetailRow(icon: Icons.fitness_center_rounded, label: 'Exercise', value: profile.exercise!, theme: theme),
+            _DetailRow(
+              icon: Icons.fitness_center_rounded,
+              label: 'Exercise',
+              value: profile.exercise!,
+              theme: theme,
+            ),
           if (profile.pets != null)
-            _DetailRow(icon: Icons.pets_rounded, label: 'Pets', value: profile.pets!, theme: theme),
+            _DetailRow(
+              icon: Icons.pets_rounded,
+              label: 'Pets',
+              value: profile.pets!,
+              theme: theme,
+            ),
           if (profile.children != null)
-            _DetailRow(icon: Icons.child_care_rounded, label: 'Children', value: profile.children!, theme: theme),
+            _DetailRow(
+              icon: Icons.child_care_rounded,
+              label: 'Children',
+              value: profile.children!,
+              theme: theme,
+            ),
         ],
       ),
     );
@@ -358,7 +415,9 @@ class _ProfileViewerSheetState extends State<ProfileViewerSheet> {
                 child: _DetailRow(
                   icon: Icons.shield_rounded,
                   label: 'Verification',
-                  value: profile.isPhotoVerified ? 'Photo verified' : 'Not photo verified',
+                  value: profile.isPhotoVerified
+                      ? 'Photo verified'
+                      : 'Not photo verified',
                   theme: theme,
                 ),
               ),
@@ -390,7 +449,9 @@ class _ProfileViewerSheetState extends State<ProfileViewerSheet> {
               foregroundColor: AppColors.errorRed,
               side: BorderSide(color: AppColors.errorRed),
               padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: WeekendRadius.mdRadius),
+              shape: RoundedRectangleBorder(
+                borderRadius: WeekendRadius.mdRadius,
+              ),
             ),
           ),
         ),
@@ -403,7 +464,9 @@ class _ProfileViewerSheetState extends State<ProfileViewerSheet> {
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.sunsetCoral,
               padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: WeekendRadius.mdRadius),
+              shape: RoundedRectangleBorder(
+                borderRadius: WeekendRadius.mdRadius,
+              ),
             ),
           ),
         ),
@@ -413,16 +476,38 @@ class _ProfileViewerSheetState extends State<ProfileViewerSheet> {
 
   IconData? _interestIcon(String interest) {
     final lower = interest.toLowerCase();
-    if (lower.contains('coffee') || lower.contains('cafe')) return Icons.coffee_rounded;
-    if (lower.contains('music') || lower.contains('concert')) return Icons.music_note_rounded;
-    if (lower.contains('travel') || lower.contains('trip')) return Icons.flight_rounded;
-    if (lower.contains('hiking') || lower.contains('nature')) return Icons.hiking_rounded;
-    if (lower.contains('movie') || lower.contains('film')) return Icons.movie_rounded;
-    if (lower.contains('game') || lower.contains('gaming')) return Icons.videogame_asset_rounded;
-    if (lower.contains('art') || lower.contains('museum')) return Icons.palette_rounded;
-    if (lower.contains('sport') || lower.contains('fitness')) return Icons.fitness_center_rounded;
-    if (lower.contains('food') || lower.contains('cooking') || lower.contains('restaurant')) return Icons.restaurant_rounded;
-    if (lower.contains('book') || lower.contains('reading')) return Icons.book_rounded;
+    if (lower.contains('coffee') || lower.contains('cafe')) {
+      return Icons.coffee_rounded;
+    }
+    if (lower.contains('music') || lower.contains('concert')) {
+      return Icons.music_note_rounded;
+    }
+    if (lower.contains('travel') || lower.contains('trip')) {
+      return Icons.flight_rounded;
+    }
+    if (lower.contains('hiking') || lower.contains('nature')) {
+      return Icons.hiking_rounded;
+    }
+    if (lower.contains('movie') || lower.contains('film')) {
+      return Icons.movie_rounded;
+    }
+    if (lower.contains('game') || lower.contains('gaming')) {
+      return Icons.videogame_asset_rounded;
+    }
+    if (lower.contains('art') || lower.contains('museum')) {
+      return Icons.palette_rounded;
+    }
+    if (lower.contains('sport') || lower.contains('fitness')) {
+      return Icons.fitness_center_rounded;
+    }
+    if (lower.contains('food') ||
+        lower.contains('cooking') ||
+        lower.contains('restaurant')) {
+      return Icons.restaurant_rounded;
+    }
+    if (lower.contains('book') || lower.contains('reading')) {
+      return Icons.book_rounded;
+    }
     if (lower.contains('photo')) return Icons.photo_camera_rounded;
     return null;
   }
@@ -457,7 +542,9 @@ class _DetailRow extends StatelessWidget {
                 Text(
                   label,
                   style: TextStyle(
-                    color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                    color: theme.colorScheme.onSurfaceVariant.withValues(
+                      alpha: 0.7,
+                    ),
                     fontSize: 12,
                   ),
                 ),

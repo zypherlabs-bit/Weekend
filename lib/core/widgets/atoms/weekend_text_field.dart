@@ -106,7 +106,11 @@ class _WeekendPasswordFieldState extends State<WeekendPasswordField> {
       onSubmitted: widget.onSubmitted,
       enabled: widget.enabled,
       suffixIcon: IconButton(
-        icon: Icon(_obscureText ? Icons.visibility_off_rounded : Icons.visibility_rounded),
+        icon: Icon(
+          _obscureText
+              ? Icons.visibility_off_rounded
+              : Icons.visibility_rounded,
+        ),
         onPressed: () => setState(() => _obscureText = !_obscureText),
         tooltip: _obscureText ? 'Show password' : 'Hide password',
       ),

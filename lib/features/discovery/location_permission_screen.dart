@@ -112,7 +112,10 @@ class _LocationPermissionScreenState
                   ),
                   child: Text(
                     _errorMessage!,
-                    style: const TextStyle(color: AppColors.errorRed, fontSize: 13),
+                    style: const TextStyle(
+                      color: AppColors.errorRed,
+                      fontSize: 13,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ),

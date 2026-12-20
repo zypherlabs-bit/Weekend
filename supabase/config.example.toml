@@ -41,3 +41,13 @@ email_confirm = false
 double_confirm = true
 enable_confirmable_sms = false
 confirmable_sms = false
+
+# Edge functions. The public web deletion endpoint must NOT require a caller
+# JWT: it verifies identity itself via password re-authentication performed on
+# the server, and all privileged work uses the service-role key that exists
+# only in the function environment.
+[functions.account-deletion-web]
+verify_jwt = false
+
+[functions.account-deletion]
+verify_jwt = true

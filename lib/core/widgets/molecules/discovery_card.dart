@@ -36,7 +36,9 @@ class DiscoveryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final imageUrl = profile.photos.isNotEmpty ? profile.photos[photoIndex] : null;
+    final imageUrl = profile.photos.isNotEmpty
+        ? profile.photos[photoIndex]
+        : null;
     final hasMultiplePhotos = profile.photos.length > 1;
     final ageDisplay = profile.age > 0 ? profile.age : null;
 
@@ -91,11 +93,7 @@ class DiscoveryCard extends StatelessWidget {
 
             // Top-left: verification badge
             if (profile.isPhotoVerified)
-              Positioned(
-                top: 16,
-                left: 16,
-                child: WeekendBadge.verified(),
-              ),
+              Positioned(top: 16, left: 16, child: WeekendBadge.verified()),
 
             // Top-right: photo indicator
             if (hasMultiplePhotos)
@@ -103,7 +101,10 @@ class DiscoveryCard extends StatelessWidget {
                 top: 16,
                 right: 16,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.45),
                     borderRadius: WeekendRadius.pillRadius,
@@ -143,13 +144,13 @@ class DiscoveryCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (profile.isSpotlit)
-                        WeekendBadge.spotlight(),
+                      if (profile.isSpotlit) WeekendBadge.spotlight(),
                     ],
                   ),
                   const SizedBox(height: 8),
                   // Distance + city line
-                  if (profile.distanceDisplay.isNotEmpty || profile.city.isNotEmpty) ...[
+                  if (profile.distanceDisplay.isNotEmpty ||
+                      profile.city.isNotEmpty) ...[
                     Row(
                       children: [
                         if (profile.distanceDisplay.isNotEmpty) ...[
@@ -172,7 +173,8 @@ class DiscoveryCard extends StatelessWidget {
                             ),
                           ),
                         ],
-                        if (profile.city.isNotEmpty && profile.distanceDisplay.isNotEmpty) ...[
+                        if (profile.city.isNotEmpty &&
+                            profile.distanceDisplay.isNotEmpty) ...[
                           const SizedBox(width: 6),
                           Text(
                             '·',
@@ -204,7 +206,10 @@ class DiscoveryCard extends StatelessWidget {
                   // Relationship intent chip
                   if (profile.relationshipIntent.isNotEmpty) ...[
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
                       decoration: BoxDecoration(
                         color: scheme.primary.withValues(alpha: 0.18),
                         borderRadius: WeekendRadius.pillRadius,
@@ -231,10 +236,12 @@ class DiscoveryCard extends StatelessWidget {
                       runSpacing: 8,
                       children: profile.interests
                           .take(4)
-                          .map((interest) => WeekendChip(
-                                label: interest,
-                                icon: _interestIcon(interest),
-                              ))
+                          .map(
+                            (interest) => WeekendChip(
+                              label: interest,
+                              icon: _interestIcon(interest),
+                            ),
+                          )
                           .toList(),
                     ),
                   ],
@@ -281,16 +288,38 @@ class DiscoveryCard extends StatelessWidget {
 
   IconData? _interestIcon(String interest) {
     final lower = interest.toLowerCase();
-    if (lower.contains('coffee') || lower.contains('cafe')) return Icons.coffee_rounded;
-    if (lower.contains('music') || lower.contains('concert')) return Icons.music_note_rounded;
-    if (lower.contains('travel') || lower.contains('trip')) return Icons.flight_rounded;
-    if (lower.contains('hiking') || lower.contains('nature')) return Icons.hiking_rounded;
-    if (lower.contains('movie') || lower.contains('film')) return Icons.movie_rounded;
-    if (lower.contains('game') || lower.contains('gaming')) return Icons.videogame_asset_rounded;
-    if (lower.contains('art') || lower.contains('museum')) return Icons.palette_rounded;
-    if (lower.contains('sport') || lower.contains('fitness')) return Icons.fitness_center_rounded;
-    if (lower.contains('food') || lower.contains('cooking') || lower.contains('restaurant')) return Icons.restaurant_rounded;
-    if (lower.contains('book') || lower.contains('reading')) return Icons.book_rounded;
+    if (lower.contains('coffee') || lower.contains('cafe')) {
+      return Icons.coffee_rounded;
+    }
+    if (lower.contains('music') || lower.contains('concert')) {
+      return Icons.music_note_rounded;
+    }
+    if (lower.contains('travel') || lower.contains('trip')) {
+      return Icons.flight_rounded;
+    }
+    if (lower.contains('hiking') || lower.contains('nature')) {
+      return Icons.hiking_rounded;
+    }
+    if (lower.contains('movie') || lower.contains('film')) {
+      return Icons.movie_rounded;
+    }
+    if (lower.contains('game') || lower.contains('gaming')) {
+      return Icons.videogame_asset_rounded;
+    }
+    if (lower.contains('art') || lower.contains('museum')) {
+      return Icons.palette_rounded;
+    }
+    if (lower.contains('sport') || lower.contains('fitness')) {
+      return Icons.fitness_center_rounded;
+    }
+    if (lower.contains('food') ||
+        lower.contains('cooking') ||
+        lower.contains('restaurant')) {
+      return Icons.restaurant_rounded;
+    }
+    if (lower.contains('book') || lower.contains('reading')) {
+      return Icons.book_rounded;
+    }
     if (lower.contains('photo')) return Icons.photo_camera_rounded;
     return null;
   }

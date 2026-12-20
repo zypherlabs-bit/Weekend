@@ -42,12 +42,14 @@ class WeekendTooltip extends StatelessWidget {
       showDuration: showDuration ?? const Duration(seconds: 3),
       margin: margin ?? const EdgeInsets.all(WeekendSpacing.sm),
       // height is deprecated, use constraints via decoration instead
-      textStyle: textStyle ??
+      textStyle:
+          textStyle ??
           theme.textTheme.bodySmall?.copyWith(
             color: scheme.onInverseSurface,
             fontWeight: FontWeight.w500,
           ),
-      decoration: decoration ??
+      decoration:
+          decoration ??
           BoxDecoration(
             color: scheme.inverseSurface,
             borderRadius: WeekendRadius.smRadius,
@@ -108,7 +110,8 @@ class _WeekendRichTooltipState extends State<WeekendRichTooltip> {
     if (_isVisible) return;
     _isVisible = true;
 
-    final renderBox = _childKey.currentContext?.findRenderObject() as RenderBox?;
+    final renderBox =
+        _childKey.currentContext?.findRenderObject() as RenderBox?;
     if (renderBox == null) return;
 
     final overlay = Overlay.of(_childKey.currentContext!);
@@ -128,14 +131,12 @@ class _WeekendRichTooltipState extends State<WeekendRichTooltip> {
         top: top,
         child: Material(
           color: Colors.transparent,
-            child: AnimatedScale(
-              scale: _isVisible ? 1.0 : 0.8,
-              duration: AppMotion.quick,
-              curve: AppMotion.curve,
-              child: Container(
-              constraints: BoxConstraints(
-                maxWidth: widget.maxWidth ?? 280,
-              ),
+          child: AnimatedScale(
+            scale: _isVisible ? 1.0 : 0.8,
+            duration: AppMotion.quick,
+            curve: AppMotion.curve,
+            child: Container(
+              constraints: BoxConstraints(maxWidth: widget.maxWidth ?? 280),
               padding: const EdgeInsets.all(WeekendSpacing.md),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.inverseSurface,

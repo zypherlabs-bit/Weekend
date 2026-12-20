@@ -101,7 +101,8 @@ Future<void> initStagingBackend() async {
 class StagingRuntime {
   static final Map<String, String> ids = <String, String>{};
 
-  static String id(String account) => ids[account] ??
+  static String id(String account) =>
+      ids[account] ??
       (throw StateError('Staging $account has not signed in yet'));
 }
 

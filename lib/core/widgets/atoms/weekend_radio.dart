@@ -48,15 +48,15 @@ class WeekendRadio<T> extends StatelessWidget {
               color: isSelected
                   ? AppColors.sunsetCoral
                   : isEnabled
-                      ? scheme.outlineVariant
-                      : scheme.outlineVariant.withValues(alpha: 0.5),
+                  ? scheme.outlineVariant
+                  : scheme.outlineVariant.withValues(alpha: 0.5),
               width: isSelected ? 2 : 1.5,
             ),
             color: isSelected
                 ? AppColors.sunsetCoral.withValues(alpha: 0.08)
                 : isEnabled
-                    ? scheme.surfaceContainerHighest.withValues(alpha: 0.3)
-                    : scheme.surfaceContainerHighest.withValues(alpha: 0.1),
+                ? scheme.surfaceContainerHighest.withValues(alpha: 0.3)
+                : scheme.surfaceContainerHighest.withValues(alpha: 0.1),
           ),
           child: Row(
             children: [
@@ -70,8 +70,8 @@ class WeekendRadio<T> extends StatelessWidget {
                     color: isSelected
                         ? AppColors.sunsetCoral
                         : isEnabled
-                            ? scheme.outlineVariant
-                            : scheme.outlineVariant.withValues(alpha: 0.5),
+                        ? scheme.outlineVariant
+                        : scheme.outlineVariant.withValues(alpha: 0.5),
                     width: 2,
                   ),
                 ),
@@ -101,7 +101,9 @@ class WeekendRadio<T> extends StatelessWidget {
                         color: isEnabled
                             ? scheme.onSurface
                             : scheme.onSurface.withValues(alpha: 0.5),
-                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
                       ),
                     ),
                     if (description != null) ...[
@@ -126,8 +128,8 @@ class WeekendRadio<T> extends StatelessWidget {
                   color: isSelected
                       ? AppColors.sunsetCoral
                       : isEnabled
-                          ? scheme.onSurfaceVariant
-                          : scheme.onSurfaceVariant.withValues(alpha: 0.5),
+                      ? scheme.onSurfaceVariant
+                      : scheme.onSurfaceVariant.withValues(alpha: 0.5),
                   size: 20,
                 ),
               ],
@@ -185,8 +187,12 @@ class WeekendRadioGroup<T> extends StatelessWidget {
             final option = entry.value;
             return Padding(
               padding: direction == Axis.vertical
-                  ? EdgeInsets.only(bottom: index < options.length - 1 ? spacing : 0)
-                  : EdgeInsets.only(right: index < options.length - 1 ? spacing : 0),
+                  ? EdgeInsets.only(
+                      bottom: index < options.length - 1 ? spacing : 0,
+                    )
+                  : EdgeInsets.only(
+                      right: index < options.length - 1 ? spacing : 0,
+                    ),
               child: WeekendRadio<T>(
                 value: option.value,
                 groupValue: value,

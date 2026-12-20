@@ -248,10 +248,7 @@ class _QRScannerScreenState extends ConsumerState<QRScannerScreen> {
 
   void _showSuccessSnackBar(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: AppColors.successGreen,
-      ),
+      SnackBar(content: Text(message), backgroundColor: AppColors.successGreen),
     );
   }
 
@@ -327,7 +324,10 @@ class _QRScannerScreenState extends ConsumerState<QRScannerScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 32),
                       child: Text(
                         _errorMessage!,
-                        style: const TextStyle(color: AppColors.errorRed, fontSize: 14),
+                        style: const TextStyle(
+                          color: AppColors.errorRed,
+                          fontSize: 14,
+                        ),
                         textAlign: TextAlign.center,
                       ),
                     )
@@ -399,7 +399,9 @@ class _QRScannerScreenState extends ConsumerState<QRScannerScreen> {
               color: Colors.black.withValues(alpha: 0.7),
               child: const Center(
                 child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.sunsetCoral),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    AppColors.sunsetCoral,
+                  ),
                 ),
               ),
             ),

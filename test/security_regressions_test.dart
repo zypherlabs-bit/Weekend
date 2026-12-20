@@ -26,17 +26,14 @@ void main() {
       );
     });
 
-    test(
-      'REGRESSION: without a backend it throws instead of fabricating a '
-      'delivered msg_... row',
-      () async {
-        // No dart-defines in the test environment, so no client exists.
-        expect(
-          () => repo.sendMessage('match-1', 'hello'),
-          throwsA(isA<StateError>()),
-        );
-      },
-    );
+    test('REGRESSION: without a backend it throws instead of fabricating a '
+        'delivered msg_... row', () async {
+      // No dart-defines in the test environment, so no client exists.
+      expect(
+        () => repo.sendMessage('match-1', 'hello'),
+        throwsA(isA<StateError>()),
+      );
+    });
   });
 
   group('ProfileRepository.normalizeImageForUpload', () {

@@ -34,13 +34,7 @@ class WeekendBreakpoints {
 }
 
 /// Breakpoint categories for responsive behavior.
-enum BreakpointCategory {
-  mobile,
-  tablet,
-  desktop,
-  largeDesktop,
-  extraLarge,
-}
+enum BreakpointCategory { mobile, tablet, desktop, largeDesktop, extraLarge }
 
 /// Extension for convenient breakpoint queries on BuildContext.
 extension BreakpointQuery on BuildContext {

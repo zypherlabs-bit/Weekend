@@ -25,10 +25,12 @@ void main() {
 
   group('ProfileSchema gender values', () {
     test('contains the four allowed genders', () {
-      expect(
-        ProfileSchema.genders,
-        <String>['Man', 'Woman', 'Non-binary', 'Prefer not to say'],
-      );
+      expect(ProfileSchema.genders, <String>[
+        'Man',
+        'Woman',
+        'Non-binary',
+        'Prefer not to say',
+      ]);
     });
 
     test('isValidGender accepts each catalogue value and rejects others', () {
@@ -42,15 +44,12 @@ void main() {
 
   group('ProfileSchema relationship-intent values', () {
     test('contains the five allowed intents', () {
-      expect(
-        ProfileSchema.relationshipIntents,
-        <String>[
-          'Dating',
-          'Long-term relationship',
-          'New people & Friendships',
-          'Dating & Weekend Plans',
-        ],
-      );
+      expect(ProfileSchema.relationshipIntents, <String>[
+        'Dating',
+        'Long-term relationship',
+        'New people & Friendships',
+        'Dating & Weekend Plans',
+      ]);
     });
 
     test('isValidRelationshipIntent accepts each catalogue value', () {
@@ -77,10 +76,7 @@ void main() {
 
     test('isValidLifestyleValue rejects values outside the column set', () {
       // 'Dog' is valid for pets but not for smoking.
-      expect(
-        ProfileSchema.isValidLifestyleValue('smoking', 'Dog'),
-        isFalse,
-      );
+      expect(ProfileSchema.isValidLifestyleValue('smoking', 'Dog'), isFalse);
       // NULL is always allowed.
       expect(ProfileSchema.isValidLifestyleValue('smoking', null), isTrue);
     });
@@ -111,20 +107,17 @@ void main() {
 
   group('DiscoveryMode enum', () {
     test('exposes every discovery mode with a title', () {
-      expect(
-        DiscoveryMode.values,
-        <DiscoveryMode>[
-          DiscoveryMode.forYou,
-          DiscoveryMode.nearby,
-          DiscoveryMode.aroundMe,
-          DiscoveryMode.city,
-          DiscoveryMode.global,
-          DiscoveryMode.travelMode,
-          DiscoveryMode.crossedPaths,
-          DiscoveryMode.interests,
-          DiscoveryMode.weekendPlans,
-        ],
-      );
+      expect(DiscoveryMode.values, <DiscoveryMode>[
+        DiscoveryMode.forYou,
+        DiscoveryMode.nearby,
+        DiscoveryMode.aroundMe,
+        DiscoveryMode.city,
+        DiscoveryMode.global,
+        DiscoveryMode.travelMode,
+        DiscoveryMode.crossedPaths,
+        DiscoveryMode.interests,
+        DiscoveryMode.weekendPlans,
+      ]);
       for (final mode in DiscoveryMode.values) {
         expect(mode.title, isNotEmpty, reason: mode.toString());
       }

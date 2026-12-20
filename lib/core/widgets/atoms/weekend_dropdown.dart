@@ -34,7 +34,8 @@ class WeekendDropdown<T> extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final hasError = errorText != null && errorText!.isNotEmpty;
-    final effectivePadding = contentPadding ??
+    final effectivePadding =
+        contentPadding ??
         const EdgeInsets.symmetric(
           horizontal: WeekendSpacing.md,
           vertical: WeekendSpacing.sm,
@@ -78,27 +79,21 @@ class WeekendDropdown<T> extends StatelessWidget {
             border: OutlineInputBorder(
               borderRadius: WeekendRadius.mdRadius,
               borderSide: BorderSide(
-                color: hasError
-                    ? AppColors.errorRed
-                    : scheme.outlineVariant,
+                color: hasError ? AppColors.errorRed : scheme.outlineVariant,
                 width: 1.5,
               ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: WeekendRadius.mdRadius,
               borderSide: BorderSide(
-                color: hasError
-                    ? AppColors.errorRed
-                    : scheme.outlineVariant,
+                color: hasError ? AppColors.errorRed : scheme.outlineVariant,
                 width: 1.5,
               ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: WeekendRadius.mdRadius,
               borderSide: BorderSide(
-                color: hasError
-                    ? AppColors.errorRed
-                    : scheme.primary,
+                color: hasError ? AppColors.errorRed : scheme.primary,
                 width: 2,
               ),
             ),
@@ -118,15 +113,10 @@ class WeekendDropdown<T> extends StatelessWidget {
             ),
             focusedErrorBorder: OutlineInputBorder(
               borderRadius: WeekendRadius.mdRadius,
-              borderSide: const BorderSide(
-                color: AppColors.errorRed,
-                width: 2,
-              ),
+              borderSide: const BorderSide(color: AppColors.errorRed, width: 2),
             ),
           ),
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: scheme.onSurface,
-          ),
+          style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurface),
           dropdownColor: scheme.surface,
           icon: Icon(
             Icons.keyboard_arrow_down_rounded,

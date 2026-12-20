@@ -10,9 +10,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(home: LikesScreen()),
-        ),
+        const ProviderScope(child: MaterialApp(home: LikesScreen())),
       );
 
       await tester.pumpAndSettle();
@@ -27,9 +25,7 @@ void main() {
       // Without a backend configured, the repository returns an empty list
       // rather than fabricating likes, so the genuine empty state shows.
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(home: LikesScreen()),
-        ),
+        const ProviderScope(child: MaterialApp(home: LikesScreen())),
       );
 
       await tester.pumpAndSettle();

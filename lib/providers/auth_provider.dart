@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/painting.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -8,6 +10,7 @@ import '../config/supabase_config.dart';
 import '../models/models.dart';
 import '../repositories/auth_repository.dart';
 import '../services/notification_service.dart';
+import '../services/secure_storage_service.dart';
 
 final supabaseProvider = Provider<SupabaseClient?>((ref) {
   return SupabaseConfig.client;
@@ -72,6 +75,16 @@ final authStateProvider = StateNotifierProvider<AuthNotifier, WeekendAuthState>(
 class AuthNotifier extends StateNotifier<WeekendAuthState> {
   final AuthRepository _repo;
   final MfaAttemptLimiter attemptLimiter = MfaAttemptLimiter();
+
+  /// Lifecycle details of the most recent account-deletion attempt.
+  ///
+  /// Held on the notifier (not in [WeekendAuthState]) because a successful
+  /// deletion resets the auth state to unauthenticated - and the router
+  /// reacts to that reset - before the settings UI gets to read the
+  /// reference it must show the user. Cleared at the start of each attempt.
+  String? lastDeletionReference;
+  String? lastDeletionStatus;
+  String? lastDeletionMessage;
 
   AuthNotifier(this._repo) : super(const WeekendAuthState(isLoading: true)) {
     _listenToAuthChanges();
@@ -797,7 +810,8 @@ class AuthNotifier extends StateNotifier<WeekendAuthState> {
             isLoading: false,
             isAuthenticated: false,
             needsMfaChallenge: false,
-            error: 'Passkey sign-in did not establish a session. '
+            error:
+                'Passkey sign-in did not establish a session. '
                 'Please try again.',
           );
           return;
@@ -905,25 +919,65 @@ class AuthNotifier extends StateNotifier<WeekendAuthState> {
     required String password,
     String reason = 'user_request',
   }) async {
+    lastDeletionReference = null;
+    lastDeletionStatus = null;
+    lastDeletionMessage = null;
     state = state.copyWith(isLoading: true, error: null);
     try {
-      final deleted = await _repo.deleteAccount(
+      final result = await _repo.deleteAccountWithResult(
         password: password,
         reason: reason,
       );
-      if (!deleted) {
+      lastDeletionReference = result.reference;
+      lastDeletionStatus = result.status;
+      lastDeletionMessage = result.message;
+      if (!result.success) {
         state = state.copyWith(
           isLoading: false,
-          error:
-              'Account deletion is unavailable without a backend connection.',
+          error: _deletionFailureMessage(result),
         );
         return false;
       }
-      // The account is gone server-side; drop this device's push row too so
-      // nothing keeps delivering to the deleted identity.
+      // The account is gone server-side. Clear every local trace before
+      // dropping to the unauthenticated state:
+      //   1. this device's push row (best effort; the backend cascade also
+      //      removes device_tokens with the auth user),
+      //   2. the local Supabase session (tokens must not survive to be
+      //      replayed against a future account on this device),
+      //   3. all secure-storage entries (session token, biometric flags,
+      //      device/encryption ids),
+      //   4. in-memory and on-disk cached profile images.
       await _syncDeviceToken(register: false);
+      try {
+        await _client?.auth.signOut();
+      } catch (_) {
+        // The server-side identity is already gone; a local sign-out failure
+        // here must not resurrect a "successful deletion" into a failure.
+      }
+      try {
+        await SecureStorageService.clearAll();
+      } catch (_) {
+        // Best effort: secure storage can be unavailable on some devices.
+      }
+      try {
+        PaintingBinding.instance.imageCache.clear();
+        PaintingBinding.instance.imageCache.clearLiveImages();
+      } catch (_) {
+        // PaintingBinding is always present in the app; defensive only.
+      }
+      try {
+        await DefaultCacheManager().emptyCache();
+      } catch (_) {
+        // Disk image cache is best-effort; signed URLs expire regardless.
+      }
       state = const WeekendAuthState(isAuthenticated: false, isLoading: false);
       return true;
+    } on AccountDeletionException catch (e) {
+      lastDeletionReference = e.reference;
+      lastDeletionStatus = e.status;
+      lastDeletionMessage = e.message;
+      state = state.copyWith(isLoading: false, error: e.message);
+      return false;
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
@@ -931,6 +985,23 @@ class AuthNotifier extends StateNotifier<WeekendAuthState> {
       );
       return false;
     }
+  }
+
+  /// User-facing failure text for a deletion that did not complete. Includes
+  /// the lifecycle reference/status when the backend supplied them so the
+  /// user (and support) can identify the exact request.
+  String _deletionFailureMessage(AccountDeletionResult result) {
+    final buffer = StringBuffer(
+      result.message ?? 'Account deletion did not complete. Please try again.',
+    );
+    final details = <String>[
+      if (result.status != null) 'Status: ${result.status}',
+      if (result.reference != null) 'Reference: ${result.reference}',
+    ];
+    if (details.isNotEmpty) {
+      buffer.write(' (${details.join(' · ')})');
+    }
+    return buffer.toString();
   }
 
   /// Cancel a pending MFA challenge (back to the sign-in screen).

@@ -26,12 +26,14 @@ void main() {
     _dId = currentUserId;
   });
 
-  stagingTest('D1/D2 deletion is initiated from the authenticated session',
-      () async {
-    expect(_dId, isNotNull);
-    expect(stagingClient.auth.currentSession, isNotNull);
-    evidence('Account deletion', 'D1/D2', 'session and target uid available');
-  });
+  stagingTest(
+    'D1/D2 deletion is initiated from the authenticated session',
+    () async {
+      expect(_dId, isNotNull);
+      expect(stagingClient.auth.currentSession, isNotNull);
+      evidence('Account deletion', 'D1/D2', 'session and target uid available');
+    },
+  );
 
   stagingTest('D3 wrong password is refused', () async {
     await signInAs('D');
@@ -53,29 +55,36 @@ void main() {
       },
     );
     final data = response.data;
-    final rejected = response.status != 200 ||
-        (data is Map && data['success'] != true);
+    final rejected =
+        response.status != 200 || (data is Map && data['success'] != true);
     expect(rejected, isTrue);
     evidence('Account deletion', 'D4/D5', 'D cannot delete A');
   });
 
-  stagingTest('D6/D9/D10 correct password deletes the account and revokes sessions',
-      () async {
-    await signInAs('D');
-    final deleted = await AuthRepository()
-        .deleteAccount(password: StagingAccounts.all['D']!.$2);
-    expect(deleted, isTrue);
-    await signOutCurrent();
+  stagingTest(
+    'D6/D9/D10 correct password deletes the account and revokes sessions',
+    () async {
+      await signInAs('D');
+      final deleted = await AuthRepository().deleteAccount(
+        password: StagingAccounts.all['D']!.$2,
+      );
+      expect(deleted, isTrue);
+      await signOutCurrent();
 
-    await expectLater(
-      AuthRepository().signInWithEmail(
-        StagingAccounts.all['D']!.$1,
-        StagingAccounts.all['D']!.$2,
-      ),
-      throwsA(anything),
-    );
-    evidence('Account deletion', 'D6/D9/D10', 'auth user gone, old credentials rejected');
-  });
+      await expectLater(
+        AuthRepository().signInWithEmail(
+          StagingAccounts.all['D']!.$1,
+          StagingAccounts.all['D']!.$2,
+        ),
+        throwsA(anything),
+      );
+      evidence(
+        'Account deletion',
+        'D6/D9/D10',
+        'auth user gone, old credentials rejected',
+      );
+    },
+  );
 
   stagingTest('D7 database rows for D are removed', () async {
     await signInAs('A');
@@ -94,7 +103,11 @@ void main() {
       'plans',
     ]) {
       final rows = await stagingClient.from(table).select('id').eq('id', _dId!);
-      expect(rows, isEmpty, reason: '$table still has a row for deleted user D');
+      expect(
+        rows,
+        isEmpty,
+        reason: '$table still has a row for deleted user D',
+      );
     }
     evidence('Account deletion', 'D7', 'no residual rows in protected tables');
   });
@@ -108,17 +121,20 @@ void main() {
     evidence('Account deletion', 'D8', 'no storage objects under D');
   });
 
-  stagingTest('D11 failure states are surfaced, never silently swallowed', () async {
-    // The wrong-password path above must throw to the caller (UI surfaces it);
-    // a silent false would hide a failed deletion. Re-verify on a fresh sign-in
-    // attempt against the now-deleted account.
-    await expectLater(
-      AuthRepository().signInWithEmail(
-        StagingAccounts.all['D']!.$1,
-        StagingAccounts.all['D']!.$2,
-      ),
-      throwsA(anything),
-    );
-    evidence('Account deletion', 'D11', 'failure surfaced to caller');
-  });
+  stagingTest(
+    'D11 failure states are surfaced, never silently swallowed',
+    () async {
+      // The wrong-password path above must throw to the caller (UI surfaces it);
+      // a silent false would hide a failed deletion. Re-verify on a fresh sign-in
+      // attempt against the now-deleted account.
+      await expectLater(
+        AuthRepository().signInWithEmail(
+          StagingAccounts.all['D']!.$1,
+          StagingAccounts.all['D']!.$2,
+        ),
+        throwsA(anything),
+      );
+      evidence('Account deletion', 'D11', 'failure surfaced to caller');
+    },
+  );
 }

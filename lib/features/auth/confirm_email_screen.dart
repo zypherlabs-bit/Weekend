@@ -44,10 +44,7 @@ class _ConfirmEmailScreenState extends ConsumerState<ConfirmEmailScreen> {
       final message =
           ref.read(authStateProvider).error ?? 'Could not continue. Try again.';
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: AppColors.errorRed,
-        ),
+        SnackBar(content: Text(message), backgroundColor: AppColors.errorRed),
       );
       return;
     }

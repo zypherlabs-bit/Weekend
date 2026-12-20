@@ -31,7 +31,11 @@ void main() {
       'Harassment or bullying',
       details: 'staging negative-access run',
     );
-    evidence('Safety & moderation', 'SAFETY-02', 'report accepted by submit_report RPC');
+    evidence(
+      'Safety & moderation',
+      'SAFETY-02',
+      'report accepted by submit_report RPC',
+    );
   });
 
   stagingTest('SAFETY-03 a non-participant cannot unmatch A/B', () async {
@@ -73,7 +77,11 @@ void main() {
       },
     );
     expect(rows.map((r) => (r as Map)['profile_id']), isNot(contains(cId)));
-    evidence('Safety & moderation', 'SAFETY-04', 'blocked user excluded from discovery');
+    evidence(
+      'Safety & moderation',
+      'SAFETY-04',
+      'blocked user excluded from discovery',
+    );
 
     // Leave staging clean: remove the block created by this test.
     await signOutCurrent();

@@ -113,22 +113,33 @@ class _ChatComposerState extends State<ChatComposer> {
                   maxLength: widget.maxLength,
                   textCapitalization: TextCapitalization.sentences,
                   textInputAction: TextInputAction.newline,
-                  style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurface),
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: scheme.onSurface,
+                  ),
                   decoration: InputDecoration(
                     hintText: widget.hintText,
-                    hintStyle: TextStyle(color: scheme.onSurfaceVariant.withValues(alpha: 0.6)),
+                    hintStyle: TextStyle(
+                      color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
+                    ),
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                     counterText: '',
                     filled: true,
-                    fillColor: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                    fillColor: scheme.surfaceContainerHighest.withValues(
+                      alpha: 0.5,
+                    ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: WeekendRadius.mdRadius,
                       borderSide: BorderSide(color: scheme.primary, width: 1.5),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: WeekendRadius.mdRadius,
-                      borderSide: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.3)),
+                      borderSide: BorderSide(
+                        color: scheme.outlineVariant.withValues(alpha: 0.3),
+                      ),
                     ),
                   ),
                   onSubmitted: (_) => _handleSend(),
@@ -148,16 +159,16 @@ class _ChatComposerState extends State<ChatComposer> {
                       color: scheme.primary,
                     )
                   : widget.onVoice != null
-                      ? _VoiceButton(
-                          key: const ValueKey('voice'),
-                          onPressed: widget.sending ? null : widget.onVoice,
-                          color: scheme.onSurfaceVariant,
-                        )
-                      : _SendButton(
-                          key: const ValueKey('send_disabled'),
-                          onPressed: null,
-                          color: scheme.onSurfaceVariant.withValues(alpha: 0.4),
-                        ),
+                  ? _VoiceButton(
+                      key: const ValueKey('voice'),
+                      onPressed: widget.sending ? null : widget.onVoice,
+                      color: scheme.onSurfaceVariant,
+                    )
+                  : _SendButton(
+                      key: const ValueKey('send_disabled'),
+                      onPressed: null,
+                      color: scheme.onSurfaceVariant.withValues(alpha: 0.4),
+                    ),
             ),
           ],
         ),
@@ -188,7 +199,9 @@ class _SendButton extends StatelessWidget {
           ),
           child: Icon(
             Icons.send_rounded,
-            color: onPressed != null ? Colors.white : Colors.white.withValues(alpha: 0.6),
+            color: onPressed != null
+                ? Colors.white
+                : Colors.white.withValues(alpha: 0.6),
             size: 22,
           ),
         ),

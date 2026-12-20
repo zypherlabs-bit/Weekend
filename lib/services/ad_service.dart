@@ -31,9 +31,11 @@ class AdService extends ChangeNotifier {
   String? get adError => _adError;
   bool get shouldShowAd => !_adDisplayed && _adEligible && _adTimerStarted;
 
-  AdService({required AdRepository repository, AdConfig config = const AdConfig()})
-    : _repository = repository,
-      _config = config;
+  AdService({
+    required AdRepository repository,
+    AdConfig config = const AdConfig(),
+  }) : _repository = repository,
+       _config = config;
 
   /// Start the active discovery timer. This begins counting active seconds.
   /// Only call when the user is actively browsing the discovery feed.

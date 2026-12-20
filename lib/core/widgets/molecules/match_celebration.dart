@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../../models/models.dart';
-import '../atoms/weekend_button.dart'
-    show WeekendButton, WeekendButtonVariant;
+import '../atoms/weekend_button.dart' show WeekendButton, WeekendButtonVariant;
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radii.dart';
 
@@ -39,13 +38,19 @@ class _MatchCelebrationState extends State<MatchCelebration>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: widget.reducedMotion ? Duration.zero : const Duration(milliseconds: 800),
+      duration: widget.reducedMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 800),
     );
-    _scaleAnimation = Tween<double>(begin: 0.5, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 0.5,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.elasticOut));
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: const Interval(0.3, 1.0, curve: Curves.easeOut)),
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.3, 1.0, curve: Curves.easeOut),
+      ),
     );
 
     if (!widget.reducedMotion) {
@@ -93,7 +98,11 @@ class _MatchCelebrationState extends State<MatchCelebration>
                   // "It's a Match!" text
                   ShaderMask(
                     shaderCallback: (bounds) => const LinearGradient(
-                      colors: [AppColors.sunsetCoral, AppColors.goldenPeach, AppColors.violet],
+                      colors: [
+                        AppColors.sunsetCoral,
+                        AppColors.goldenPeach,
+                        AppColors.violet,
+                      ],
                     ).createShader(bounds),
                     child: Text(
                       "It's a Match!",
@@ -233,7 +242,9 @@ class _MatchAvatar extends StatelessWidget {
             CircleAvatar(
               radius: size / 2,
               backgroundColor: theme.colorScheme.surfaceContainerHighest,
-              backgroundImage: hasPhoto ? CachedNetworkImageProvider(user.photos.first) : null,
+              backgroundImage: hasPhoto
+                  ? CachedNetworkImageProvider(user.photos.first)
+                  : null,
               child: !hasPhoto
                   ? Icon(
                       Icons.person_rounded,
@@ -252,7 +263,10 @@ class _MatchAvatar extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: AppColors.onlineGreen,
                     shape: BoxShape.circle,
-                    border: Border.all(color: theme.scaffoldBackgroundColor, width: 2),
+                    border: Border.all(
+                      color: theme.scaffoldBackgroundColor,
+                      width: 2,
+                    ),
                   ),
                   child: Icon(
                     Icons.verified_rounded,

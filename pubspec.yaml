@@ -1,7 +1,7 @@
 ﻿name: weekend
 description: "Weekend - Make Every Weekend Brighter. Free open-source dating & social discovery app"
 publish_to: 'none'
-version: 2.10.0+24
+version: 2.10.1+25
 
 environment:
   sdk: ^3.11.5
@@ -23,6 +23,9 @@ dependencies:
 
   # UI Components
   cached_network_image: ^3.4.1
+  # Directly imported for account-deletion cache clearing
+  # (DefaultCacheManager.emptyCache); previously only transitive.
+  flutter_cache_manager: ^3.4.2
   # Supplies the CupertinoIcons font for adaptive widgets in transitive
   # plugins. No first-party import, but removing it leaves those glyphs blank.
   cupertino_icons: ^1.0.8

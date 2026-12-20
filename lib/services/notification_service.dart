@@ -362,7 +362,10 @@ class NotificationService {
     // `device_tokens.device_id` rows would carry 32 chars of a live push
     // secret. A truncated SHA-256 of the token is just as stable per
     // install and reveals nothing.
-    _persistentDeviceId = sha256.convert(utf8.encode(token)).toString().substring(0, 32);
+    _persistentDeviceId = sha256
+        .convert(utf8.encode(token))
+        .toString()
+        .substring(0, 32);
     return _persistentDeviceId;
   }
 

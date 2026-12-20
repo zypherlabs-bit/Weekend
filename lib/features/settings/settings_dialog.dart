@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../safety/safety_dialogs.dart';
 import 'privacy_modes_dialog.dart';
@@ -15,6 +16,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../repositories/auth_repository.dart';
 import '../../config/supabase_config.dart';
+import '../../config/legal_links.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/weekend_design_system.dart';
 import '../../core/theme/app_colors.dart';
@@ -566,6 +568,8 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
                     children: [
                       const _AppearanceSelector(),
                       const SizedBox(height: 6),
+                      const _LegalLinks(),
+                      const SizedBox(height: 6),
                       SwitchListTile(
                         secondary: Icon(
                           Icons.notifications_active_outlined,
@@ -859,30 +863,59 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
 
   void _showDeleteAccountDialog(BuildContext dialogContext) {
     final messenger = ScaffoldMessenger.of(dialogContext);
-    // Held outside the builder so it survives the StatefulBuilder rebuilds
-    // below and is not recreated (and cleared) on every keystroke.
+    // Held outside the builder so they survive the StatefulBuilder rebuilds
+    // below and are not recreated (and cleared) on every keystroke.
     final passwordController = TextEditingController();
+    final confirmationController = TextEditingController();
     final formKey = GlobalKey<FormState>();
 
-    showDialog(
+    // Not barrier-dismissible: a half-submitted irreversible deletion must
+    // not be dismissible by tapping outside while the server is deciding.
+    showDialog<void>(
       context: dialogContext,
+      barrierDismissible: false,
       builder: (context) {
         var deleting = false;
+        var understood = false;
+        String? deletionError;
+        String? deletionReference;
+        String? deletionStatus;
 
         /// Shared by the button and the keyboard "done" action, so both paths
         /// validate first and both report a failure the same way.
         Future<void> confirmDelete(StateSetter setState) async {
           if (deleting) return;
           if (!(formKey.currentState?.validate() ?? false)) return;
+          if (!understood) {
+            setState(
+              () => deletionError = 'Tick the confirmation box to continue.',
+            );
+            return;
+          }
 
-          setState(() => deleting = true);
+          setState(() {
+            deleting = true;
+            deletionError = null;
+          });
           final deleted = await ref
               .read(authStateProvider.notifier)
               .deleteAccount(password: passwordController.text);
 
           if (!context.mounted) return;
 
+          final notifier = ref.read(authStateProvider.notifier);
           if (deleted) {
+            final reference = notifier.lastDeletionReference;
+            messenger.showSnackBar(
+              SnackBar(
+                duration: const Duration(seconds: 8),
+                content: Text(
+                  reference == null
+                      ? 'Your account has been deleted.'
+                      : 'Your account has been deleted. Reference: $reference',
+                ),
+              ),
+            );
             Navigator.pop(context);
             if (dialogContext.mounted) {
               dialogContext.go('/onboarding');
@@ -892,16 +925,17 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
 
           // Stay on the dialog so the user can correct a mistyped password
           // rather than being dropped back into settings with no idea what
-          // happened.
-          setState(() => deleting = false);
-          messenger.showSnackBar(
-            SnackBar(
-              content: Text(
+          // happened. The lifecycle reference/status (when the backend
+          // supplied them) are shown inline as well as in the snackbar.
+          setState(() {
+            deleting = false;
+            deletionError =
                 ref.read(authStateProvider).error ??
-                    'Account deletion failed. Try again.',
-              ),
-            ),
-          );
+                'Account deletion failed. Try again.';
+            deletionReference = notifier.lastDeletionReference;
+            deletionStatus = notifier.lastDeletionStatus;
+          });
+          messenger.showSnackBar(SnackBar(content: Text(deletionError!)));
         }
 
         return StatefulBuilder(
@@ -916,8 +950,29 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'This permanently deletes your profile, photos, matches '
-                    'and every message you have sent. This action cannot be undone.',
+                    'This permanently deletes your Weekend account. The '
+                    'following will be removed:',
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    '• Your sign-in account, profile and date of birth\n'
+                    '• Your photos and verification images\n'
+                    '• Your likes, matches, conversations and the messages '
+                    'you sent\n'
+                    '• Your preferences, location/discovery settings, device '
+                    'tokens and notifications\n'
+                    '• Your plans, blocks, reports you filed and other '
+                    'account records',
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Limited exception: a record may be retained only where '
+                    'required for an active safety investigation, fraud '
+                    'prevention or a legal obligation. Where this applies, '
+                    'direct identifiers are removed where possible and '
+                    'access is restricted to authorised personnel. Deletion '
+                    'cannot be undone; to use Weekend again you would need a '
+                    'new account.',
                   ),
                   const SizedBox(height: 16),
                   // Deletion is irreversible, and a live session token is
@@ -938,6 +993,49 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
                         : null,
                     onFieldSubmitted: (_) => confirmDelete(setState),
                   ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: confirmationController,
+                    enabled: !deleting,
+                    textCapitalization: TextCapitalization.characters,
+                    decoration: const InputDecoration(
+                      labelText: 'Type DELETE to confirm',
+                      helperText: 'Type DELETE exactly as shown',
+                    ),
+                    validator: (value) =>
+                        (value ?? '').trim().toUpperCase() == 'DELETE'
+                        ? null
+                        : 'Type DELETE to confirm.',
+                  ),
+                  CheckboxListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    value: understood,
+                    onChanged: deleting
+                        ? null
+                        : (value) =>
+                              setState(() => understood = value ?? false),
+                    title: const Text(
+                      'I understand this permanently deletes my account '
+                      'and cannot be undone.',
+                    ),
+                  ),
+                  if (deletionReference != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      'Reference: $deletionReference'
+                      '${deletionStatus != null ? ' · Status: $deletionStatus' : ''}',
+                    ),
+                  ],
+                  if (deletionError != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      deletionError!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -955,7 +1053,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : Text(
-                        'Delete',
+                        'Delete permanently',
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.error,
                         ),
@@ -965,6 +1063,73 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
           ),
         );
       },
+    ).whenComplete(() {
+      passwordController.dispose();
+      confirmationController.dispose();
+    });
+  }
+}
+
+/// Public policy documents, reachable from inside the app.
+///
+/// Google Play requires the privacy policy and the account-deletion page to be
+/// easy to find, including for reviewers testing a signed build. These links
+/// point only at the verified GitHub Pages copies; the parked `weekend.app`
+/// domain is intentionally never used here.
+class _LegalLinks extends StatelessWidget {
+  const _LegalLinks();
+
+  Future<void> _open(BuildContext context, String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) return;
+
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    void showFailure() {
+      messenger?.showSnackBar(
+        const SnackBar(
+          content: Text('Could not open that page. Check your connection.'),
+        ),
+      );
+    }
+
+    try {
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!opened && context.mounted) showFailure();
+    } catch (_) {
+      if (context.mounted) showFailure();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Legal & safety information',
+            style: theme.textTheme.titleMedium,
+          ),
+          const SizedBox(height: 3),
+          Text(
+            'Policies and safety guidance are published online.',
+            style: theme.textTheme.bodySmall?.copyWith(color: muted),
+          ),
+          const SizedBox(height: 6),
+          for (final entry in WeekendLegalLinks.entries)
+            ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.open_in_new_rounded, size: 18, color: muted),
+              title: Text(entry.label, style: theme.textTheme.bodyMedium),
+              onTap: () => _open(context, entry.url),
+            ),
+        ],
+      ),
     );
   }
 }

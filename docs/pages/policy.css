@@ -80,3 +80,51 @@ footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line);
   h2 { font-size: 18px; }
   th, td { padding: 6px 8px; font-size: 13px; }
 }
+
+/* Account-deletion request form */
+form { margin: 12px 0 18px 0; }
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  margin: 12px 0 4px 0;
+}
+input, select {
+  width: 100%;
+  max-width: 420px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+}
+button {
+  display: inline-block;
+  margin: 14px 8px 0 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--brand);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:hover { background: var(--brand-dark); }
+button:disabled { opacity: 0.6; cursor: default; }
+button.secondary { background: var(--chip); color: var(--ink); }
+.result {
+  margin: 14px 0;
+  padding: 10px 14px;
+  border-left: 4px solid #16a34a;
+  background: #f0fdf4;
+  border-radius: 4px;
+  font-size: 14px;
+}
+.result.error {
+  border-left-color: #dc2626;
+  background: #fef2f2;
+}
+.placeholder { color: #92400e; background: #fef3c7; padding: 0 4px; border-radius: 3px; }
+[hidden] { display: none !important; }

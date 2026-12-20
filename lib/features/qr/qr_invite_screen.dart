@@ -258,7 +258,10 @@ class _QRInviteScreenState extends ConsumerState<QRInviteScreen> {
                       const SizedBox(height: 16),
                       Text(
                         _error!,
-                        style: const TextStyle(color: AppColors.errorRed, fontSize: 14),
+                        style: const TextStyle(
+                          color: AppColors.errorRed,
+                          fontSize: 14,
+                        ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 16),

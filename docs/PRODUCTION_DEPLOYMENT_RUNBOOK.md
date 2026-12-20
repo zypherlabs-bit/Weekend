@@ -156,7 +156,7 @@ no deployed function version** to record.
 
 | Item | Finding |
 |---|---|
-| Branch / HEAD | `remediation/backend-verification-account-deletion` @ `1b00343a821d68abe5c6582649fda1b55b1e7aaa` |
+| Branch / HEAD | `remediation/backend-verification-account-deletion`; implementation commit `1b00343a821d68abe5c6582649fda1b55b1e7aaa`, final documentation commit `0325068f97c4ed951008e41fe9dadc453aaa9395` (both pushed) |
 | Remote | `origin = https://github.com/zypherlabs-bit/Weekend.git` (correct repository) |
 | Working tree | Clean (`git status --porcelain` empty) at start of pass |
 | Implementation | `supabase/migrations/047_deletion_lifecycle.sql`, `supabase/functions/account-deletion/index.ts`, `supabase/functions/account-deletion-web/index.ts` all tracked |

@@ -115,7 +115,7 @@ touched.** Final status changes from PARTIALLY VERIFIED to
 
 | Check | Result | Evidence |
 |---|---|---|
-| Branch / commit | PASS | `remediation/backend-verification-account-deletion` @ `1b00343a821d68abe5c6582649fda1b55b1e7aaa` (2026-12-20 08:35:14 +0530) |
+| Branch / commit | PASS | `remediation/backend-verification-account-deletion`; implementation `1b00343a821d68abe5c6582649fda1b55b1e7aaa` (2026-12-20 08:35:14 +0530), final documentation commit `0325068f97c4ed951008e41fe9dadc453aaa9395`; both pushed |
 | 047 + both functions | PASS | All three files git-tracked; 047 is additive/forward-only with RLS and service-role-only grants |
 | Nine remediation reports | PASS | `ACCOUNT_DELETION_ARCHITECTURE`, `ACCOUNT_DELETION_SECURITY_REPORT`, `ACCOUNT_DELETION_TEST_REPORT`, `BACKEND_REMEDIATION_REPORT`, `BACKEND_VERIFICATION_REPORT`, `GOOGLE_PLAY_ACCOUNT_DELETION_COMPLIANCE`, `OWNER_ACTION_REQUIRED`, `PLAY_STORE_CLOSED_TESTING_READINESS`, `PRODUCTION_DEPLOYMENT_RUNBOOK` — all present and non-empty |
 | Clean working tree | PASS | `git status --porcelain` empty at verification |

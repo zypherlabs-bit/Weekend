@@ -53,3 +53,23 @@ self-certification (OA-07). Per acceptance rules, unverified ≠ READY.
 6. OA-04/OA-05/OA-06/OA-07: devices, reviewer account, screenshots, Child Safety.
 7. Re-run gates on the final tree; reassess → READY WITH OWNER ACTIONS only
    when 1–6 evidence exists. Upload only on explicit owner authorisation.
+
+## Final decision after live-backend readiness pass (2026-12-20T09:17:54+05:30)
+
+> **BLOCKED — OWNER ACTION REQUIRED.** No closed-testing submission is
+> authorised and no live backend change was made.
+
+| Classification | Verdict | Evidence |
+|---|---|---|
+| IMPLEMENTED LOCALLY | **YES** | Migration 047, `account-deletion`, `account-deletion-web`, static deletion page and all nine reports tracked at `1b00343a`; local 001–047 replay and lifecycle assertions PASS (prior evidence) |
+| DEPLOYMENT READY | **NO** | No credentials (OA-19), no backup/restore evidence (OA-20), no isolated staging project, no written deployment authorisation (OA-21), legal identity/retention/domain open (OA-01/OA-17) |
+| DEPLOYED | **NO** | No migration timestamp, no function version deployed, no public deletion URL; §F not started |
+| VERIFIED LIVE | **NO** | 2026-12-16 read-only probes only; management API 401; passkey 404 and `account-deletion` 500 unresolved; no live deletion test |
+| BLOCKED — OWNER ACTION REQUIRED | **YES — final** | OA-01, OA-02, OA-04–OA-08, OA-10, OA-11, OA-17, OA-18, OA-19–OA-22 |
+
+Unresolved items that specifically block closed testing: functional public
+deletion URL (OA-02), legal operator identity/support/domain (OA-01), counsel
+retention terms (OA-17), signed `2.10.1+25` artifacts (OA-08), physical devices
+(OA-04), reviewer account (OA-05), current screenshots (OA-06), Child Safety
+self-certification (OA-07), push configuration (OA-12), and Play data-safety
+declarations (OA-14). Nothing above may be inferred from local tests.

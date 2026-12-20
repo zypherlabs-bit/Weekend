@@ -34,3 +34,30 @@ items close.
 - No fabricated domain, mailbox, legal entity, retention period or evidence.
 - Destructive deletion testing only on disposable/staging accounts (none run
   live); the full local replay + lifecycle suite passed instead.
+
+## Final readiness decision (verification pass 2026-12-20T09:17:54+05:30)
+
+**BLOCKED — OWNER ACTION REQUIRED.** No production deployment was authorised,
+attempted or executed. The five states must be kept distinct:
+
+| State | Assessment | Basis |
+|---|---|---|
+| IMPLEMENTED LOCALLY | **YES** | 047 + both Edge Functions + deletion webpage + nine reports present at `1b00343a`; local replay 001–047 and lifecycle assertions PASS (prior evidence) |
+| DEPLOYMENT READY | **NO** | No valid read-only credentials (OA-10); no verified backup/restore drill (OA-11); no isolated staging environment; branch was unpushed at verification; no written deployment authorisation; legal identity/domain/retention unresolved (OA-01/OA-17) |
+| DEPLOYED | **NO** | Migration 047 not applied live; no function deployed; no webpage published; no deployment timestamp exists |
+| VERIFIED LIVE | **NO** | Only the earlier 2026-12-16 read-only probes exist (Auth 200, anon 42501); management API 401, live schema/RLS/functions unverified; no deletion ever executed live |
+| BLOCKED — OWNER ACTION REQUIRED | **YES (final decision)** | OA-01, OA-02, OA-04–OA-08, OA-10, OA-11, OA-17, OA-18 plus the new items below |
+
+### Additional findings from this pass
+
+| ID | Priority | Action | Why |
+|---|---|---|---|
+| OA-19 | **Critical** | Supply a valid read-only Supabase management token or read-only DB URL via secure env, then authorise read-only reconciliation of migration history, RLS, storage policies, triggers, functions, grants and deployed function versions. (Supersedes/reinforces OA-10.) | No credential was present in this environment; nothing was printed or requested in chat. Without it, live schema cannot be compared with 001–047 and the reported 404/500 cannot be re-probed. |
+| OA-20 | **Critical** | Provide verified backup evidence: `<24 h` timestamp, integrity check, successful restore into a **disposable** project, and validation `node supabase/test/production/verify_backup_evidence.mjs --input reports/backup/backup_evidence.json` exit 0. (Supersedes/reinforces OA-11.) | `reports/phase_k/evidence/backup_verification.md` says NOT VERIFIED; `reports/backup/backup_evidence.json` does not exist. Deployment is BLOCKED by rule C. |
+| OA-21 | **Critical** | Give explicit written production deployment authorisation naming the exact project ref, maintenance window, migration 047, both functions, the public page/domain, and dedicated disposable test accounts. | No authorisation exists; §F execution is forbidden until it is provided. Do not use real customer accounts. |
+| OA-22 | High | Confirm acceptance of the unrecoverable local-only commits `61e064b`/`bc0ad37` (or supply them securely) after the branch is pushed. | Verified absent from local objects and remote refs; content was reconstructed at `9fc0375` but equivalence cannot be proven. |
+
+**Preserved in this pass:** implementation commit, nine reports, historical tags
+and GitHub release assets. **Not done:** AAB upload, GitHub release, PR #7 merge,
+production migration/deploy, credential invention, legal invention, or any
+destructive live test.

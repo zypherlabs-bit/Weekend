@@ -65,3 +65,39 @@ against production or real accounts.
 
 **Verdict: local/unit PASS; live/staging NOT RUN.** Deletion cannot be
 marked RESOLVED—VERIFIED until OA-02 deployment + isolated staging run pass.
+
+## 4. Isolated live-like verification readiness (2026-12-20T09:17:54+05:30)
+
+**Result: NOT EXECUTED — BLOCKED.** No disposable staging project, no `WK_*`
+configuration, no authorised credentials and no Deno binary are available in
+this environment. Every result below is either a local/code-review result or a
+staging-suite claim that was **not** executed here; none is a live result.
+
+| E-scenario | Status in this pass | Honest evidence |
+|---|---|---|
+| Deletion request | LOCAL / CODE | 047 `create_deletion_request`; web `request` action; no live call |
+| Identity verification | LOCAL / CODE | Web handler password re-auth via Auth with throwaway client; generic failure |
+| Token expiry | LOCAL | Assertion 9 (`confirm_token_expires_at > now()` in `consume_deletion_confirmation`) |
+| Single-use token | LOCAL | Atomic `UPDATE … WHERE … RETURNING`; token hash cleared on consume (assertion 5) |
+| Request status | LOCAL / CODE | `get_deletion_status` by opaque reference + hashed status token; `not_found` no-enumeration path |
+| Rate limiting | LOCAL | `check_deletion_rate_limit` with hashed IP key; staging suite not run |
+| Queue processing | LOCAL / CODE | `admin_deletion_request_queue` view, service-role only; no live queue drain executed |
+| Storage cleanup | CODE REVIEW | Recursive walk of `${userId}/`; depth > 6 or ≥ 5000 objects is a **failure**, never silent truncation |
+| Database cleanup | CODE REVIEW | `delete_user_account` RPC; failure ⇒ `failed`/`cleanup_failed`, never `completed` |
+| Auth deletion | CODE REVIEW | `auth.admin.deleteUser`; `not found` treated as success for retry idempotency |
+| Retry after failure | LOCAL / DESIGN | Fresh verification + idempotent steps; `failed` state machine; no live retry executed |
+| Duplicate requests | LOCAL | Completed requests short-circuit; concurrent confirm blocked by atomic consume |
+| Retention exceptions | **NOT IMPLEMENTED AS POLICY** | Only counsel-approved exceptions may survive; exact period/legal basis is OA-17 and was not invented |
+
+**No false success:** source review of `account-deletion-web/index.ts` confirms
+`status: 'completed'` is returned only after relational cleanup, storage walk
+and Auth deletion all succeed. Storage list/remove errors, over-cap walks and
+Auth failures each return HTTP 502 with `status: 'failed'` and a safe reason;
+even a finalisation RPC failure returns `failed` rather than claiming success.
+This is a **code-level guarantee only** — it has not been observed against a
+live-like environment.
+
+**Verdict:** IMPLEMENTED LOCALLY; DEPLOYMENT READY = NO; VERIFIED LIVE = NO.
+The environment test in §E is blocked until an isolated staging project and
+dedicated disposable test accounts are supplied. Never use real customer
+accounts for these destructive tests.

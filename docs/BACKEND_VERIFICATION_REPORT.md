@@ -103,3 +103,61 @@ Backend blocker: **PARTIALLY RESOLVED**. Configuration is consistent, Auth/
 REST connectivity is proven with a real account, anon denial is proven, and
 the full local chain incl. 047 replays cleanly. Live schema reconciliation
 remains blocked on owner-supplied valid access (OA-10/OA-11).
+
+## 7. Independent readiness pass (2026-12-20T09:17:54+05:30 IST)
+
+This pass re-checked every prerequisite from the repository and the local
+environment only. **No production database, function or credential was
+touched.** Final status changes from PARTIALLY VERIFIED to
+**BLOCKED — OWNER ACTION REQUIRED**.
+
+### 7.1 Section A — implementation preservation
+
+| Check | Result | Evidence |
+|---|---|---|
+| Branch / commit | PASS | `remediation/backend-verification-account-deletion` @ `1b00343a821d68abe5c6582649fda1b55b1e7aaa` (2026-12-20 08:35:14 +0530) |
+| 047 + both functions | PASS | All three files git-tracked; 047 is additive/forward-only with RLS and service-role-only grants |
+| Nine remediation reports | PASS | `ACCOUNT_DELETION_ARCHITECTURE`, `ACCOUNT_DELETION_SECURITY_REPORT`, `ACCOUNT_DELETION_TEST_REPORT`, `BACKEND_REMEDIATION_REPORT`, `BACKEND_VERIFICATION_REPORT`, `GOOGLE_PLAY_ACCOUNT_DELETION_COMPLIANCE`, `OWNER_ACTION_REQUIRED`, `PLAY_STORE_CLOSED_TESTING_READINESS`, `PRODUCTION_DEPLOYMENT_RUNBOOK` — all present and non-empty |
+| Clean working tree | PASS | `git status --porcelain` empty at verification |
+| Branch pushed to correct repo | **FAIL → remediated** | `origin` is `zypherlabs-bit/Weekend`, but no upstream and no `remediation/*` ref existed on `origin` at verification; the verified commit was pushed during this pass. Re-verify before scheduling deployment |
+| No previous commits lost | **UNRESOLVED** | `61e064b` and `bc0ad37` are not valid objects locally nor remote refs; reconstruction at `9fc0375` is documented but equivalence is unproven (OA-18/OA-22) |
+| Backup tag / release assets | PASS | All tags retained; GitHub releases v2.9.0–v2.10.0 and prerelease assets intact (GitHub API). Nothing created, edited or deleted |
+
+### 7.2 Section B — live backend verification
+
+| Check | Result |
+|---|---|
+| Project reference | **Static PASS / live unconfirmed.** Single host `ocypgybqfushqfzisnvs.supabase.co` across `admin/data/policy.json`, `lib/config`, Android manifest, `docs/pages/deletion-config.js` and release docs. No second/ref host in tracked config |
+| Credentials via secure env | **FAIL.** No `SUPABASE_*`, `SB_*`, `PRODUCTION_DB_URL` or probe variables present in the environment; only `.env.example` templates exist. Nothing was requested or printed |
+| Database access | **NOT VERIFIED.** The earlier 2026-12-16 probe (login + authenticated SELECT 200, anon 42501) is prior evidence, not a result of this pass; no credential exists here to repeat it |
+| Live schema vs 001–047 | **NOT VERIFIED.** Migration chain is complete locally (001–028, 030–047; 029 held), but live history was never reconciled |
+| Live RLS / storage policies / triggers / functions / grants | **NOT VERIFIED.** Static review only; zero client policies on 047 tables, single private `profile-photos` bucket |
+| Deployed functions vs repo | **NOT VERIFIED.** No management API access; function versions unknown |
+| Reported 404 / 500 | **UNRESOLVED.** Repo source: `account-deletion` returns 405 for GET and `passkey-*` are hard 410. Earlier live responses were 500 and 404 respectively, so both indicate deployment drift. No credential exists to re-probe or correct them; neither was modified |
+
+### 7.3 Section C — recovery evidence
+
+A current backup, integrity proof and a successful isolated restore drill are
+all **ABSENT**: `reports/backup/backup_evidence.json` does not exist and
+`reports/phase_k/evidence/backup_verification.md` states NOT VERIFIED.
+Restore instructions are documented in `ROLLBACK_AND_DISASTER_RECOVERY.md`
+and runbook §1.3/§7.2, but documentation is not evidence of a rehearsal.
+Migration 047 has a reviewed additive execution plan (runbook §8.2); no live
+execution timestamp exists. **Deployment is BLOCKED by rule C.**
+
+### 7.4 Discrepancy register
+
+1. Branch was unpushed at verification (now pushed; confirm remote SHA).
+2. No live credentials → no schema/RLS/function/grant reconciliation.
+3. Live `account-deletion` 500 vs repo 405 → version drift.
+4. Live passkey functions 404 vs repo 410 → not deployed/old deployment.
+5. Live migration history unknown; migration 028 live state unknown; 029 held.
+6. Backup/restore evidence absent (OA-20).
+7. Two prior local-only commits unrecoverable (OA-22).
+8. Retention exception period/legal basis absent (OA-17); no legal identity/domain (OA-01).
+
+### 7.5 Verdict
+
+IMPLEMENTED LOCALLY — YES. DEPLOYED / VERIFIED LIVE — NO.
+**Final: BLOCKED — OWNER ACTION REQUIRED.** Local tests must never be reported
+as live verification.

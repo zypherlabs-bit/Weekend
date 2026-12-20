@@ -1,18 +1,18 @@
 
-[23:19:24] Weekend local real-schema verification
-[23:19:24] Repository: E:\Projects\Weekend
-[23:19:24] psql: psql (PostgreSQL) 17.11
-[23:19:24] Database: weekend_local on 127.0.0.1:55432
-[23:19:24] Mode: disposable local PostgreSQL + PostGIS, no Supabase or production access
-[23:19:25] --- rebuild database ---
-[23:19:25] SQL: drop/create weekend_local
+[11:32:52] Weekend local real-schema verification
+[11:32:52] Repository: E:\Projects\Weekend
+[11:32:52] psql: psql (PostgreSQL) 17.11
+[11:32:52] Database: weekend_local on 127.0.0.1:55432
+[11:32:52] Mode: disposable local PostgreSQL + PostGIS, no Supabase or production access
+[11:32:53] --- rebuild database ---
+[11:32:53] SQL: drop/create weekend_local
  pg_terminate_backend 
 ----------------------
 (0 rows)
 
 DROP DATABASE
 CREATE DATABASE
-[23:19:26] SQL: Supabase-compatible bootstrap
+[11:32:54] SQL: Supabase-compatible bootstrap
 DO
 GRANT ROLE
 psql:E:/Projects/Weekend/supabase/test/local/00_bootstrap.sql:40: NOTICE:  role "authenticator" has already been granted membership in role "anon" by role "postgres"
@@ -39,17 +39,19 @@ CREATE FUNCTION
 CREATE FUNCTION
 GRANT
 GRANT
+GRANT
+GRANT
 DO
-bootstrap: roles, auth, storage and realtime publication ready
-psql:E:/Projects/Weekend/supabase/test/local/00_bootstrap.sql:218: WARNING:  "wal_level" is insufficient to publish logical changes
+psql:E:/Projects/Weekend/supabase/test/local/00_bootstrap.sql:223: WARNING:  "wal_level" is insufficient to publish logical changes
 HINT:  Set "wal_level" to "logical" before creating subscriptions.
+bootstrap: roles, auth, storage and realtime publication ready
  postgres_version | available_postgis_version 
 ------------------+---------------------------
  17.11            | 3.7.0
 (1 row)
 
-[23:19:27] --- replay migrations 001-038 ---
-[23:19:27] SQL: 001_initial_schema.sql
+[11:32:56] --- replay migrations 001-038 ---
+[11:32:56] SQL: 001_initial_schema.sql
 CREATE EXTENSION
 CREATE EXTENSION
 CREATE TABLE
@@ -101,7 +103,7 @@ CREATE INDEX
 CREATE INDEX
 CREATE INDEX
 CREATE INDEX
-[23:19:29] SQL: 002_rls_policies.sql
+[11:32:59] SQL: 002_rls_policies.sql
 ALTER TABLE
 ALTER TABLE
 ALTER TABLE
@@ -165,7 +167,7 @@ CREATE POLICY
 CREATE POLICY
 CREATE POLICY
 CREATE POLICY
-[23:19:29] SQL: 003_database_functions.sql
+[11:33:00] SQL: 003_database_functions.sql
 CREATE FUNCTION
 CREATE TRIGGER
 CREATE TRIGGER
@@ -183,13 +185,13 @@ CREATE FUNCTION
 CREATE FUNCTION
 CREATE FUNCTION
 CREATE FUNCTION
-[23:19:30] SQL: 004_storage_policies.sql
+[11:33:00] SQL: 004_storage_policies.sql
 INSERT 0 1
 CREATE POLICY
 CREATE POLICY
 CREATE POLICY
 CREATE POLICY
-[23:19:30] SQL: 005_security_hardening.sql
+[11:33:00] SQL: 005_security_hardening.sql
 ALTER TABLE
 ALTER TABLE
 CREATE INDEX
@@ -205,11 +207,11 @@ CREATE FUNCTION
 CREATE FUNCTION
 GRANT
 GRANT
-[23:19:30] SQL: replay compatibility before 006
+[11:33:00] SQL: replay compatibility before 006
 DROP FUNCTION
 DROP FUNCTION
 ALTER TABLE
-[23:19:31] SQL: 006_security_fixes.sql
+[11:33:00] SQL: 006_security_fixes.sql
 CREATE FUNCTION
 CREATE FUNCTION
 CREATE FUNCTION
@@ -243,7 +245,7 @@ GRANT
 GRANT
 GRANT
 GRANT
-[23:19:31] SQL: 007_advertisements_and_location.sql
+[11:33:00] SQL: 007_advertisements_and_location.sql
 CREATE EXTENSION
 psql:E:/Projects/Weekend/supabase/migrations/007_advertisements_and_location.sql:7: NOTICE:  extension "uuid-ossp" already exists, skipping
 CREATE TABLE
@@ -279,13 +281,13 @@ CREATE FUNCTION
 DROP TRIGGER
 psql:E:/Projects/Weekend/supabase/migrations/007_advertisements_and_location.sql:207: NOTICE:  trigger "ad_campaigns_updated_at_trigger" for relation "public.ad_campaigns" does not exist, skipping
 CREATE TRIGGER
+DROP TRIGGER
 psql:E:/Projects/Weekend/supabase/migrations/007_advertisements_and_location.sql:213: NOTICE:  trigger "advertisements_updated_at_trigger" for relation "public.advertisements" does not exist, skipping
-DROP TRIGGER
 CREATE TRIGGER
-DROP TRIGGER
 psql:E:/Projects/Weekend/supabase/migrations/007_advertisements_and_location.sql:219: NOTICE:  trigger "ad_config_updated_at_trigger" for relation "public.ad_config" does not exist, skipping
+DROP TRIGGER
 CREATE TRIGGER
-[23:19:31] SQL: 008_advertisements_rls_and_functions.sql
+[11:33:00] SQL: 008_advertisements_rls_and_functions.sql
 ALTER TABLE
 ALTER TABLE
 ALTER TABLE
@@ -314,10 +316,10 @@ CREATE FUNCTION
 GRANT
 CREATE FUNCTION
 GRANT
-[23:19:32] SQL: 009_account_deletion_service_role.sql
+[11:33:01] SQL: 009_account_deletion_service_role.sql
 CREATE FUNCTION
 GRANT
-[23:19:32] SQL: 010_realtime_and_notifications.sql
+[11:33:01] SQL: 010_realtime_and_notifications.sql
 DO
 DO
 CREATE POLICY
@@ -326,18 +328,18 @@ DROP TRIGGER
 psql:E:/Projects/Weekend/supabase/migrations/010_realtime_and_notifications.sql:64: NOTICE:  trigger "on_message_bump_unread" for relation "public.messages" does not exist, skipping
 CREATE TRIGGER
 CREATE FUNCTION
-DROP TRIGGER
 psql:E:/Projects/Weekend/supabase/migrations/010_realtime_and_notifications.sql:81: NOTICE:  trigger "on_member_read_reset" for relation "public.conversation_members" does not exist, skipping
+DROP TRIGGER
 CREATE TRIGGER
 CREATE FUNCTION
-DROP TRIGGER
 psql:E:/Projects/Weekend/supabase/migrations/010_realtime_and_notifications.sql:165: NOTICE:  trigger "on_like_created" for relation "public.likes" does not exist, skipping
+DROP TRIGGER
 CREATE TRIGGER
 CREATE FUNCTION
 DROP TRIGGER
 psql:E:/Projects/Weekend/supabase/migrations/010_realtime_and_notifications.sql:202: NOTICE:  trigger "on_message_notify" for relation "public.messages" does not exist, skipping
 CREATE TRIGGER
-[23:19:32] SQL: 011_photo_visibility.sql
+[11:33:01] SQL: 011_photo_visibility.sql
 CREATE FUNCTION
 DROP TRIGGER
 DROP TRIGGER
@@ -351,7 +353,7 @@ REVOKE
 GRANT
 REVOKE
 GRANT
-[23:19:32] SQL: 012_profile_fields.sql
+[11:33:01] SQL: 012_profile_fields.sql
 psql:E:/Projects/Weekend/supabase/migrations/012_profile_fields.sql:14: NOTICE:  column "occupation" of relation "profiles" already exists, skipping
 psql:E:/Projects/Weekend/supabase/migrations/012_profile_fields.sql:14: NOTICE:  column "education" of relation "profiles" already exists, skipping
 psql:E:/Projects/Weekend/supabase/migrations/012_profile_fields.sql:14: NOTICE:  column "favorite_music" of relation "profiles" already exists, skipping
@@ -359,7 +361,7 @@ psql:E:/Projects/Weekend/supabase/migrations/012_profile_fields.sql:14: NOTICE: 
 ALTER TABLE
 GRANT
 GRANT
-[23:19:33] SQL: 013_plans_rls_recursion_fix.sql
+[11:33:01] SQL: 013_plans_rls_recursion_fix.sql
 CREATE FUNCTION
 CREATE FUNCTION
 CREATE FUNCTION
@@ -374,7 +376,7 @@ DROP POLICY
 CREATE POLICY
 DROP POLICY
 CREATE POLICY
-[23:19:33] SQL: 014_social_media_policy.sql
+[11:33:01] SQL: 014_social_media_policy.sql
 CREATE FUNCTION
 CREATE FUNCTION
 DROP TRIGGER
@@ -383,12 +385,12 @@ CREATE TRIGGER
 GRANT
 COMMENT
 COMMENT
-[23:19:33] SQL: 015_signup_profile_fields.sql
+[11:33:01] SQL: 015_signup_profile_fields.sql
 UPDATE 0
 ALTER TABLE
 ALTER TABLE
 CREATE FUNCTION
-[23:19:33] SQL: 016_user_settings_persisted_columns.sql
+[11:33:01] SQL: 016_user_settings_persisted_columns.sql
 ALTER TABLE
 ALTER TABLE
 ALTER TABLE
@@ -400,7 +402,7 @@ GRANT
 psql:E:/Projects/Weekend/supabase/migrations/016_user_settings_persisted_columns.sql:81: NOTICE:  constraint "user_settings_weekend_availability_shape" of relation "user_settings" does not exist, skipping
 ALTER TABLE
 ALTER TABLE
-[23:19:34] SQL: 017_referral_integrity.sql
+[11:33:01] SQL: 017_referral_integrity.sql
 CREATE FUNCTION
 DO
 CREATE FUNCTION
@@ -415,7 +417,7 @@ GRANT
 CREATE FUNCTION
 REVOKE
 GRANT
-[23:19:34] SQL: 018_edit_profile_live_fixes.sql
+[11:33:02] SQL: 018_edit_profile_live_fixes.sql
 GRANT
 GRANT
 ALTER TABLE
@@ -439,12 +441,12 @@ DROP POLICY
 CREATE POLICY
 DROP POLICY
 CREATE POLICY
-[23:19:34] SQL: 019_weekend_availability_shape_fix.sql
+[11:33:02] SQL: 019_weekend_availability_shape_fix.sql
 CREATE FUNCTION
 ALTER TABLE
 ALTER TABLE
 COMMENT
-[23:19:34] SQL: 020_orphan_profile_repair.sql
+[11:33:02] SQL: 020_orphan_profile_repair.sql
 CREATE FUNCTION
 REVOKE
 COMMENT
@@ -460,19 +462,19 @@ ALTER TABLE
 ALTER TABLE
 ALTER TABLE
 ALTER TABLE
-[23:19:35] SQL: 021_referral_code_on_insert.sql
+[11:33:02] SQL: 021_referral_code_on_insert.sql
 DO
 CREATE FUNCTION
 DROP TRIGGER
 psql:E:/Projects/Weekend/supabase/migrations/021_referral_code_on_insert.sql:106: NOTICE:  trigger "on_profile_referral_code" for relation "public.profiles" does not exist, skipping
 CREATE TRIGGER
-[23:19:35] SQL: 022_advanced_search.sql
+[11:33:02] SQL: 022_advanced_search.sql
+ALTER TABLE
 ALTER TABLE
 psql:E:/Projects/Weekend/supabase/migrations/022_advanced_search.sql:70: NOTICE:  constraint "profiles_smoking_check" of relation "profiles" does not exist, skipping
 ALTER TABLE
 ALTER TABLE
 psql:E:/Projects/Weekend/supabase/migrations/022_advanced_search.sql:74: NOTICE:  constraint "profiles_drinking_check" of relation "profiles" does not exist, skipping
-ALTER TABLE
 ALTER TABLE
 psql:E:/Projects/Weekend/supabase/migrations/022_advanced_search.sql:78: NOTICE:  constraint "profiles_exercise_check" of relation "profiles" does not exist, skipping
 ALTER TABLE
@@ -506,7 +508,7 @@ REVOKE
 GRANT
 GRANT
 GRANT
-[23:19:35] SQL: 023_hard_filters_and_photo_minimum.sql
+[11:33:02] SQL: 023_hard_filters_and_photo_minimum.sql
 psql:E:/Projects/Weekend/supabase/migrations/023_hard_filters_and_photo_minimum.sql:64: NOTICE:  column "height_cm" of relation "profiles" already exists, skipping
 psql:E:/Projects/Weekend/supabase/migrations/023_hard_filters_and_photo_minimum.sql:64: NOTICE:  column "languages" of relation "profiles" already exists, skipping
 psql:E:/Projects/Weekend/supabase/migrations/023_hard_filters_and_photo_minimum.sql:64: NOTICE:  column "smoking" of relation "profiles" already exists, skipping
@@ -520,8 +522,8 @@ GRANT
 CREATE FUNCTION
 CREATE FUNCTION
 CREATE FUNCTION
-DROP TRIGGER
 psql:E:/Projects/Weekend/supabase/migrations/023_hard_filters_and_photo_minimum.sql:135: NOTICE:  trigger "on_photo_count_change" for relation "public.profile_photos" does not exist, skipping
+DROP TRIGGER
 CREATE TRIGGER
 UPDATE 0
 CREATE FUNCTION
@@ -549,10 +551,10 @@ CREATE INDEX
 CREATE FUNCTION
 REVOKE
 GRANT
-[23:19:36] SQL: 024_pin_search_path.sql
+[11:33:03] SQL: 024_pin_search_path.sql
 DO
 DO
-[23:19:36] SQL: 025_profile_experience_and_mfa_recovery.sql
+[11:33:03] SQL: 025_profile_experience_and_mfa_recovery.sql
 CREATE EXTENSION
 ALTER TABLE
 COMMENT
@@ -612,15 +614,15 @@ GRANT
 CREATE FUNCTION
 REVOKE
 GRANT
-[23:19:36] SQL: 026_dating_platform_completion.sql
+[11:33:03] SQL: 026_dating_platform_completion.sql
 DO
 CREATE INDEX
 CREATE INDEX
 CREATE INDEX
 CREATE INDEX
 psql:E:/Projects/Weekend/supabase/migrations/026_dating_platform_completion.sql:107: NOTICE:  relation "idx_matches_user_a" already exists, skipping
-psql:E:/Projects/Weekend/supabase/migrations/026_dating_platform_completion.sql:109: NOTICE:  relation "idx_matches_user_b" already exists, skipping
 CREATE INDEX
+psql:E:/Projects/Weekend/supabase/migrations/026_dating_platform_completion.sql:109: NOTICE:  relation "idx_matches_user_b" already exists, skipping
 CREATE INDEX
 CREATE INDEX
 CREATE INDEX
@@ -654,8 +656,8 @@ CREATE FUNCTION
 DROP TRIGGER
 psql:E:/Projects/Weekend/supabase/migrations/026_dating_platform_completion.sql:474: NOTICE:  trigger "on_profile_completion_sync" for relation "public.profiles" does not exist, skipping
 CREATE TRIGGER
-psql:E:/Projects/Weekend/supabase/migrations/026_dating_platform_completion.sql:480: NOTICE:  trigger "on_profile_completion_sync_insert" for relation "public.profiles" does not exist, skipping
 DROP TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/026_dating_platform_completion.sql:480: NOTICE:  trigger "on_profile_completion_sync_insert" for relation "public.profiles" does not exist, skipping
 CREATE TRIGGER
 DROP FUNCTION
 CREATE FUNCTION
@@ -711,7 +713,7 @@ REVOKE
 GRANT
 GRANT
 UPDATE 0
-[23:19:37] SQL: 027_device_tokens_and_mode_queries.sql
+[11:33:04] SQL: 027_device_tokens_and_mode_queries.sql
 CREATE TABLE
 CREATE INDEX
 CREATE INDEX
@@ -719,21 +721,21 @@ ALTER TABLE
 CREATE POLICY
 CREATE POLICY
 CREATE POLICY
-psql:E:/Projects/Weekend/supabase/migrations/027_device_tokens_and_mode_queries.sql:76: NOTICE:  function public.get_nearby_profiles(uuid,pg_catalog.int4,pg_catalog.int4,pg_catalog.numeric,text,text[],pg_catalog.int4,pg_catalog.int4) does not exist, skipping
 DROP FUNCTION
+psql:E:/Projects/Weekend/supabase/migrations/027_device_tokens_and_mode_queries.sql:76: NOTICE:  function public.get_nearby_profiles(uuid,pg_catalog.int4,pg_catalog.int4,pg_catalog.numeric,text,text[],pg_catalog.int4,pg_catalog.int4) does not exist, skipping
 CREATE FUNCTION
 REVOKE
 GRANT
-[23:19:37] SQL: 028_adult_only_enforcement.sql
-psql:E:/Projects/Weekend/supabase/migrations/028_adult_only_enforcement.sql:62: NOTICE:  Weekend age audit: 0 profile(s) under 18, 0 profile(s) with no date of birth.
+[11:33:04] SQL: 028_adult_only_enforcement.sql
 DO
+psql:E:/Projects/Weekend/supabase/migrations/028_adult_only_enforcement.sql:62: NOTICE:  Weekend age audit: 0 profile(s) under 18, 0 profile(s) with no date of birth.
 CREATE FUNCTION
 DROP TRIGGER
 psql:E:/Projects/Weekend/supabase/migrations/028_adult_only_enforcement.sql:114: NOTICE:  trigger "on_adult_date_of_birth" for relation "public.profiles" does not exist, skipping
 CREATE TRIGGER
 CREATE FUNCTION
-DROP TRIGGER
 psql:E:/Projects/Weekend/supabase/migrations/028_adult_only_enforcement.sql:150: NOTICE:  trigger "on_freeze_date_of_birth" for relation "public.profiles" does not exist, skipping
+DROP TRIGGER
 CREATE TRIGGER
 CREATE FUNCTION
 REVOKE
@@ -746,11 +748,11 @@ ALTER FUNCTION
 CREATE FUNCTION
 REVOKE
 GRANT
-[23:19:38] SQL: 030_fix_advanced_search_score_type.sql
+[11:33:04] SQL: 030_fix_advanced_search_score_type.sql
 CREATE FUNCTION
 REVOKE
 GRANT
-[23:19:38] SQL: 031_unified_discovery_entitlements_and_modes.sql
+[11:33:04] SQL: 031_unified_discovery_entitlements_and_modes.sql
 CREATE TABLE
 CREATE INDEX
 ALTER TABLE
@@ -828,7 +830,7 @@ REVOKE
 GRANT
 ALTER TABLE
 ALTER TABLE
-[23:19:38] SQL: 032_like_priority_and_match_lifecycle.sql
+[11:33:04] SQL: 032_like_priority_and_match_lifecycle.sql
 ALTER TABLE
 ALTER TABLE
 ALTER TABLE
@@ -871,8 +873,8 @@ ALTER TABLE
 DROP POLICY
 psql:E:/Projects/Weekend/supabase/migrations/032_like_priority_and_match_lifecycle.sql:884: NOTICE:  policy "opening_moves_select_own" for relation "public.opening_moves" does not exist, skipping
 CREATE POLICY
-psql:E:/Projects/Weekend/supabase/migrations/032_like_priority_and_match_lifecycle.sql:889: NOTICE:  policy "opening_moves_insert_own" for relation "public.opening_moves" does not exist, skipping
 DROP POLICY
+psql:E:/Projects/Weekend/supabase/migrations/032_like_priority_and_match_lifecycle.sql:889: NOTICE:  policy "opening_moves_insert_own" for relation "public.opening_moves" does not exist, skipping
 CREATE POLICY
 DROP POLICY
 psql:E:/Projects/Weekend/supabase/migrations/032_like_priority_and_match_lifecycle.sql:894: NOTICE:  policy "opening_moves_update_own" for relation "public.opening_moves" does not exist, skipping
@@ -886,7 +888,7 @@ psql:E:/Projects/Weekend/supabase/migrations/032_like_priority_and_match_lifecyc
 CREATE TRIGGER
 REVOKE
 GRANT
-[23:19:38] SQL: 033_support_and_message_risk.sql
+[11:33:05] SQL: 033_support_and_message_risk.sql
 CREATE TABLE
 CREATE INDEX
 ALTER TABLE
@@ -914,15 +916,15 @@ CREATE FUNCTION
 DROP TRIGGER
 psql:E:/Projects/Weekend/supabase/migrations/033_support_and_message_risk.sql:172: NOTICE:  trigger "on_message_risk_score" for relation "public.messages" does not exist, skipping
 CREATE TRIGGER
-[23:19:39] SQL: 034_fix_spotlight_lateral_alias.sql
+[11:33:05] SQL: 034_fix_spotlight_lateral_alias.sql
 CREATE FUNCTION
 REVOKE
 GRANT
-[23:19:39] SQL: 035_search_profiles_legacy_overload_privacy_wrapper.sql
+[11:33:05] SQL: 035_search_profiles_legacy_overload_privacy_wrapper.sql
 CREATE FUNCTION
 REVOKE
 GRANT
-[23:19:39] SQL: 036_harden_helper_function_grants.sql
+[11:33:05] SQL: 036_harden_helper_function_grants.sql
 REVOKE
 REVOKE
 REVOKE
@@ -931,7 +933,7 @@ DROP FUNCTION
 psql:E:/Projects/Weekend/supabase/migrations/036_harden_helper_function_grants.sql:48: NOTICE:  function public.tmp_probe_dollar() does not exist, skipping
 GRANT
 GRANT
-[23:19:40] SQL: 037_notification_preferences.sql
+[11:33:05] SQL: 037_notification_preferences.sql
 ALTER TABLE
 ALTER TABLE
 ALTER TABLE
@@ -946,7 +948,7 @@ ALTER TABLE
 ALTER TABLE
 ALTER TABLE
 ALTER TABLE
-[23:19:40] SQL: 038_security_advisor_remediation.sql
+[11:33:05] SQL: 038_security_advisor_remediation.sql
 psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:  Current grants on spatial_ref_sys:
 psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    PUBLIC: SELECT
 psql:E:/Projects/Weekend/supabase/migrations/038_security_advisor_remediation.sql:48: NOTICE:    service_role: INSERT
@@ -1257,7 +1259,7 @@ CREATE INDEX
 CREATE INDEX
 CREATE INDEX
 CREATE INDEX
-[23:19:41] SQL: fixture
+[11:33:05] SQL: fixture
 DROP SCHEMA
 psql:E:/Projects/Weekend/supabase/test/local/10_fixture.sql:16: NOTICE:  schema "harness" does not exist, skipping
 CREATE SCHEMA
@@ -1303,7 +1305,7 @@ INSERT 0 1
 INSERT 0 1
 DO
 fixture: 12 identities, 10 activated profiles, A-B match/conversation/message, plans and safety data ready
-[23:19:42] SQL: pre-fix probes
+[11:33:06] SQL: pre-fix probes
 --- PRE-FIX: SEC-01 grants ---
 DO
 --- PRE-FIX: A reads B raw coordinates ---
@@ -1325,20 +1327,20 @@ SET
 DO
 RESET
 pre-fix probes complete
-[23:19:42] --- REST pre-fix reproduction (039/040 not applied yet) ---
-[23:20:31] PostgREST ready (pid 16192)
-[23:20:31] SQL: PostgREST schema reload
+[11:33:06] --- REST pre-fix reproduction (039/040 not applied yet) ---
+[11:34:01] PostgREST ready (pid 15004)
+[11:34:01] SQL: PostgREST schema reload
 NOTIFY
-[23:20:34] REST pre-fix A reads B coordinates -> HTTP 200 | [{"latitude":12.972,"longitude":77.595}]
-[23:20:34] PASS PRE-FIX REST SEC-01 reproduced (A reads B coordinates) (HTTP 200)
-[23:20:34] REST pre-fix anon reads coordinates -> HTTP 401 | {"code":"42501","details":null,"hint":null,"message":"permission denied for table profiles"}
-[23:20:34] PASS PRE-FIX REST anon already denied coordinates (HTTP 401)
-[23:20:34] REST pre-fix B reports C -> HTTP 400 | {"code":"P0001","details":null,"hint":null,"message":"Profile unavailable"}
-[23:20:34] PASS PRE-FIX REST F-022 reproduced (active report rejected) (HTTP 400)
-[23:20:34] REST pre-fix A writes own is_active -> HTTP 204 | 
-[23:20:34] PASS PRE-FIX REST 043 reproduced (owner writes backend-owned is_active) (HTTP 204)
-[23:20:34] --- apply 039 and 040 ---
-[23:20:34] SQL: 039_profile_coordinate_column_grants.sql
+[11:34:03] REST pre-fix A reads B coordinates -> HTTP 200 | [{"latitude":12.972,"longitude":77.595}]
+[11:34:03] PASS PRE-FIX REST SEC-01 reproduced (A reads B coordinates) (HTTP 200)
+[11:34:03] REST pre-fix anon reads coordinates -> HTTP 401 | {"code":"42501","details":null,"hint":null,"message":"permission denied for table profiles"}
+[11:34:03] PASS PRE-FIX REST anon already denied coordinates (HTTP 401)
+[11:34:03] REST pre-fix B reports C -> HTTP 400 | {"code":"P0001","details":null,"hint":null,"message":"Profile unavailable"}
+[11:34:03] PASS PRE-FIX REST F-022 reproduced (active report rejected) (HTTP 400)
+[11:34:03] REST pre-fix A writes own is_active -> HTTP 204 | 
+[11:34:03] PASS PRE-FIX REST 043 reproduced (owner writes backend-owned is_active) (HTTP 204)
+[11:34:03] --- apply 039 and 040 ---
+[11:34:03] SQL: 039_profile_coordinate_column_grants.sql
 REVOKE
 REVOKE
 REVOKE
@@ -1348,12 +1350,12 @@ GRANT
 GRANT
 DO
 DO
-[23:20:34] SQL: 040_submit_report_target_eligibility.sql
+[11:34:03] SQL: 040_submit_report_target_eligibility.sql
 CREATE FUNCTION
 REVOKE
 GRANT
 COMMENT
-[23:20:34] SQL: after 040 / before 041 probes
+[11:34:03] SQL: after 040 / before 041 probes
 --- AFTER 040 / BEFORE 041: active B is reportable (040 fix) ---
 SET
  act 
@@ -1376,13 +1378,13 @@ DO
 after-040 / pre-041 probe complete
 RESET
 DELETE 1
-[23:20:35] --- apply 041, 042, 043 and 044 ---
-[23:20:35] SQL: 041_auth_user_state_active_bans_only.sql
+[11:34:04] --- apply 041, 042, 043, 044, 045 and 046 ---
+[11:34:04] SQL: 041_auth_user_state_active_bans_only.sql
 CREATE VIEW
 COMMENT
 REVOKE
 DO
-[23:20:35] SQL: 042_discovery_ban_exclusion.sql
+[11:34:04] SQL: 042_discovery_ban_exclusion.sql
 CREATE FUNCTION
 CREATE FUNCTION
 REVOKE
@@ -1391,7 +1393,7 @@ REVOKE
 GRANT
 COMMENT
 COMMENT
-[23:20:35] SQL: 043_profiles_update_column_grants.sql
+[11:34:04] SQL: 043_profiles_update_column_grants.sql
 REVOKE
 REVOKE
 REVOKE
@@ -1400,14 +1402,15 @@ REVOKE
 REVOKE
 GRANT
 DO
-[23:20:35] SQL: 044_residual_advisor_findings.sql
+[11:34:04] SQL: 044_residual_advisor_findings.sql
 ALTER TABLE
 DROP POLICY
 psql:E:/Projects/Weekend/supabase/migrations/044_residual_advisor_findings.sql:35: NOTICE:  policy "authenticated can read profile requirements" for relation "public.profile_requirements" does not exist, skipping
 CREATE POLICY
 REVOKE
 GRANT
-REVOKE
+DO
+DO
 REVOKE
 GRANT
 REVOKE
@@ -1437,8 +1440,115 @@ GRANT
 REVOKE
 GRANT
 DO
-[23:20:36] --- idempotency: re-apply 039-044 ---
-[23:20:36] SQL: idempotency re-apply 039_profile_coordinate_column_grants.sql
+[11:34:04] SQL: 045_profiles_insert_grants_and_photo_read_scope.sql
+REVOKE
+REVOKE
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DO
+DO
+[11:34:04] SQL: 046_master_security_remediation.sql
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+DROP TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/046_master_security_remediation.sql:112: NOTICE:  trigger "on_profile_photo_path_ownership" for relation "public.profile_photos" does not exist, skipping
+CREATE TRIGGER
+REVOKE
+CREATE INDEX
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+REVOKE
+REVOKE
+REVOKE
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+GRANT
+CREATE FUNCTION
+DROP TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/046_master_security_remediation.sql:653: NOTICE:  trigger "on_message_content_protected" for relation "public.messages" does not exist, skipping
+CREATE TRIGGER
+REVOKE
+CREATE FUNCTION
+DROP TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/046_master_security_remediation.sql:696: NOTICE:  trigger "on_like_caller_active" for relation "public.likes" does not exist, skipping
+CREATE TRIGGER
+DROP TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/046_master_security_remediation.sql:702: NOTICE:  trigger "on_message_caller_active" for relation "public.messages" does not exist, skipping
+CREATE TRIGGER
+REVOKE
+CREATE FUNCTION
+DO
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DROP TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/046_master_security_remediation.sql:871: NOTICE:  trigger "on_notification_content_protected" for relation "public.notifications" does not exist, skipping
+CREATE TRIGGER
+REVOKE
+DROP POLICY
+psql:E:/Projects/Weekend/supabase/migrations/046_master_security_remediation.sql:879: NOTICE:  policy "Users can delete their own device tokens" for relation "public.device_tokens" does not exist, skipping
+CREATE POLICY
+REVOKE
+DO
+[11:34:05] SQL: 047_deletion_lifecycle.sql
+CREATE EXTENSION
+psql:E:/Projects/Weekend/supabase/migrations/047_deletion_lifecycle.sql:33: NOTICE:  extension "pgcrypto" already exists, skipping
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+REVOKE
+REVOKE
+REVOKE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+REVOKE
 REVOKE
 REVOKE
 REVOKE
@@ -1446,19 +1556,59 @@ REVOKE
 REVOKE
 GRANT
 GRANT
-DO
-DO
-[23:20:36] SQL: idempotency re-apply 040_submit_report_target_eligibility.sql
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+CREATE VIEW
+REVOKE
+GRANT
+[11:34:05] SQL: 048_remediation_F6R_race_notifications.sql
+DROP TRIGGER
+DROP TRIGGER
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
 CREATE FUNCTION
 REVOKE
 GRANT
 COMMENT
-[23:20:36] SQL: idempotency re-apply 041_auth_user_state_active_bans_only.sql
+CREATE FUNCTION
+REVOKE
+GRANT
+DO
+CREATE INDEX
+DO
+DO
+[11:34:05] --- idempotency: re-apply 039-048 ---
+[11:34:05] SQL: idempotency re-apply 039_profile_coordinate_column_grants.sql
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+GRANT
+GRANT
+DO
+DO
+[11:34:05] SQL: idempotency re-apply 040_submit_report_target_eligibility.sql
+CREATE FUNCTION
+REVOKE
+GRANT
+COMMENT
+[11:34:05] SQL: idempotency re-apply 041_auth_user_state_active_bans_only.sql
 CREATE VIEW
 COMMENT
 REVOKE
 DO
-[23:20:37] SQL: idempotency re-apply 042_discovery_ban_exclusion.sql
+[11:34:05] SQL: idempotency re-apply 042_discovery_ban_exclusion.sql
 CREATE FUNCTION
 CREATE FUNCTION
 REVOKE
@@ -1467,7 +1617,7 @@ REVOKE
 GRANT
 COMMENT
 COMMENT
-[23:20:37] SQL: idempotency re-apply 043_profiles_update_column_grants.sql
+[11:34:05] SQL: idempotency re-apply 043_profiles_update_column_grants.sql
 REVOKE
 REVOKE
 REVOKE
@@ -1476,13 +1626,14 @@ REVOKE
 REVOKE
 GRANT
 DO
-[23:20:37] SQL: idempotency re-apply 044_residual_advisor_findings.sql
+[11:34:06] SQL: idempotency re-apply 044_residual_advisor_findings.sql
 ALTER TABLE
 DROP POLICY
 CREATE POLICY
 REVOKE
 GRANT
-REVOKE
+DO
+DO
 REVOKE
 GRANT
 REVOKE
@@ -1512,23 +1663,179 @@ GRANT
 REVOKE
 GRANT
 DO
-[23:20:37] SQL: PostgREST schema reload
+[11:34:06] SQL: idempotency re-apply 045_profiles_insert_grants_and_photo_read_scope.sql
+REVOKE
+REVOKE
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DO
+DO
+[11:34:06] SQL: idempotency re-apply 046_master_security_remediation.sql
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+REVOKE
+CREATE INDEX
+psql:E:/Projects/Weekend/supabase/migrations/046_master_security_remediation.sql:123: NOTICE:  relation "profile_photos_storage_path_unique" already exists, skipping
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+REVOKE
+REVOKE
+REVOKE
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+GRANT
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+REVOKE
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+DROP TRIGGER
+CREATE TRIGGER
+REVOKE
+CREATE FUNCTION
+DO
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+REVOKE
+DROP POLICY
+CREATE POLICY
+REVOKE
+DO
+[11:34:06] SQL: idempotency re-apply 047_deletion_lifecycle.sql
+CREATE EXTENSION
+psql:E:/Projects/Weekend/supabase/migrations/047_deletion_lifecycle.sql:33: NOTICE:  extension "pgcrypto" already exists, skipping
+CREATE TABLE
+psql:E:/Projects/Weekend/supabase/migrations/047_deletion_lifecycle.sql:71: NOTICE:  relation "deletion_requests" already exists, skipping
+CREATE INDEX
+psql:E:/Projects/Weekend/supabase/migrations/047_deletion_lifecycle.sql:75: NOTICE:  relation "deletion_requests_confirm_hash_idx" already exists, skipping
+CREATE INDEX
+psql:E:/Projects/Weekend/supabase/migrations/047_deletion_lifecycle.sql:78: NOTICE:  relation "deletion_requests_status_hash_idx" already exists, skipping
+CREATE INDEX
+psql:E:/Projects/Weekend/supabase/migrations/047_deletion_lifecycle.sql:80: NOTICE:  relation "deletion_requests_status_idx" already exists, skipping
+CREATE TABLE
+psql:E:/Projects/Weekend/supabase/migrations/047_deletion_lifecycle.sql:94: NOTICE:  relation "deletion_audit" already exists, skipping
+psql:E:/Projects/Weekend/supabase/migrations/047_deletion_lifecycle.sql:96: NOTICE:  relation "deletion_audit_request_idx" already exists, skipping
+CREATE INDEX
+CREATE TABLE
+psql:E:/Projects/Weekend/supabase/migrations/047_deletion_lifecycle.sql:104: NOTICE:  relation "deletion_rate_limits" already exists, skipping
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+REVOKE
+REVOKE
+REVOKE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+CREATE VIEW
+REVOKE
+GRANT
+[11:34:06] SQL: idempotency re-apply 048_remediation_F6R_race_notifications.sql
+DROP TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/048_remediation_F6R_race_notifications.sql:54: NOTICE:  trigger "on_like_insert" for relation "public.likes" does not exist, skipping
+DROP TRIGGER
+psql:E:/Projects/Weekend/supabase/migrations/048_remediation_F6R_race_notifications.sql:57: NOTICE:  trigger "referrals_updated_at" for relation "public.referrals" does not exist, skipping
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+COMMENT
+CREATE FUNCTION
+REVOKE
+GRANT
+DO
+CREATE INDEX
+psql:E:/Projects/Weekend/supabase/migrations/048_remediation_F6R_race_notifications.sql:838: NOTICE:  relation "conversations_match_id_unique" already exists, skipping
+DO
+DO
+[11:34:06] SQL: PostgREST schema reload
 NOTIFY
-[23:20:38] --- REST post-fix verification ---
-[23:20:38] REST post-fix A reads B coordinates -> HTTP 403 | {"code":"42501","details":null,"hint":null,"message":"permission denied for table profiles"}
-[23:20:38] PASS POST-FIX REST SEC-01 (A denied coordinates) (HTTP 403)
-[23:20:38] REST post-fix A reads B public columns -> HTTP 200 | [{"display_name":"Account B","city":"Bengaluru"}]
-[23:20:38] PASS POST-FIX REST public columns still readable (HTTP 200)
-[23:20:38] REST post-fix anon reads coordinates -> HTTP 401 | {"code":"42501","details":null,"hint":null,"message":"permission denied for table profiles"}
-[23:20:38] PASS POST-FIX REST anon denied coordinates (HTTP 401)
-[23:20:38] REST post-fix B reports C -> HTTP 200 | {"submitted": true, "already_open": false}
-[23:20:38] PASS POST-FIX REST F-022 (active report accepted) (HTTP 200)
-[23:20:39] REST post-fix A writes own is_active -> HTTP 403 | {"code":"42501","details":null,"hint":null,"message":"permission denied for table profiles"}
-[23:20:39] PASS POST-FIX REST 043 (protected column denied) (HTTP 403)
-[23:20:39] REST post-fix A writes own city -> HTTP 204 | 
-[23:20:39] PASS POST-FIX REST editable column still writable (HTTP 204)
-[23:20:39] --- SQL suites on the fixed real schema ---
-[23:20:39] SQL: SEC-01 + F-022 + 041 assertions
+[11:34:07] --- REST post-fix verification ---
+[11:34:07] REST post-fix A reads B coordinates -> HTTP 403 | {"code":"42501","details":null,"hint":null,"message":"permission denied for table profiles"}
+[11:34:07] PASS POST-FIX REST SEC-01 (A denied coordinates) (HTTP 403)
+[11:34:07] REST post-fix A reads B public columns -> HTTP 200 | [{"display_name":"Account B","city":"Bengaluru"}]
+[11:34:07] PASS POST-FIX REST public columns still readable (HTTP 200)
+[11:34:07] REST post-fix anon reads coordinates -> HTTP 401 | {"code":"42501","details":null,"hint":null,"message":"permission denied for table profiles"}
+[11:34:07] PASS POST-FIX REST anon denied coordinates (HTTP 401)
+[11:34:07] REST post-fix B reports C -> HTTP 200 | {"submitted": true, "already_open": false}
+[11:34:07] PASS POST-FIX REST F-022 (active report accepted) (HTTP 200)
+[11:34:07] REST post-fix A writes own is_active -> HTTP 403 | {"code":"42501","details":null,"hint":null,"message":"permission denied for table profiles"}
+[11:34:07] PASS POST-FIX REST 043 (protected column denied) (HTTP 403)
+[11:34:07] REST post-fix A writes own city -> HTTP 204 | 
+[11:34:07] PASS POST-FIX REST editable column still writable (HTTP 204)
+[11:34:07] REST post-fix A inserts own is_active -> HTTP 403 | {"code":"42501","details":null,"hint":null,"message":"permission denied for table profiles"}
+[11:34:07] PASS POST-FIX REST 045 (protected INSERT column denied) (HTTP 403)
+[11:34:07] REST post-fix A inserts editable columns -> HTTP 409 | {"code":"23505","details":null,"hint":null,"message":"duplicate key value violates unique constraint \"profiles_pkey\""}
+[11:34:07] PASS POST-FIX REST 045 (editable INSERT reaches the row constraint) (HTTP 409)
+[11:34:07] --- SQL suites on the fixed real schema ---
+[11:34:07] SQL: SEC-01 + F-022 + 041 assertions
 --- SEC-01: result-shape audit ---
 DO
 --- SEC-01: privilege checks ---
@@ -1627,7 +1934,85 @@ SET
 DO
 RESET
 security suite complete
-[23:20:39] SQL: RLS / authorization matrix
+[11:34:08] SQL: V-05/V-06 INSERT and media scope
+--- V-05: effective privilege assertions ---
+DO
+--- V-05: authenticated INSERT attempts ---
+INSERT 0 2
+DELETE 2
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+--- V-06: storage read scope and path ownership ---
+DELETE 0
+INSERT 0 2
+SET
+DO
+RESET
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+--- V-06: state changes revoke visibility ---
+INSERT 0 1
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+DELETE 1
+UPDATE 1
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+UPDATE 1
+UPDATE 1
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+UPDATE 1
+UPDATE 1
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+UPDATE 1
+--- 046: forged storage_path and photo read scope ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+[11:34:08] SQL: RLS / authorization matrix
 --- RLS: profiles ---
 SET
  act 
@@ -1809,8 +2194,25 @@ RESET
 SET
 DO
 RESET
+--- RLS: 046 master remediation ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
 RLS matrix complete
-[23:20:40] SQL: discovery safety / 042
+[11:34:09] SQL: discovery safety / 042
 --- 042: banned/deleted/inactive accounts are absent from discovery ---
 SET
  act 
@@ -1859,7 +2261,7 @@ DELETE 1
 DO
 RESET
 discovery safety suite complete
-[23:20:41] SQL: blocks / unmatch
+[11:34:09] SQL: blocks / unmatch
 --- block unwinds the match, conversation, likes and passes ---
 SET
  act 
@@ -1936,7 +2338,7 @@ SET
 DO
 RESET
 block and unmatch suite complete
-[23:20:41] SQL: account deletion
+[11:34:10] SQL: account deletion
 --- seed deletion-specific rows for K ---
 INSERT 0 1
 INSERT 0 1
@@ -1981,21 +2383,69 @@ SET
 DO
 RESET
 account deletion suite complete
-[23:20:42] SQL: aggregate summary
+[11:34:10] SQL: 048 remediation assertions
+--- 048: stale triggers removed, unique index and guards present ---
+DO
+--- 048: mutual like credits referral for the LIKER and notifies ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+DO
+--- 048: banned caller cannot browse the nearby deck ---
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+--- 048: banned liker is excluded from received likes ---
+ set_config 
+------------
+ 
+(1 row)
+
+INSERT 0 1
+SET
+ act 
+-----
+ 
+(1 row)
+
+DO
+RESET
+048 remediation suite complete
+[11:34:10] SQL: aggregate summary
 --- result summary by section ---
   section  | checks | passed | failed 
 -----------+--------+--------+--------
+ 048       |      9 |      9 |      0
  AFTER-040 |      3 |      3 |      0
  BLOCKS    |     22 |     22 |      0
  DELETION  |     27 |     27 |      0
- DISCOVERY |     17 |     17 |      0
+ DISCOVERY |     23 |     23 |      0
  F-022     |     21 |     21 |      0
  HARDEN    |      7 |      7 |      0
- PRE-FIX   |      6 |      6 |      0
- RLS       |     68 |     68 |      0
+ PRE-FIX   |      9 |      9 |      0
+ RLS       |     79 |     79 |      0
  SEC-01    |     45 |     45 |      0
  UNMATCH   |      6 |      6 |      0
-(10 rows)
+ V-05/V-06 |     33 |     33 |      0
+(12 rows)
 
 --- failed checks (must be empty) ---
  section | name | detail 
@@ -2004,5 +2454,5 @@ account deletion suite complete
 
 DO
 LOCAL REAL-SCHEMA SUITE: PASS
-[23:20:43] LOCAL REAL-SCHEMA SUITE: PASS
-[23:20:43] Evidence: E:\Projects\Weekend\reports\phase_k\evidence\local_real_schema_suite.txt
+[11:34:11] LOCAL REAL-SCHEMA SUITE: PASS
+[11:34:11] Evidence: E:\Projects\Weekend\reports\phase_k\evidence\local_real_schema_suite.txt

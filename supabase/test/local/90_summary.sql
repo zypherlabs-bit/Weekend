@@ -29,7 +29,7 @@ begin
     from (
         values ('PRE-FIX'), ('AFTER-040'), ('SEC-01'), ('F-022'),
                ('RLS'), ('DISCOVERY'), ('BLOCKS'), ('UNMATCH'), ('DELETION'),
-               ('HARDEN'), ('V-05/V-06')
+               ('HARDEN'), ('V-05/V-06'), ('048')
     ) as s(section)
     where not exists (
         select 1 from harness.results r where r.section = s.section

@@ -289,8 +289,10 @@ create database $Db;
     Invoke-PsqlFile -File (Join-Path $migrationDir '044_residual_advisor_findings.sql') -Label '044_residual_advisor_findings.sql'
     Invoke-PsqlFile -File (Join-Path $migrationDir '045_profiles_insert_grants_and_photo_read_scope.sql') -Label '045_profiles_insert_grants_and_photo_read_scope.sql'
     Invoke-PsqlFile -File (Join-Path $migrationDir '046_master_security_remediation.sql') -Label '046_master_security_remediation.sql'
+    Invoke-PsqlFile -File (Join-Path $migrationDir '047_deletion_lifecycle.sql') -Label '047_deletion_lifecycle.sql'
+    Invoke-PsqlFile -File (Join-Path $migrationDir '048_remediation_F6R_race_notifications.sql') -Label '048_remediation_F6R_race_notifications.sql'
 
-    Write-Log '--- idempotency: re-apply 039-046 ---'
+    Write-Log '--- idempotency: re-apply 039-048 ---'
     foreach ($name in @(
         '039_profile_coordinate_column_grants.sql',
         '040_submit_report_target_eligibility.sql',
@@ -299,7 +301,9 @@ create database $Db;
         '043_profiles_update_column_grants.sql',
         '044_residual_advisor_findings.sql',
         '045_profiles_insert_grants_and_photo_read_scope.sql',
-        '046_master_security_remediation.sql'
+        '046_master_security_remediation.sql',
+        '047_deletion_lifecycle.sql',
+        '048_remediation_F6R_race_notifications.sql'
     )) {
         Invoke-PsqlFile -File (Join-Path $migrationDir $name) -Label "idempotency re-apply $name"
     }
@@ -355,6 +359,7 @@ create database $Db;
     Invoke-PsqlFile -File (Join-Path $sqlDir '40_discovery_safety.sql') -Label 'discovery safety / 042'
     Invoke-PsqlFile -File (Join-Path $sqlDir '50_safety_blocks.sql') -Label 'blocks / unmatch'
     Invoke-PsqlFile -File (Join-Path $sqlDir '60_account_deletion.sql') -Label 'account deletion'
+    Invoke-PsqlFile -File (Join-Path $sqlDir '65_remediation_048.sql') -Label '048 remediation assertions'
     Invoke-PsqlFile -File (Join-Path $sqlDir '90_summary.sql') -Label 'aggregate summary'
 }
 catch {

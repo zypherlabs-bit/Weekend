@@ -3,6 +3,8 @@
 **Date:** 2026-12-14 · Companion to `MASTER_ENGINEERING_AUDIT.md` (finding detail) and `REMEDIATION_TRACKER.md` (owners/dates).
 Scale: Likelihood × Impact → Severity. Status: FIXED (verified this pass) / PARTIAL / ACCEPTED / VENDOR / OWNER.
 
+**2026-12-20 update (migration 048):** F6-R and F12 are now **FIXED**. See `docs/TINDER_BACKEND_COMPARISON/IMPLEMENTATION_CHANGELOG.md` and `SECURITY_AUDIT.md`.
+
 ## Fixed this pass (verified)
 
 | ID | Risk | Sev | Fix |
@@ -25,11 +27,11 @@ Scale: Likelihood × Impact → Severity. Status: FIXED (verified this pass) / P
 
 | ID | Risk | Sev | Residual exposure & plan | Gate bound |
 |---|---|---|---|---|
-| F6-R | Banned caller can still browse via `get_nearby_profiles` (042) until JWT expiry; pre-ban likes remain visible | Medium | Likes/messages creation blocked by 046 triggers; search/city/distance RPCs check caller. Plan: redefine `get_nearby_profiles` with `caller_account_blocked` + filter banned likers in `get_received_likes` in migration 047 before production deploy | Before PRODUCTION GO |
+| ~~F6-R~~ | ~~Banned caller can still browse via `get_nearby_profiles`~~ | Medium | **FIXED in 048**: `get_nearby_profiles` now raises `Account unavailable` for banned/deleted callers; `get_received_likes` excludes `auth_user_state` members (deleted/currently-banned likers) | FIXED |
 | F8/F9-R | Referral codes deterministic from user UUID (`WKND-`+10 hex): anyone who sees a profile id can derive the code and self-attribute a signup to that inviter | Med-Low | Code column no longer SELECT-able (046); ids of visible profiles remain public by design. Plan: random codes (CSPRNG server-side) + backfill migration; `lookup_referral_inviter` stays authenticated-only | Before PUBLIC RELEASE |
 | F9-R2 | `lookup_referral_inviter` maps any code → inviter UUID for any authenticated user | Low | Enumeration aid only. Plan: rate-limit/auth-minimise with F9-R | With F9-R |
 | F10 / EXT-04 | `spatial_ref_sys` vendor-owned grants (EPSG metadata, zero user data) | Low-Med | Held 029 not applied (would also risk breaking PostGIS under definer ownership). Vendor path: `docs/SUPABASE_SPATIAL_REF_SYS_SUPPORT_REQUEST.md`. Never force ownership | PRODUCTION GO disposition |
-| F12 | Authenticated retains default-ALL table grants (incl. TRUNCATE/REFERENCES/TRIGGER) on most tables; only RLS+PostgREST constrain | Low | Theoretical today (PostgREST doesn't expose DDL); sensitive tables now column-scoped. Plan: catalog sweep revoking TRUNCATE/REFERENCES/TRIGGER + unused DML in 047 | Before PRODUCTION GO |
+| ~~F12~~ | ~~Authenticated retains default-ALL table grants~~ | Low | **FIXED in 048**: catalog-driven `REVOKE TRUNCATE, REFERENCES, TRIGGER` from `authenticated`/`anon`/`public` on all public tables | FIXED |
 | F14-R | No per-caller rate limits on Gemini-backed functions (translate/icebreaker/date-ideas) beyond auth; `send-notification` lacks CORS preflight + length caps; `plan_invitation` picks unordered first plan | Low | Authenticated cost-abuse bounded by GoTrue limits; inputs now capped/validated (046 pass). Plan: per-user buckets in edge + notification caps | Before PUBLIC RELEASE |
 | FL-08 | Discovery scraping relies on server caps (limit 50/page, assert_self); client forwards caller params verbatim | Medium-Low | Server-side caps verified in code (042/046); live abuse testing requires staging. Plan: staging scrape-rate test + consider per-user query budgets | STAGING GO evidence |
 | FL-09 | Swallowed errors-as-empty across repositories (discovery/matches/messages/providers) | Medium | Send/block/report paths now fail loudly; read paths still conflate error/empty in places. Plan: typed `Result` propagation per repository, screen-level error states. Tracked as refactor, not a breach | Before PUBLIC RELEASE |

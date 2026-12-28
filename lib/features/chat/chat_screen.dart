@@ -429,14 +429,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 : widget.match.user.city,
           ),
           IcebreakerButton(match: widget.match, currentUser: state.currentUser),
-          IconButton(
-            tooltip: 'Voice calls are not available in this release',
-            onPressed: null,
-            icon: Icon(
-              Icons.call_rounded,
-              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-            ),
-          ),
           PopupMenuButton(
             icon: const Icon(Icons.more_vert_rounded),
             color: theme.colorScheme.surfaceContainerHigh,

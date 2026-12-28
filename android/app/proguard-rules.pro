@@ -5,10 +5,9 @@
 -keep class io.flutter.embedding.** { *; }
 -keep class io.flutter.plugins.** { *; }
 
-# Supabase
--keep class com.supabase.** { *; }
--keep class io.supabase.** { *; }
--keep class org.postgresql.** { *; }
+# Supabase is a pure-Dart client (supabase_flutter). It contributes no Java
+# classes to the APK, so keeps for com.supabase/io.supabase/org.postgresql
+# only obscured the rules file. Removed.
 
 # Local Auth
 -keep class androidx.biometric.** { *; }
@@ -21,11 +20,7 @@
 -keep class com.google.mlkit.** { *; }
 -keep class com.google.android.gms.vision.** { *; }
 
-# QR Flutter
--keep class qr.** { *; }
-
-# Riverpod
--keep class io.flutter.plugins.** { *; }
+# qr_flutter renders QR codes in Dart; it has no Java package to keep.
 
 # Keep serializable classes
 -keepclassmembers class * implements java.io.Serializable {
@@ -50,8 +45,8 @@
 -keepattributes InnerClasses
 -keepattributes EnclosingMethod
 
-# Don't obfuscate model classes
--keep class weekend.models.** { *; }
+# Dart model classes live in lib/models and are compiled into libapp.so, so
+# R8 never sees them. The old `weekend.models.**` keep matched nothing.
 
 # Weekend's own Android host classes (com.zypherlabs.weekend).
 #

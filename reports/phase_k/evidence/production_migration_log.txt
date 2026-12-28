@@ -1,0 +1,7 @@
+PRODUCTION MIGRATION LOG - NOT EXECUTED
+
+Reason: migrations 039 and 040 have not been approved for production, have
+not been applied to staging, and no valid Supabase deployment credential is
+available in this environment.
+
+No production data or configuration was changed in Phase K.

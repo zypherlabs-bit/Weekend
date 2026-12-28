@@ -1,0 +1,51 @@
+{
+  "name": "weekend-release-control-center",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Weekend Release Control Center - evidence-driven release readiness, security and Play compliance administration.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "evidence": "node scripts/collect-evidence.mjs",
+    "evidence:download": "node scripts/collect-evidence.mjs --download-release",
+    "admin:create": "node scripts/create-admin.mjs",
+    "verify": "npm run typecheck && npm run test && npm run build"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.8",
+    "@fontsource-variable/manrope": "^5.2.8",
+    "adm-zip": "^0.5.16",
+    "clsx": "^2.1.1",
+    "diff": "^8.0.2",
+    "fast-xml-parser": "^5.12.1",
+    "jose": "^6.3.0",
+    "lucide-react": "^0.468.0",
+    "next": "15.5.29",
+    "pdf-lib": "^1.17.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-markdown": "^10.1.0",
+    "recharts": "^3.11.3",
+    "remark-gfm": "^4.0.1",
+    "server-only": "^0.0.1",
+    "tailwind-merge": "^2.6.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/adm-zip": "^0.5.7",
+    "@types/diff": "^7.0.2",
+    "@types/node": "^22.10.5",
+    "@types/react": "^19.0.3",
+    "@types/react-dom": "^19.0.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.5"
+  }
+}

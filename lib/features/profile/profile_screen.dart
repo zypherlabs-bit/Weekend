@@ -4,12 +4,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../config/supabase_config.dart';
-import '../../models/models.dart';
 import '../../providers/weekend_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/image_optimizer.dart';
 import '../../repositories/profile_repository.dart';
-import '../../theme/app_theme.dart';
+import '../../core/widgets/atoms/weekend_avatar.dart';
+import '../../core/widgets/atoms/weekend_badge.dart';
+import '../../core/widgets/atoms/weekend_button.dart';
+import '../../core/widgets/atoms/weekend_tag.dart';
+import '../../core/widgets/molecules/weekend_section.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radii.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../widgets/weekend_design_system.dart';
 
 import '../settings/settings_dialog.dart';
@@ -27,34 +33,6 @@ class ProfileScreen extends ConsumerStatefulWidget {
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool _isUploadingPhoto = false;
 
-  /// The avatar photo widget shown for the current user. Reused both inside
-  /// the [Hero] (when the user has photos) and as a plain fallback (when
-  /// they don't), keeping a single source of truth for the avatar render.
-  Widget _avatarPhoto(UserProfile user, ColorScheme scheme) {
-    return Container(
-      width: 120,
-      height: 120,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: scheme.primary, width: 3),
-      ),
-      child: CircleAvatar(
-        radius: 58,
-        backgroundImage: user.photos.isNotEmpty
-            ? NetworkImage(user.photos.first)
-            : null,
-        backgroundColor: scheme.surfaceContainerHighest,
-        child: user.photos.isEmpty
-            ? Icon(
-                Icons.person_rounded,
-                size: 60,
-                color: scheme.onSurfaceVariant,
-              )
-            : null,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(weekendProvider);
@@ -68,82 +46,66 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       backgroundColor: Colors.transparent,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(WeekendSpacing.lg),
           child: Column(
             children: [
-              const SizedBox(height: 20),
+              const SizedBox(height: WeekendSpacing.md),
               Stack(
                 alignment: Alignment.bottomRight,
                 children: [
                   if (user.photos.isNotEmpty)
-                    GestureDetector(
-                      behavior: HitTestBehavior.translucent,
-                      onTap: () => context.push('/profile/viewer'),
-                      child: Hero(
-                        tag: heroTag,
-                        child: _avatarPhoto(user, scheme),
+                    Semantics(
+                      button: true,
+                      label: 'View profile photo',
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        onTap: () => context.push('/profile/viewer'),
+                        child: Hero(
+                          tag: heroTag,
+                          child: WeekendAvatar(
+                            imageUrl: user.photos.first,
+                            name: user.name,
+                            radius: 60,
+                            showVerificationBadge: user.isPhotoVerified,
+                          ),
+                        ),
                       ),
                     )
                   else
-                    _avatarPhoto(user, scheme),
+                    WeekendAvatar(name: user.name, radius: 60),
                   Positioned(
-                    bottom: 8,
-                    right: 8,
-                    child: GestureDetector(
-                      onTap: _isUploadingPhoto ? null : _pickAndUploadPhoto,
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: scheme.primary,
-                          shape: BoxShape.circle,
-                        ),
-                        child: _isUploadingPhoto
-                            ? const Padding(
-                                padding: EdgeInsets.all(9),
-                                child: CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(
-                                Icons.camera_alt_rounded,
-                                size: 18,
-                                color: Colors.white,
-                              ),
-                      ),
+                    bottom: 0,
+                    right: 0,
+                    child: WeekendGlassIconButton(
+                      icon: Icons.camera_alt_rounded,
+                      semanticLabel: 'Add photo',
+                      onPressed: _isUploadingPhoto ? null : _pickAndUploadPhoto,
+                      tinted: true,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: WeekendSpacing.xl),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Name and age together, per the dating-card hierarchy.
-                  // The age is omitted entirely when unknown rather than
-                  // showing a fabricated number.
-                  Text(
-                    user.age > 0 ? '${user.name}, ${user.age}' : user.name,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: scheme.onSurface,
+                  Flexible(
+                    child: Text(
+                      user.age > 0 ? '${user.name}, ${user.age}' : user.name,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: scheme.onSurface,
+                      ),
                     ),
                   ),
                   if (user.isPhotoVerified) ...[
-                    const SizedBox(width: 8),
-                    Icon(
-                      Icons.verified_rounded,
-                      color: AppTheme.onlineGreen,
-                      size: 24,
-                    ),
+                    const SizedBox(width: WeekendSpacing.sm),
+                    WeekendBadge.verified(),
                   ],
                 ],
               ),
-              // City on its own line, clearly visible and separate from the
-              // relationship intent.
               if (user.city.trim().isNotEmpty) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: WeekendSpacing.sm),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -152,7 +114,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       size: 16,
                       color: scheme.onSurfaceVariant,
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: WeekendSpacing.xs),
                     Text(
                       user.city,
                       style: theme.textTheme.bodyMedium?.copyWith(
@@ -163,88 +125,54 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
               ],
               if (user.relationshipIntent.trim().isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: scheme.primary.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    user.relationshipIntent,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.primary,
-                    ),
-                  ),
-                ),
+                const SizedBox(height: WeekendSpacing.md),
+                WeekendTag(label: user.relationshipIntent, highlighted: true),
               ],
-              const SizedBox(height: 24),
-              _StatCard(
+              const SizedBox(height: WeekendSpacing.xl),
+              WeekendStatCard(
                 icon: Icons.verified_user_rounded,
                 label: 'Trust Score',
                 value: '${user.trustScore}%',
-                color: AppTheme.onlineGreen,
+                color: AppColors.onlineGreen,
               ),
-              const SizedBox(height: 12),
-              _StatCard(
+              const SizedBox(height: WeekendSpacing.md),
+              WeekendStatCard(
                 icon: Icons.people_rounded,
                 label: 'Crossed Paths',
                 value: '${user.crossedPathsCount}',
                 color: scheme.primary,
               ),
-              const SizedBox(height: 24),
-              // Server-backed profile tools: Spotlight + Photo Insights,
-              // manual photo verification, and Opening Moves editing.
-              _ProfileSection(
+              const SizedBox(height: WeekendSpacing.xl),
+              WeekendSection(
                 title: 'Profile Tools',
                 child: Column(
                   children: [
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      dense: true,
-                      leading: Icon(
-                        Icons.visibility_rounded,
-                        color: theme.colorScheme.tertiary,
-                      ),
-                      title: const Text('Spotlight & Photo Insights'),
-                      subtitle: const Text(
-                        'Boost your profile and see how your photos perform',
-                      ),
+                    _buildToolTile(
+                      icon: Icons.visibility_rounded,
+                      color: theme.colorScheme.tertiary,
+                      title: 'Spotlight & Photo Insights',
+                      subtitle:
+                          'Boost your profile and see how your photos perform',
                       onTap: () => showDialog(
                         context: context,
                         builder: (dialogContext) => const VisibilityDialog(),
                       ),
                     ),
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      dense: true,
-                      leading: const Icon(
-                        Icons.verified_rounded,
-                        color: AppTheme.onlineGreen,
-                      ),
-                      title: const Text('Photo Verification'),
-                      subtitle: const Text(
-                        'Verify your profile with a live selfie',
-                      ),
+                    _buildToolTile(
+                      icon: Icons.verified_rounded,
+                      color: AppColors.onlineGreen,
+                      title: 'Photo Verification',
+                      subtitle: 'Verify your profile with a live selfie',
                       onTap: () => showDialog(
                         context: context,
                         builder: (dialogContext) => const VerificationDialog(),
                       ),
                     ),
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      dense: true,
-                      leading: Icon(
-                        Icons.waving_hand_rounded,
-                        color: theme.colorScheme.tertiary,
-                      ),
-                      title: const Text('Opening Moves'),
-                      subtitle: const Text(
-                        'Lines the server may use when you match',
-                      ),
+                    _buildToolTile(
+                      icon: Icons.waving_hand_rounded,
+                      color: theme.colorScheme.tertiary,
+                      title: 'Opening Moves',
+                      subtitle: 'Lines the server may use when you match',
                       onTap: () => showDialog(
                         context: context,
                         builder: (dialogContext) => const OpeningMovesDialog(),
@@ -253,8 +181,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
-              _ProfileSection(
+              const SizedBox(height: WeekendSpacing.xl),
+              WeekendSection(
                 title: 'About',
                 child: Text(
                   user.bio.isNotEmpty ? user.bio : 'No bio yet',
@@ -264,49 +192,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-              _ProfileSection(
+              const SizedBox(height: WeekendSpacing.lg),
+              WeekendSection(
                 title: 'Interests',
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: user.interests.map((interest) {
-                    return Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: scheme.primary.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(16),
-
-                        border: Border.all(
-                          color: scheme.primary.withValues(alpha: 0.3),
-                        ),
-                      ),
-                      child: Text(
-                        interest,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: scheme.primary,
-                        ),
-                      ),
-                    );
-                  }).toList(),
+                child: WeekendTagGroup(
+                  tags: user.interests
+                      .map((i) => WeekendTagData(label: i))
+                      .toList(),
+                  highlightedLabels: user.commonInterests.toSet(),
                 ),
               ),
-              const SizedBox(height: 16),
-              _ProfileSection(
+              const SizedBox(height: WeekendSpacing.lg),
+              WeekendSection(
                 title: 'Referral Code',
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: scheme.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-
-                    border: Border.all(
-                      color: scheme.primary.withValues(alpha: 0.3),
-                    ),
-                  ),
+                child: WeekendGlassCard(
+                  padding: EdgeInsets.all(WeekendSpacing.lg),
+                  radius: WeekendRadius.md,
                   child: Row(
                     children: [
                       Expanded(
@@ -319,138 +220,78 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                         ),
                       ),
-                      TextButton.icon(
+                      WeekendButton(
+                        label: 'Copy',
+                        icon: Icons.copy_rounded,
+                        expanded: false,
+                        variant: WeekendButtonVariant.outlined,
                         onPressed: () async {
-                          final ctx = context;
                           final code = user.referralCode;
-                          if (code.isEmpty) {
-                            return;
-                          }
+                          if (code.isEmpty) return;
                           await Clipboard.setData(ClipboardData(text: code));
-                          if (!ctx.mounted) return;
-                          ScaffoldMessenger.of(ctx).showSnackBar(
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text('Referral code copied: $code'),
-                              backgroundColor: AppTheme.successGreen,
+                              backgroundColor: AppColors.successGreen,
                             ),
                           );
                         },
-                        icon: Icon(
-                          Icons.copy_rounded,
-                          size: 18,
-                          color: scheme.primary,
-                        ),
-                        label: Text(
-                          'Copy',
-                          style: TextStyle(color: scheme.primary),
-                        ),
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: WeekendSpacing.xl),
               Row(
                 children: [
                   Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: () => _showEditProfile(context),
-                      icon: const Icon(Icons.edit_rounded, size: 20),
-                      label: const Text('Edit Profile'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: scheme.primary,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
+                    child: WeekendButton(
+                      label: 'Edit Profile',
+                      icon: Icons.edit_rounded,
+                      onPressed: () => context.push('/edit-profile'),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  ElevatedButton.icon(
-                    onPressed: () => _showSettings(context),
-                    icon: const Icon(Icons.settings_rounded, size: 20),
-                    label: const Text('Settings'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: scheme.surfaceContainerHigh,
-                      foregroundColor: scheme.onSurface,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 14,
-                        horizontal: 20,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                  const SizedBox(width: WeekendSpacing.md),
+                  Expanded(
+                    child: WeekendButton(
+                      label: 'Settings',
+                      icon: Icons.settings_rounded,
+                      variant: WeekendButtonVariant.outlined,
+                      onPressed: () => showDialog(
+                        context: context,
+                        builder: (context) => const SettingsDialog(),
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: TextButton.icon(
-                  onPressed: () async {
-                    await ref.read(authStateProvider.notifier).signOut();
-                    if (!context.mounted) return;
-                    context.go('/auth');
-                  },
-
-                  icon: Icon(Icons.logout_rounded, color: scheme.error),
-                  label: Text(
-                    'Sign Out',
-
-                    style: TextStyle(color: scheme.error),
-                  ),
-                ),
+              const SizedBox(height: WeekendSpacing.lg),
+              WeekendButton(
+                label: 'Sign Out',
+                icon: Icons.logout_rounded,
+                variant: WeekendButtonVariant.destructive,
+                onPressed: () async {
+                  await ref.read(authStateProvider.notifier).signOut();
+                  if (!context.mounted) return;
+                  context.go('/auth');
+                },
               ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () => context.push('/qr-invite'),
-                  icon: Icon(
-                    Icons.qr_code_rounded,
-                    size: 20,
-                    color: scheme.primary,
-                  ),
-                  label: Text(
-                    'My Weekend QR',
-                    style: TextStyle(color: scheme.primary),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: scheme.primary),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                ),
+              const SizedBox(height: WeekendSpacing.md),
+              WeekendButton(
+                label: 'My Weekend QR',
+                icon: Icons.qr_code_rounded,
+                variant: WeekendButtonVariant.outlined,
+                onPressed: () => context.push('/qr-invite'),
               ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () => context.push('/qr-scanner'),
-                  icon: Icon(
-                    Icons.qr_code_scanner_rounded,
-                    size: 20,
-                    color: theme.colorScheme.tertiary,
-                  ),
-                  label: Text(
-                    'Scan Weekend QR',
-                    style: TextStyle(color: theme.colorScheme.tertiary),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: theme.colorScheme.tertiary),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                ),
+              const SizedBox(height: WeekendSpacing.md),
+              WeekendButton(
+                label: 'Scan Weekend QR',
+                icon: Icons.qr_code_scanner_rounded,
+                variant: WeekendButtonVariant.outlined,
+                onPressed: () => context.push('/qr-scanner'),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: WeekendSpacing.xl),
             ],
           ),
         ),
@@ -458,10 +299,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
+  Widget _buildToolTile({
+    required IconData icon,
+    required Color color,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      dense: true,
+      leading: Icon(icon, color: color),
+      title: Text(title),
+      subtitle: Text(subtitle),
+      onTap: onTap,
+    );
+  }
+
   Future<void> _pickAndUploadPhoto() async {
     if (_isUploadingPhoto) return;
-    // Upload under the auth session's id, not the (possibly still
-    // placeholder) id held in app state.
     final authId = SupabaseConfig.client?.auth.currentUser?.id;
     if (authId == null || authId.isEmpty || authId == 'unauthenticated') {
       _showMessage(
@@ -483,9 +339,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     try {
       final bytes = await file.readAsBytes();
       final repo = ProfileRepository();
-      // Throws unless Storage AND the profile_photos row both succeeded.
       await repo.uploadProfilePhoto(authId, bytes, true);
-      // Re-read from the database so the avatar shows the real signed URL.
       await ref.read(weekendProvider.notifier).refreshProfile();
       if (mounted) {
         _showMessage('Photo uploaded!', isError: false);
@@ -504,7 +358,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
   }
 
-  /// Surfaces the real failure reason without leaking tokens or internals.
   String _readableError(Object e) {
     final text = e.toString();
     if (e is StateError) return e.message;
@@ -525,106 +378,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? Colors.red : const Color(0xFF4CAF50),
+        backgroundColor: isError
+            ? Theme.of(context).colorScheme.error
+            : AppColors.successGreen,
         duration: Duration(seconds: isError ? 5 : 3),
       ),
-    );
-  }
-
-  void _showEditProfile(BuildContext context) {
-    context.push('/edit-profile');
-  }
-
-  void _showSettings(BuildContext context) {
-    showDialog(context: context, builder: (context) => const SettingsDialog());
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-  final Color color;
-
-  const _StatCard({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return WeekendGlassCard(
-      padding: const EdgeInsets.all(16),
-      radius: 16,
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: color, size: 22),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: theme.colorScheme.onSurface,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ProfileSection extends StatelessWidget {
-  final String title;
-  final Widget child;
-
-  const _ProfileSection({required this.title, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.5,
-          ),
-        ),
-        const SizedBox(height: 8),
-        WeekendGlassCard(
-          padding: const EdgeInsets.all(16),
-          radius: 16,
-          child: SizedBox(width: double.infinity, child: child),
-        ),
-      ],
     );
   }
 }

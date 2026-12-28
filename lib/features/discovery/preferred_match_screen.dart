@@ -10,9 +10,10 @@ import '../../models/discovery_preferences.dart';
 import '../../models/models.dart';
 import '../../providers/weekend_provider.dart';
 import '../../repositories/search_repository.dart';
-import '../../theme/app_theme.dart';
 import '../../widgets/filter_controls.dart';
 import '../../widgets/weekend_design_system.dart';
+import '../../core/theme/app_colors.dart';
+import '../../widgets/weekend_states.dart';
 
 /// Storage key for the user's saved discovery preferences.
 const String _kPrefsKey = 'weekend.discovery_preferences.v1';
@@ -198,7 +199,7 @@ class _PreferredMatchScreenState extends ConsumerState<PreferredMatchScreen> {
     if (_loading) {
       return Scaffold(
         appBar: AppBar(title: const Text('Preferred Match')),
-        body: const Center(child: CircularProgressIndicator()),
+        body: const WeekendLoadingState(message: 'Loading preferences…'),
       );
     }
 
@@ -313,9 +314,11 @@ class _PreferredMatchScreenState extends ConsumerState<PreferredMatchScreen> {
       margin: const EdgeInsets.fromLTRB(20, 12, 20, 4),
       padding: const EdgeInsets.all(WeekendTokens.spacingLg),
       decoration: BoxDecoration(
-        color: AppTheme.sunsetCoral.withValues(alpha: 0.10),
+        color: AppColors.sunsetCoral.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(WeekendTokens.radiusLg),
-        border: Border.all(color: AppTheme.sunsetCoral.withValues(alpha: 0.25)),
+        border: Border.all(
+          color: AppColors.sunsetCoral.withValues(alpha: 0.25),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -323,7 +326,7 @@ class _PreferredMatchScreenState extends ConsumerState<PreferredMatchScreen> {
           const Icon(
             Icons.info_outline_rounded,
             size: 18,
-            color: AppTheme.sunsetCoral,
+            color: AppColors.sunsetCoral,
           ),
           const SizedBox(width: WeekendTokens.spacingMd),
           Expanded(
@@ -582,7 +585,9 @@ class _PreferredMatchScreenState extends ConsumerState<PreferredMatchScreen> {
         icon: Icons.cloud_off_rounded,
         title: 'Could not load profiles',
         message: _error!,
-        tint: AppTheme.errorRed,
+        tint: AppColors.errorRed,
+        primaryLabel: 'Try again',
+        onPrimary: _searching ? null : () => _search(),
       );
     }
 
@@ -599,7 +604,7 @@ class _PreferredMatchScreenState extends ConsumerState<PreferredMatchScreen> {
             : 'Nothing matches every filter you selected.\n\n'
                   'Your filters were not changed. Adjust them to widen the '
                   'search.',
-        tint: AppTheme.sunsetCoral,
+        tint: AppColors.sunsetCoral,
         chips: _prefs.activeFilterLabels,
         primaryLabel: 'Adjust Preferences',
         onPrimary: () {
@@ -643,7 +648,7 @@ class _PreferredMatchScreenState extends ConsumerState<PreferredMatchScreen> {
           'Each of these satisfies all '
           '${_prefs.activeFilterCount} active '
           '${_prefs.activeFilterCount == 1 ? 'filter' : 'filters'}.',
-      tint: AppTheme.successGreen,
+      tint: AppColors.successGreen,
       chips: _prefs.activeFilterLabels,
       profiles: _results,
       primaryLabel: 'Open Discover',
@@ -669,7 +674,7 @@ class _PreferredMatchScreenState extends ConsumerState<PreferredMatchScreen> {
                 : const Icon(Icons.search_rounded),
             label: Text(_searching ? 'Searching...' : 'See who matches'),
             style: FilledButton.styleFrom(
-              backgroundColor: AppTheme.sunsetCoral,
+              backgroundColor: AppColors.sunsetCoral,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(WeekendTokens.radiusXl),

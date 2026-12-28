@@ -32,6 +32,9 @@ import '../features/notifications/notifications_screen.dart';
 import '../features/chat/match_conversation_screen.dart';
 import '../features/qr/qr.dart';
 import '../features/safety/safety_center_screen.dart';
+import '../features/settings/notification_settings_screen.dart';
+import '../features/settings/permissions_screen.dart';
+import '../features/plans/plans_screen.dart';
 import '../features/security/vpn_blocked_screen.dart';
 import '../widgets/weekend_design_system.dart';
 import '../theme/app_theme.dart';
@@ -101,8 +104,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Screens a visitor may legitimately see with no session. The splash is
       // deliberately NOT one of them: it must hand off to onboarding once the
       // session check finishes, otherwise the app would sit on it forever.
+      // Forgot-password must be reachable with no session (that is the
+      // only state in which it is needed); omitting it from this list
+      // bounced logged-out users tapping "Forgot password?" straight
+      // back to onboarding.
+      final isForgotPassword = location == '/forgot-password';
       final isGuestScreen =
-          isOnboarding || isAuth || isSignup || isConfirmEmail;
+          isOnboarding ||
+          isAuth ||
+          isSignup ||
+          isConfirmEmail ||
+          isForgotPassword;
       final isEntryScreen = isSplash || isGuestScreen;
 
       // Legacy links (?mode=signup) open the dedicated sign-up wizard.
@@ -305,6 +317,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
 
       GoRoute(path: '/likes', builder: (context, state) => const LikesScreen()),
+
+      // Notification and permission management. Both are reachable from
+      // Settings; the notification one is also the deep-link target for an
+      // account/security alert, because that is where a user goes to find out
+      // why the phone is buzzing.
+      GoRoute(
+        path: '/notification-settings',
+        builder: (context, state) => const NotificationSettingsScreen(),
+      ),
+      GoRoute(
+        path: '/permissions',
+        builder: (context, state) => const PermissionsScreen(),
+      ),
+
+      // Weekend Plans. The screen existed and was reachable from nothing: the
+      // route was missing from this file, so the feature could not be opened
+      // from the shipped app.
+      GoRoute(path: '/plans', builder: (context, state) => const PlansScreen()),
 
       // Deep-linkable conversation. `ChatScreen` needs a populated MatchItem;
       // this route resolves the id and hands off, so a notification tap, a

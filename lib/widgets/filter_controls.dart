@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../models/models.dart';
-import '../theme/app_theme.dart';
 import 'weekend_design_system.dart';
+import '../core/theme/app_colors.dart';
 
 /// A selectable filter chip used across the Preferred Match screen.
 ///
@@ -33,7 +33,7 @@ class SelectChip extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: selected
-            ? AppTheme.sunsetCoral
+            ? AppColors.sunsetCoral
             : theme.colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(WeekendTokens.radiusXl),
         child: InkWell(
@@ -48,7 +48,7 @@ class SelectChip extends StatelessWidget {
               borderRadius: BorderRadius.circular(WeekendTokens.radiusXl),
               border: Border.all(
                 color: selected
-                    ? AppTheme.sunsetCoral
+                    ? AppColors.sunsetCoral
                     : theme.colorScheme.outlineVariant,
               ),
             ),
@@ -275,7 +275,7 @@ class ResultPanel extends StatelessWidget {
               child: FilledButton(
                 onPressed: onPrimary,
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppTheme.sunsetCoral,
+                  backgroundColor: AppColors.sunsetCoral,
                   foregroundColor: Theme.of(context).colorScheme.onSurface,
                   minimumSize: const Size.fromHeight(48),
                   shape: RoundedRectangleBorder(

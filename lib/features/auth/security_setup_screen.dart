@@ -6,6 +6,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/biometric_auth_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/weekend_design_system.dart';
+import '../../core/theme/app_colors.dart';
 
 /// Post-signup security setup: the single place a new account is offered a
 /// passkey and an app-lock.
@@ -283,7 +284,7 @@ class _PasskeyCard extends StatelessWidget {
               message!,
               style: theme.textTheme.bodySmall?.copyWith(
                 height: 1.4,
-                color: isError ? scheme.error : AppTheme.successGreen,
+                color: isError ? scheme.error : AppColors.successGreen,
               ),
             ),
           ],

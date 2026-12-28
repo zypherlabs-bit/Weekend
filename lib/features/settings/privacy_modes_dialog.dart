@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 import 'package:geocoding/geocoding.dart';
 
 import '../../repositories/privacy_repository.dart';
-import '../../theme/app_theme.dart';
 
 /// Privacy & availability modes backed by migration 031's server RPCs:
 ///
@@ -79,7 +79,7 @@ class _PrivacyModesDialogState extends State<PrivacyModesDialog> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? Colors.red : AppTheme.onlineGreen,
+        backgroundColor: isError ? AppColors.errorRed : AppColors.onlineGreen,
       ),
     );
   }
@@ -140,7 +140,7 @@ class _PrivacyModesDialogState extends State<PrivacyModesDialog> {
   Future<int?> _chooseSnoozeDuration() {
     return showModalBottomSheet<int>(
       context: context,
-      backgroundColor: const Color(0xFF22202A),
+      backgroundColor: AppColors.darkSurfaceVariant,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),

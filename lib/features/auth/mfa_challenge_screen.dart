@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../providers/auth_provider.dart';
+import '../../core/theme/app_colors.dart';
 
 /// 2FA challenge shown after primary sign-in when Supabase reports the
 /// session needs step-up (AAL1 to AAL2). Never logs or persists codes.
@@ -38,7 +39,7 @@ class _MfaChallengeScreenState extends ConsumerState<MfaChallengeScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(e.toString().replaceAll('Exception: ', '')),
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.errorRed,
           ),
         );
       }
@@ -152,7 +153,7 @@ class _MfaChallengeScreenState extends ConsumerState<MfaChallengeScreen> {
                   const SizedBox(height: 12),
                   Text(
                     authState.error!,
-                    style: const TextStyle(color: Colors.red, fontSize: 13),
+                    style: const TextStyle(color: AppColors.errorRed, fontSize: 13),
                     textAlign: TextAlign.center,
                   ),
                 ],

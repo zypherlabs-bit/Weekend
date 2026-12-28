@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/models.dart';
 import '../../repositories/engagement_repository.dart';
-import '../../theme/app_theme.dart';
+import '../../core/theme/app_colors.dart';
 
 /// Opening Moves editor: up to three user-authored prompts the server may
 /// attach when they initiate a conversation. Backed by the `opening_moves`
@@ -84,7 +84,7 @@ class _OpeningMovesDialogState extends State<OpeningMovesDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Opening moves saved on the server.'),
-          backgroundColor: AppTheme.onlineGreen,
+          backgroundColor: AppColors.onlineGreen,
         ),
       );
     } else {
@@ -94,7 +94,7 @@ class _OpeningMovesDialogState extends State<OpeningMovesDialog> {
             'Your opening moves were rejected. Keep prompts within 160 '
             'characters and free of links or social handles.',
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: AppColors.errorRed,
         ),
       );
     }

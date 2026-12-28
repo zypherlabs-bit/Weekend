@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/models.dart';
 import '../../repositories/engagement_repository.dart';
 import '../../services/photo_url_service.dart';
+import '../../core/theme/app_colors.dart';
 
 /// Visibility tools on the user's own profile:
 ///
@@ -77,7 +78,7 @@ class _VisibilityDialogState extends State<VisibilityDialog> {
             content: Text(
               'You have used all 3 Spotlights in the last 30 days.',
             ),
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.errorRed,
           ),
         );
         break;
@@ -85,7 +86,7 @@ class _VisibilityDialogState extends State<VisibilityDialog> {
         messenger.showSnackBar(
           const SnackBar(
             content: Text('Spotlight is not available for this account.'),
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.errorRed,
           ),
         );
         break;
@@ -93,7 +94,7 @@ class _VisibilityDialogState extends State<VisibilityDialog> {
         messenger.showSnackBar(
           const SnackBar(
             content: Text('Spotlight could not be activated. Try again.'),
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.errorRed,
           ),
         );
         break;

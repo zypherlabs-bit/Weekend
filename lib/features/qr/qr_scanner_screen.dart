@@ -6,6 +6,7 @@ import '../../services/qr_invitation_service.dart';
 import '../../services/secure_storage_service.dart';
 import '../../providers/auth_provider.dart';
 import '../../models/models.dart';
+import '../../core/theme/app_colors.dart';
 import '../auth/auth_screen.dart';
 
 class QRScannerScreen extends ConsumerStatefulWidget {
@@ -79,19 +80,19 @@ class _QRScannerScreenState extends ConsumerState<QRScannerScreen> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1C162E),
+        backgroundColor: AppColors.midnightVioletSurface,
         title: Row(
           children: [
             Container(
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: Colors.red.withValues(alpha: 0.15),
+                color: AppColors.errorRed.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(
                 Icons.error_rounded,
-                color: Colors.red,
+                color: AppColors.errorRed,
                 size: 22,
               ),
             ),
@@ -111,7 +112,7 @@ class _QRScannerScreenState extends ConsumerState<QRScannerScreen> {
             },
             child: const Text(
               'Try Again',
-              style: TextStyle(color: Color(0xFFFF4B72)),
+              style: TextStyle(color: AppColors.sunsetCoral),
             ),
           ),
         ],
@@ -124,19 +125,19 @@ class _QRScannerScreenState extends ConsumerState<QRScannerScreen> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1C162E),
+        backgroundColor: AppColors.midnightVioletSurface,
         title: Row(
           children: [
             Container(
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: const Color(0xFF4CAF50).withValues(alpha: 0.15),
+                color: AppColors.onlineGreen.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(
                 Icons.verified_rounded,
-                color: Color(0xFF4CAF50),
+                color: AppColors.onlineGreen,
                 size: 22,
               ),
             ),
@@ -194,7 +195,7 @@ class _QRScannerScreenState extends ConsumerState<QRScannerScreen> {
               await _processInvitation(invitation);
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFF4B72),
+              backgroundColor: AppColors.sunsetCoral,
             ),
             child: const Text(
               'Continue',
@@ -241,7 +242,7 @@ class _QRScannerScreenState extends ConsumerState<QRScannerScreen> {
 
   void _showErrorSnackBar(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: Colors.red),
+      SnackBar(content: Text(message), backgroundColor: AppColors.errorRed),
     );
   }
 
@@ -249,7 +250,7 @@ class _QRScannerScreenState extends ConsumerState<QRScannerScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: const Color(0xFF4CAF50),
+        backgroundColor: AppColors.successGreen,
       ),
     );
   }
@@ -269,7 +270,7 @@ class _QRScannerScreenState extends ConsumerState<QRScannerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF130E20),
+      backgroundColor: AppColors.darkBackgroundAlt,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -301,14 +302,14 @@ class _QRScannerScreenState extends ConsumerState<QRScannerScreen> {
                     height: 120,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFFF4B72), Color(0xFFFF9966)],
+                        colors: [AppColors.sunsetCoral, AppColors.goldenPeach],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFFF4B72).withValues(alpha: 0.3),
+                          color: AppColors.sunsetCoral.withValues(alpha: 0.3),
                           blurRadius: 30,
                           spreadRadius: 10,
                         ),
@@ -326,14 +327,14 @@ class _QRScannerScreenState extends ConsumerState<QRScannerScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 32),
                       child: Text(
                         _errorMessage!,
-                        style: const TextStyle(color: Colors.red, fontSize: 14),
+                        style: const TextStyle(color: AppColors.errorRed, fontSize: 14),
                         textAlign: TextAlign.center,
                       ),
                     )
                   else
                     const CircularProgressIndicator(
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        Color(0xFFFF4B72),
+                        AppColors.sunsetCoral,
                       ),
                     ),
                   const SizedBox(height: 16),
@@ -342,7 +343,7 @@ class _QRScannerScreenState extends ConsumerState<QRScannerScreen> {
                       onPressed: _requestCameraPermission,
                       child: const Text(
                         'Grant Camera Permission',
-                        style: TextStyle(color: Color(0xFFFF4B72)),
+                        style: TextStyle(color: AppColors.sunsetCoral),
                       ),
                     ),
                 ],
@@ -359,7 +360,7 @@ class _QRScannerScreenState extends ConsumerState<QRScannerScreen> {
             child: Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: const Color(0xFF1C162E),
+                color: AppColors.midnightVioletSurface,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
               ),
@@ -368,7 +369,7 @@ class _QRScannerScreenState extends ConsumerState<QRScannerScreen> {
                   const Icon(
                     Icons.qr_code_rounded,
                     size: 32,
-                    color: Color(0xFFFF4B72),
+                    color: AppColors.sunsetCoral,
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -398,7 +399,7 @@ class _QRScannerScreenState extends ConsumerState<QRScannerScreen> {
               color: Colors.black.withValues(alpha: 0.7),
               child: const Center(
                 child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFFF4B72)),
+                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.sunsetCoral),
                 ),
               ),
             ),
@@ -429,7 +430,7 @@ class _ScannerOverlayPainter extends CustomPainter {
       ..fillType = PathFillType.evenOdd;
     canvas.drawPath(path, paint);
     final borderPaint = Paint()
-      ..color = const Color(0xFFFF4B72)
+      ..color = AppColors.sunsetCoral
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3;
     final cornerLength = 40.0;

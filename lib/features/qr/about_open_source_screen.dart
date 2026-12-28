@@ -4,7 +4,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../theme/app_theme.dart';
+import '../../core/theme/app_colors.dart';
 
 /// The official Weekend source repository.
 ///
@@ -195,7 +195,7 @@ class _ActionButton extends StatelessWidget {
               icon: Icon(icon),
               label: Text(label),
               style: FilledButton.styleFrom(
-                backgroundColor: AppTheme.sunsetCoral,
+                backgroundColor: AppColors.sunsetCoral,
                 foregroundColor: Theme.of(context).colorScheme.onSurface,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),

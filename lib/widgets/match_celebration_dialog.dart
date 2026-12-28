@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../models/models.dart';
+import '../core/theme/app_colors.dart';
 
 class MatchCelebrationDialog extends StatelessWidget {
   final UserProfile currentUser;
@@ -25,7 +26,7 @@ class MatchCelebrationDialog extends StatelessWidget {
             padding: const EdgeInsets.all(32),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFFFF4B72), Color(0xFFFF9966)],
+                colors: [AppColors.sunsetCoral, AppColors.goldenPeach],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -71,7 +72,7 @@ class MatchCelebrationDialog extends StatelessWidget {
                       ),
                       child: const Icon(
                         Icons.favorite_rounded,
-                        color: Color(0xFFFF4B72),
+                        color: AppColors.sunsetCoral,
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -90,7 +91,7 @@ class MatchCelebrationDialog extends StatelessWidget {
                     onPressed: onStartChat,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xFFFF4B72),
+                      foregroundColor: AppColors.sunsetCoral,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(24),

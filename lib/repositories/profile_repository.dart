@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:image/image.dart' as img;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/supabase_config.dart';
@@ -318,6 +319,11 @@ class ProfileRepository {
   ///
   /// Column list is explicit because raw location columns on `profiles` are
   /// not grantable to clients (migration 006) — a `select *` would fail.
+  /// `date_of_birth` and `referral_code` are deliberately NOT selected here:
+  /// exact birthdates are high-value PII and this query serves other users'
+  /// profiles too. For the caller's OWN profile they come from the
+  /// self-scoped `get_my_profile_fields` RPC (migration 046), which returns
+  /// them only when the caller asks about themselves.
   Future<UserProfile?> fetchUserProfile(String userId) async {
     final client = _client;
 
@@ -327,19 +333,35 @@ class ProfileRepository {
       final response = await client
           .from('profiles')
           .select(
-            'id, display_name, date_of_birth, gender, bio, city, '
+            'id, display_name, gender, bio, city, '
             'relationship_intent, occupation, education, favorite_music, '
             'ideal_weekend, verification_status, is_photo_verified, '
-            'trust_score, referral_code, prompts, languages, smoking, '
+            'trust_score, prompts, languages, smoking, '
             'drinking, exercise, pets, children, height_cm, '
             'has_minimum_photos',
           )
           .eq('id', userId)
           .single();
 
-      final dateOfBirth = DateTime.tryParse(
+      var dateOfBirth = DateTime.tryParse(
         response['date_of_birth'] as String? ?? '',
       );
+      var referralCode = '';
+      if (userId == client.auth.currentUser?.id) {
+        try {
+          final mine = await client.rpc('get_my_profile_fields');
+          final fields = (mine is Map<dynamic, dynamic>)
+              ? Map<String, dynamic>.from(mine)
+              : const <String, dynamic>{};
+          dateOfBirth = DateTime.tryParse(
+            fields['date_of_birth'] as String? ?? '',
+          );
+          referralCode = fields['referral_code'] as String? ?? '';
+        } catch (_) {
+          // Older backend without the RPC: age/referral stay unknown rather
+          // than widening this query back to everyone else's birthdates.
+        }
+      }
 
       // Resolve approved photos (private bucket -> signed URLs).
       final photoUrls = await fetchProfilePhotos(userId);
@@ -350,7 +372,7 @@ class ProfileRepository {
         // show the real "add your name" prompt.
         name: (response['display_name'] as String? ?? '').trim(),
         age: dateOfBirth == null
-            ? 18
+            ? 0
             : DateTime.now().difference(dateOfBirth).inDays ~/ 365,
         gender: response['gender'] ?? 'Prefer not to say',
         photos: photoUrls,
@@ -371,11 +393,11 @@ class ProfileRepository {
         isPhotoVerified:
             (response['is_photo_verified'] as bool? ?? false) ||
             response['verification_status'] == 'verified',
-        trustScore: response['trust_score'] ?? 50,
+        trustScore: response['trust_score'] ?? 0,
         crossedPathsCount: 0,
         favoriteMusic: response['favorite_music'] ?? '',
         idealWeekend: response['ideal_weekend'] ?? '',
-        referralCode: response['referral_code'] ?? '',
+        referralCode: referralCode,
         smoking: response['smoking'] as String?,
         drinking: response['drinking'] as String?,
         exercise: response['exercise'] as String?,
@@ -754,9 +776,14 @@ class ProfileRepository {
     if (bytes.isEmpty) {
       throw ArgumentError('The selected image is empty.');
     }
-    // A truncated or non-image payload would be rejected by the bucket's
-    // allowed_mime_types check anyway; fail early with a clear message.
-    if (!_looksLikeImage(bytes)) {
+    // Decode for real. A magic-byte sniff accepts a JPEG header followed by
+    // garbage (or EXIF/GPS metadata riding along); decoding rejects
+    // anything that is not an actual image, and the re-encode below drops
+    // metadata and normalizes the payload to a single known format.
+    final Uint8List uploadBytes;
+    try {
+      uploadBytes = _normalizeImage(bytes);
+    } on FormatException {
       throw ArgumentError(
         'That file is not a readable image. Please choose a JPG, PNG or WebP.',
       );
@@ -786,7 +813,7 @@ class ProfileRepository {
           .from(SupabaseConfig.storageBucket)
           .uploadBinary(
             path,
-            bytes,
+            uploadBytes,
             fileOptions: FileOptions(contentType: 'image/jpeg', upsert: false),
           );
     } catch (e) {
@@ -805,7 +832,7 @@ class ProfileRepository {
         'photo_url': path,
         'storage_path': path,
         'is_primary': isPrimary,
-        'file_size_bytes': bytes.length,
+        'file_size_bytes': uploadBytes.length,
         'mime_type': 'image/jpeg',
       });
     } catch (e) {
@@ -891,22 +918,41 @@ class ProfileRepository {
         'Please try again.';
   }
 
-  /// Cheap magic-byte sniff for JPEG/PNG/WebP so an invalid file is rejected
-  /// before it reaches Storage.
-  static bool _looksLikeImage(Uint8List b) {
-    if (b.length < 12) return false;
-    bool startsWith(List<int> sig) {
-      for (var i = 0; i < sig.length; i++) {
-        if (b[i] != sig[i]) return false;
-      }
-      return true;
-    }
+  /// Limits enforced at the repository boundary, independent of which UI
+  /// picker produced the bytes: a modified client must not be able to push
+  /// oversized, decompression-bomb, or metadata-carrying payloads through
+  /// this path just because the shipped picker would never produce them.
+  static const int maxUploadBytes = 10 * 1024 * 1024;
+  static const int maxUploadDimension = 8000;
+  static const int maxStoredDimension = 2048;
 
-    return startsWith([0xFF, 0xD8, 0xFF]) || // JPEG
-        startsWith([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) || // PNG
-        startsWith([
-          0x52, 0x49, 0x46, 0x46, // RIFF
-          0x57, 0x45, 0x42, 0x50, // WEBP
-        ]);
+  /// Decode [bytes] as a real image and re-encode as JPEG (80 quality,
+  /// longest edge capped at [maxStoredDimension]). Re-encoding is the
+  /// security step: EXIF/GPS and any appended non-image payload are dropped
+  /// because only the decoded pixels are carried over. Throws
+  /// [FormatException] for undecodable input or limit violations.
+  static Uint8List normalizeImageForUpload(Uint8List bytes) {
+    if (bytes.length > maxUploadBytes) {
+      throw const FormatException('image too large');
+    }
+    final decoded = img.decodeImage(bytes);
+    if (decoded == null) {
+      throw const FormatException('not a decodable image');
+    }
+    if (decoded.width > maxUploadDimension ||
+        decoded.height > maxUploadDimension) {
+      throw const FormatException('image dimensions too large');
+    }
+    var image = decoded;
+    final longest = image.width > image.height ? image.width : image.height;
+    if (longest > maxStoredDimension) {
+      image = image.width >= image.height
+          ? img.copyResize(image, width: maxStoredDimension)
+          : img.copyResize(image, height: maxStoredDimension);
+    }
+    return Uint8List.fromList(img.encodeJpg(image, quality: 85));
   }
+
+  static Uint8List _normalizeImage(Uint8List bytes) =>
+      normalizeImageForUpload(bytes);
 }

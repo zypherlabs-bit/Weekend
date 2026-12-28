@@ -20,13 +20,25 @@ serve(async (req: Request) => {
     return new Response('ok', {headers: corsHeaders});
   }
 
+  // Irreversible action: POST only. (Was: any method, including GET with a
+  // JSON body some proxies/browsers would happily issue cross-origin.)
+  if (req.method !== 'POST') {
+    return new Response(
+      JSON.stringify({error: 'Method not allowed'}),
+      {status: 405, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
+    );
+  }
+
   try {
-    const supabase = createClient(
+    const supabase: ReturnType<typeof createClient> = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
     );
 
-    const {userId, password, reason = 'user_request'} = await req.json();
+    const {userId, password, reason: rawReason} = await req.json();
+    const reason = typeof rawReason === 'string' && rawReason.length > 0
+      ? rawReason.slice(0, 200)
+      : 'user_request';
 
     if (!userId) {
       return new Response(
@@ -130,13 +142,48 @@ serve(async (req: Request) => {
         JSON.stringify({
           success: false,
           error: 'Failed to clean up user data',
-          details: cleanupError.message,
         }),
         {status: 500, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
       );
     }
 
-    // Step 2: Delete the user from auth.users (requires service role)
+    // Step 2: Delete storage objects BEFORE the auth identity. The previous
+    // order deleted auth first and then did a warn-only, non-recursive,
+    // 1000-capped list - any failure or nested folder (e.g. verification
+    // selfies) silently orphaned private files of a deleted account.
+    try {
+      const toRemove: string[] = [];
+      const walk = async (prefix: string, depth: number): Promise<void> => {
+        if (depth > 6 || toRemove.length >= 5000) return;
+        const {data: entries, error: listError} = await supabase.storage
+          .from('profile-photos')
+          .list(prefix, {limit: 1000});
+        if (listError || !entries) return;
+        for (const entry of entries) {
+          const path = `${prefix}${entry.name}`;
+          // Storage list surfaces folders as entries with null id / no
+          // metadata; files carry metadata. Recurse into folders.
+          if (entry.metadata == null && entry.id == null) {
+            await walk(path + '/', depth + 1);
+          } else {
+            toRemove.push(path);
+          }
+        }
+      };
+      await walk(`${userId}/`, 0);
+      if (toRemove.length > 0) {
+        const {error: removeError} = await supabase.storage
+          .from('profile-photos')
+          .remove(toRemove);
+        if (removeError) {
+          console.error('Could not remove all storage objects:', removeError.message);
+        }
+      }
+    } catch (e) {
+      console.warn('Could not delete storage files:', e);
+    }
+
+    // Step 3: Delete the user from auth.users (requires service role)
     const { error: deleteAuthError } = await supabase.auth.admin.deleteUser(userId);
 
     if (deleteAuthError) {
@@ -145,35 +192,27 @@ serve(async (req: Request) => {
         JSON.stringify({
           success: false,
           error: 'Failed to delete authentication account',
-          details: deleteAuthError.message,
         }),
         {status: 500, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
       );
     }
 
-    // Step 3: Delete all files from profile-photos bucket for this user
+    // Step 4: Invalidate sessions (best effort). signOutAllSessions was
+    // removed from newer auth-js typings; calling it unguarded threw a
+    // TypeError AFTER the account was already deleted, turning a
+    // successful deletion into a 500. Feature-detect instead.
     try {
-      const { data: files, error: listError } = await supabase
-        .storage
-        .from('profile-photos')
-        .list(userId + '/', {limit: 1000});
-
-      if (!listError && files) {
-        const filePaths = files.map(f => `${userId}/${f.name}`);
-        if (filePaths.length > 0) {
-          await supabase.storage.from('profile-photos').remove(filePaths);
+      const admin = supabase.auth.admin as unknown as {
+        signOutAllSessions?: (uid: string) => Promise<{error: unknown}>;
+      };
+      if (typeof admin.signOutAllSessions === 'function') {
+        const {error: revokeError} = await admin.signOutAllSessions(userId);
+        if (revokeError) {
+          console.warn('Failed to revoke sessions:', revokeError);
         }
       }
-    } catch (e) {
-      console.warn('Could not delete storage files:', e);
-    }
-
-    // Step 4: Invalidate user sessions
-    const { error: revokeError } = await supabase.auth.admin
-      .signOutAllSessions(userId);
-
-    if (revokeError) {
-      console.warn('Failed to revoke sessions:', revokeError);
+    } catch (revokeErr) {
+      console.warn('Failed to revoke sessions:', revokeErr);
     }
 
     return new Response(
@@ -192,7 +231,6 @@ serve(async (req: Request) => {
       JSON.stringify({
         success: false,
         error: 'Unexpected error during account deletion',
-        details: err.message,
       }),
       {status: 500, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
     );

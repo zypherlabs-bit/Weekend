@@ -1,0 +1,25 @@
+{
+  "applicationId": "com.zypherlabs.weekend",
+  "expectedSigningSha256": "15b2f91aebc85bb26b647e94f9b3223689410b8ecf29dde798f9c5b0cc8c2594",
+  "expectedSigningSubject": "CN=Weekend",
+  "minimumTargetSdk": 35,
+  "requiredAbis": ["arm64-v8a", "armeabi-v7a", "x86_64"],
+  "privacyPolicyUrl": "https://zypherlabs-bit.github.io/Weekend/pages/privacy.html",
+  "accountDeletionUrl": "https://zypherlabs-bit.github.io/Weekend/pages/delete-account.html",
+  "privacyPolicyMarkers": ["privacy", "data", "weekend"],
+  "parkedPageMarkers": ["window.location.href=\"/lander\"", "/lander"],
+  "githubRepo": "zypherlabs-bit/Weekend",
+  "productionSupabaseHost": "ocypgybqfushqfzisnvs.supabase.co",
+  "releaseTag": "v2.9.1",
+  "minimumScreenshotCount": 2,
+  "manualVerificationMaxAgeDays": 30,
+  "sources": {
+    "expectedSigningSha256": "docs/RELEASE_SIGNING_VERIFICATION.md, docs/ANDROID_APK_SIZE_OPTIMIZATION_REPORT.md, released v2.9.1 AAB certificate",
+    "applicationId": "android/app/build.gradle.kts",
+    "privacyPolicyUrl": "docs/store-listing.md, docs/android/google_play_setup.md",
+    "accountDeletionUrl": "Google Play user-data policy requirement; docs/google-play-data-safety.md records that the external URL is not yet confirmed",
+    "minimumTargetSdk": "Google Play target API policy baseline configured by the release owner",
+    "githubRepo": "git remote origin",
+    "productionSupabaseHost": "docs/RELEASE_SIGNING_VERIFICATION.md build command, docs/live-backend-audit-2026-10-19.md"
+  }
+}

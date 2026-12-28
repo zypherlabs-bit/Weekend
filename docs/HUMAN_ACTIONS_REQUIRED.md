@@ -137,8 +137,13 @@ would be right to.
    (a build step) or commit rendered `.html` alongside each `.md`.
 3. Verify the five URLs return real HTML with the Weekend brand in `<title>`.
 
-`https://zypherlabs-bit.github.io/Weekend/` currently returns **404** — Pages
-is not enabled yet.
+**Verified 2026-12-15:** Pages is enabled (`master`, `/docs` as root) and the
+rendered policy pages under `https://zypherlabs-bit.github.io/Weekend/pages/`
+(`privacy.html`, `delete-account.html`, `terms.html`, `dating-safety.html`,
+`child-safety.html`, `community-guidelines.html`) all return HTTP 200. The
+root URL `https://zypherlabs-bit.github.io/Weekend/` still has no index page,
+and `weekend.app` remains parked; an owned canonical policy domain is still
+required for Play.
 
 **Option B — the domain you already own**
 

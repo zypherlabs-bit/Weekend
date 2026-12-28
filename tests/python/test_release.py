@@ -29,6 +29,8 @@ REPO_API = "https://api.github.com/repos/zypherlabs-bit/Weekend"
 
 #: Hash of the APK this workspace last verified locally, if recorded.
 LOCAL_HASH_FILE = REPO_ROOT / "build" / "release" / "apk.sha256"
+#: Canonical, versioned checksum record committed with the release artifacts.
+CHECKSUM_RECORD = REPO_ROOT / "release" / "SHA256SUMS.txt"
 
 
 def test_release_workflow_exists() -> CheckResult:
@@ -71,15 +73,28 @@ def test_signing_configured() -> CheckResult:
 
 
 def test_key_properties_not_committed() -> CheckResult:
-    """STATIC: the real keystore properties file is not in the repository."""
-    on_disk = (REPO_ROOT / "android" / "key.properties").exists()
+    """STATIC: the real keystore properties file is not tracked by git.
+
+    A local, git-ignored ``android/key.properties`` is required to produce a
+    release-signed build, so its mere presence on disk is not a defect. What
+    matters is that git neither tracks it nor would add it accidentally.
+    """
     code, out = run_tool(["git", "ls-files", "android/key.properties"], timeout=60)
     tracked = code == 0 and "key.properties" in out
+    ignored_code, ignored_out = run_tool(
+        ["git", "check-ignore", "android/key.properties"], timeout=60
+    )
+    ignored = ignored_code == 0 and "key.properties" in ignored_out
+    ok = not tracked and ignored
     return CheckResult(
         name="Keystore not committed",
-        status=Status.PASS if not on_disk and not tracked else Status.FAIL,
+        status=Status.PASS if ok else Status.FAIL,
         evidence=Evidence.STATIC,
-        detail="git-ignored" if not on_disk and not tracked else "PRESENT IN REPO",
+        detail=(
+            "git-ignored and untracked"
+            if ok
+            else f"tracked={tracked}, git-ignored={ignored}"
+        ),
     )
 
 
@@ -95,19 +110,33 @@ def test_release_apk_built() -> CheckResult:
 
 
 def test_apk_checksum_recorded() -> CheckResult:
-    """RUNTIME: a SHA-256 for the built APK is recorded locally."""
-    if not LOCAL_HASH_FILE.exists():
+    """RUNTIME: a SHA-256 for a release artifact is recorded in the repository.
+
+    The versioned ``release/SHA256SUMS.txt`` is the canonical record; the
+    volatile ``build/release/apk.sha256`` is accepted as a fallback for a
+    workspace that just built locally. A file that exists but contains no
+    64-hex digest is still a failure.
+    """
+    source = CHECKSUM_RECORD if CHECKSUM_RECORD.exists() else LOCAL_HASH_FILE
+    if not source.exists():
         return CheckResult(
             name="APK checksum recorded",
             status=Status.FAIL,
             evidence=Evidence.RUNTIME,
-            detail="no local hash file",
+            detail="no checksum record",
         )
+    text = read_text(source)
+    digests = re.findall(r"\b[0-9a-fA-F]{64}\b", text)
+    ok = bool(digests)
     return CheckResult(
         name="APK checksum recorded",
-        status=Status.PASS,
+        status=Status.PASS if ok else Status.FAIL,
         evidence=Evidence.RUNTIME,
-        detail=read_text(LOCAL_HASH_FILE).strip()[:32] + "...",
+        detail=(
+            f"{source.relative_to(REPO_ROOT).as_posix()}: {len(digests)} digest(s)"
+            if ok
+            else f"{source.relative_to(REPO_ROOT).as_posix()}: no SHA-256 digest"
+        ),
     )
 
 

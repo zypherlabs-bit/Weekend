@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weekend/services/app_lock_service.dart';
@@ -108,6 +109,53 @@ void main() {
         service.debugHandleLifecycle(state);
         expect(service.isLocked, isTrue, reason: '$state must lock the app');
       }
+    });
+
+    group('disableLockAfterAuthentication', () {
+      const channel = MethodChannel(
+        'plugins.it_nomads.com/flutter_secure_storage',
+      );
+
+      setUp(() {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(channel, (call) async {
+              return call.method == 'read' ? 'true' : null;
+            });
+      });
+
+      tearDown(() {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(channel, null);
+      });
+
+      test(
+        'REGRESSION: failed authentication leaves lock on and app locked',
+        () async {
+          service.debugHandleLifecycle(AppLifecycleState.paused);
+          expect(service.isLocked, isTrue);
+
+          final disabled = await service.disableLockAfterAuthentication(
+            () async => false,
+          );
+
+          expect(disabled, isFalse);
+          expect(service.isLockEnabled, isTrue);
+          expect(service.isLocked, isTrue);
+        },
+      );
+
+      test('successful authentication disables the lock', () async {
+        service.debugHandleLifecycle(AppLifecycleState.paused);
+        expect(service.isLocked, isTrue);
+
+        final disabled = await service.disableLockAfterAuthentication(
+          () async => true,
+        );
+
+        expect(disabled, isTrue);
+        expect(service.isLockEnabled, isFalse);
+        expect(service.isLocked, isFalse);
+      });
     });
 
     test('repeated background/resume cycles keep locking', () {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
-import '../theme/app_theme.dart';
+import '../core/theme/app_colors.dart';
 
 /// One bundled intro clip, in slide order.
 ///
@@ -280,7 +280,7 @@ class _Fallback extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(borderRadius),
         gradient: const LinearGradient(
-          colors: [AppTheme.sunsetCoral, AppTheme.goldenPeach],
+          colors: [AppColors.sunsetCoral, AppColors.goldenPeach],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),

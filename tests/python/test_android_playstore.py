@@ -226,7 +226,8 @@ class TestModernAndroidFeatures:
         )
 
     def test_material_3_is_enabled(self) -> None:
-        theme = PROJECT_ROOT / "lib" / "theme" / "app_theme.dart"
+        # Theme moved to the design-system core in the frontend rebuild.
+        theme = PROJECT_ROOT / "lib" / "core" / "theme" / "weekend_theme.dart"
         assert "useMaterial3: true" in read(theme)
 
     def test_predictive_back_is_supported(self, gradle: str) -> None:

@@ -77,7 +77,9 @@ def test_signin_journey_exists() -> CheckResult:
     """STATIC: Sign In -> Passkey -> Discover is wired."""
     auth = read_text(REPO_ROOT / "lib" / "features" / "auth" / "auth_screen.dart")
     router = _router()
-    offers_passkey = "Sign in with Passkey" in auth
+    # The shipped label is "Sign in with passkey" (lowercase p). Match the
+    # intent case-insensitively rather than one exact historical spelling.
+    offers_passkey = "sign in with passkey" in auth.lower()
     goes_home = "/home" in router
     ok = offers_passkey and goes_home
     return CheckResult(
@@ -139,15 +141,29 @@ def test_no_auth_loop_after_login() -> CheckResult:
 
 
 def test_search_screen_is_reachable() -> CheckResult:
-    """STATIC: the advanced search screen is routed AND linked from the UI."""
+    """STATIC: the advanced search screen is routed AND linked from the UI.
+
+    After the five-tab redesign the entry point moved from ``home_screen.dart``
+    to ``discovery/explore_screen.dart``. Look for a push/link to ``/search``
+    anywhere under ``lib/features`` so the check follows the navigation, not a
+    stale file path.
+    """
     routed = "/search" in _routes()
-    home = read_text(REPO_ROOT / "lib" / "features" / "home" / "home_screen.dart")
-    linked = "'/search'" in home
+    linked_files = []
+    for source in (REPO_ROOT / "lib" / "features").rglob("*.dart"):
+        text = read_text(source)
+        if "context.push('/search')" in text or "context.go('/search')" in text:
+            linked_files.append(str(source.relative_to(REPO_ROOT)).replace("\\", "/"))
+    linked = bool(linked_files)
     return CheckResult(
         name="Search screen reachable",
         status=Status.PASS if routed and linked else Status.FAIL,
         evidence=Evidence.STATIC,
-        detail="routed and linked" if routed and linked else "not reachable",
+        detail=(
+            f"routed; linked from {', '.join(linked_files)}"
+            if routed and linked
+            else "not reachable"
+        ),
     )
 
 

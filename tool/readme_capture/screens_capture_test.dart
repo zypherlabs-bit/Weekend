@@ -72,14 +72,19 @@ void main() {
     // `cached_network_image` does not override `==`, so every widget builds
     // its own image provider and loads the file itself. Those requests start
     // on the test's fake clock, so each round trip needs a real event loop
-    // turn followed by a flush of the microtask queue.
-    for (var round = 0; round < 6; round++) {
+    // turn followed by a flush of the microtask queue. Keep going until no
+    // placeholder icon remains (the full-screen Discover card decodes at
+    // surface size, which can take longer than the old fixed rounds).
+    for (var round = 0; round < 14; round++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 250)),
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
+      if (find.byIcon(Icons.image_outlined).evaluate().isEmpty) break;
     }
+    // Let any fade-in finish so no placeholder ghost is captured.
+    await tester.pump(const Duration(milliseconds: 300));
   }
 
   /// Warms the image cache and loads the real fonts before the screen is

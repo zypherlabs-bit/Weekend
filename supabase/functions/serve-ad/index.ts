@@ -42,7 +42,7 @@ serve(async (req: Request) => {
   }
 
   try {
-    const supabase = createClient(
+    const supabase: ReturnType<typeof createClient> = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
     );
@@ -67,16 +67,30 @@ serve(async (req: Request) => {
 
     const targetUserId = userId || authUserId;
 
+    // The ad RPCs assert auth.uid() = p_user_id (008), so they must run
+    // under the CALLER's JWT, not the service role: calling them with the
+    // service-role client made every fetch/record fail its ownership
+    // assert and silently return empty ads. Forward the caller's
+    // Authorization header on an anon-keyed client (the send-notification
+    // pattern); the service-role client is kept only for the ad_config
+    // read, which has no ownership assert.
+    const authHeader = req.headers.get('Authorization') ?? '';
+    const userClient: ReturnType<typeof createClient> = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+      {global: {headers: {Authorization: authHeader}}},
+    );
+
     switch (action) {
       case 'fetch':
-        return await handleFetchAd(supabase, targetUserId);
+        return await handleFetchAd(supabase, userClient, targetUserId);
 
       case 'record_impression':
       case 'record_click':
       case 'record_report':
       case 'record_hide': {
         const eventType = action.replace('record_', '');
-        return await handleRecordEvent(supabase, targetUserId, adId, eventType, eventData);
+        return await handleRecordEvent(userClient, targetUserId, adId, eventType, eventData);
       }
 
       default:
@@ -89,14 +103,18 @@ serve(async (req: Request) => {
     const err = error as Error;
     console.error('Ad function error:', err);
     return new Response(
-      JSON.stringify({error: 'Internal server error', details: err.message}),
+      JSON.stringify({error: 'Internal server error'}),
       {status: 500, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
     );
   }
 });
 
-async function handleFetchAd(supabase: ReturnType<typeof createClient>, userId: string): Promise<Response> {
-  const { data: ads, error } = await supabase.rpc('get_ad_for_user', {
+async function handleFetchAd(
+  supabase: ReturnType<typeof createClient>,
+  userClient: ReturnType<typeof createClient>,
+  userId: string,
+): Promise<Response> {
+  const { data: ads, error } = await userClient.rpc('get_ad_for_user', {
     p_user_id: userId,
     p_limit: 1,
   });
@@ -104,7 +122,7 @@ async function handleFetchAd(supabase: ReturnType<typeof createClient>, userId: 
   if (error) {
     console.error('Ad fetch RPC error:', error);
     return new Response(
-      JSON.stringify({ads: [], source: 'error', error: error.message}),
+      JSON.stringify({ads: [], source: 'error'}),
       {status: 200, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
     );
   }
@@ -148,7 +166,7 @@ async function handleFetchAd(supabase: ReturnType<typeof createClient>, userId: 
 }
 
 async function handleRecordEvent(
-  supabase: ReturnType<typeof createClient>,
+  userClient: ReturnType<typeof createClient>,
   userId: string,
   adId: string,
   eventType: string,
@@ -161,7 +179,7 @@ async function handleRecordEvent(
     );
   }
 
-  const { data, error } = await supabase.rpc('record_ad_event', {
+  const { data, error } = await userClient.rpc('record_ad_event', {
     p_user_id: userId,
     p_ad_id: adId,
     p_event_type: eventType,
@@ -171,7 +189,7 @@ async function handleRecordEvent(
   if (error) {
     console.error('Ad event recording error:', error);
     return new Response(
-      JSON.stringify({success: false, error: error.message}),
+      JSON.stringify({success: false}),
       {status: 200, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
     );
   }

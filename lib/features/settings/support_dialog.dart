@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/models.dart';
 import '../../repositories/engagement_repository.dart';
-import '../../theme/app_theme.dart';
+import '../../core/theme/app_colors.dart';
 
 /// In-app support backed by real `support_tickets` rows (migration 033).
 ///
@@ -80,7 +80,7 @@ class _SupportDialogState extends State<SupportDialog> {
           content: Text(
             'Your report could not be submitted. Shorten the text and try again.',
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: AppColors.errorRed,
         ),
       );
       return;
@@ -96,7 +96,7 @@ class _SupportDialogState extends State<SupportDialog> {
           'Ticket received — status: ${ticket.status}'
           '${ticket.priority == 'high' ? ' (marked high priority)' : ''}.',
         ),
-        backgroundColor: AppTheme.onlineGreen,
+        backgroundColor: AppColors.onlineGreen,
       ),
     );
   }
@@ -104,11 +104,11 @@ class _SupportDialogState extends State<SupportDialog> {
   Color _statusColor(String status) {
     switch (status) {
       case 'resolved':
-        return AppTheme.onlineGreen;
+        return AppColors.onlineGreen;
       case 'in_progress':
         return Theme.of(context).colorScheme.tertiary;
       case 'high':
-        return Colors.redAccent;
+        return AppColors.errorRed;
       default:
         return Theme.of(context).colorScheme.onSurfaceVariant;
     }

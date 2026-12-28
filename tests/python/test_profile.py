@@ -76,11 +76,12 @@ class TestNoFabricatedProfileData:
     def test_discovery_does_not_default_age_to_25(self) -> None:
         discovery = PROJECT_ROOT / "lib" / "repositories" / "discovery_repository.dart"
         text = _read(discovery)
-        # A missing DOB yields 0 ("not stated"), never a plausible number.
-        assert "_ageFromDateOfBirth" in text
-        assert re.search(r"if \(dob == null\) return 0;", text), (
-            "an unknown age must be 0 (not stated), not a default age"
-        )
+        # Migration 046: birthdates are never SELECTed client-side, so ages
+        # are server-derived (row['age'] from the RPCs) and an unknown age
+        # stays 0 ("not stated") - never a plausible fabricated number.
+        assert "row['age']" in text
+        assert "?? 25" not in text
+        assert "age: 25" not in text
 
     def test_placeholder_profile_carries_no_personal_data(self) -> None:
         provider = PROJECT_ROOT / "lib" / "providers" / "weekend_provider.dart"

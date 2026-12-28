@@ -4,4 +4,22 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Debug/QA builds only: force the Skia/OpenGL backend.
+
+         On API 36 gfxstream emulators (SwiftShader and host alike), the
+         Impeller Vulkan present path produces a SurfaceView layer that
+         SurfaceFlinger reports as (Secure) and `screencap`/UI Automator
+         capture as pure black, even though semantics and input work. The
+         same APK captures correctly once Impeller is disabled, which
+         isolates the failure to Vulkan-over-gfxstream presenting, not to
+         app rendering logic or the emulator GPU mode. Release/profile
+         builds keep the platform-default Impeller backend. -->
+    <application>
+        <activity android:name=".MainActivity">
+            <meta-data
+                android:name="io.flutter.embedding.android.EnableImpeller"
+                android:value="false" />
+        </activity>
+    </application>
 </manifest>

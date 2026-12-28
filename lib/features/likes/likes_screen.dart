@@ -104,7 +104,7 @@ class _LikesScreenState extends ConsumerState<LikesScreen> {
 
   Widget _buildBody(ReceivedLikesState state) {
     if (state.isLoading && state.items.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const WeekendLoadingState(message: 'Loading likes…');
     }
 
     if (state.error != null && state.items.isEmpty) {
@@ -149,7 +149,7 @@ class _LikesScreenState extends ConsumerState<LikesScreen> {
         if (index >= state.items.length) {
           return const Padding(
             padding: EdgeInsets.all(24),
-            child: Center(child: CircularProgressIndicator()),
+            child: WeekendLoadingState(message: 'Loading more likes…'),
           );
         }
 
@@ -330,7 +330,7 @@ class _LikeCard extends StatelessWidget {
                         icon: const Icon(Icons.close_rounded, size: 18),
                         label: const Text('Pass'),
                         style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, 44),
+                          minimumSize: const Size(0, 48),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -344,7 +344,7 @@ class _LikeCard extends StatelessWidget {
                         icon: const Icon(Icons.favorite_rounded, size: 18),
                         label: const Text('Like'),
                         style: FilledButton.styleFrom(
-                          minimumSize: const Size(0, 44),
+                          minimumSize: const Size(0, 48),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),

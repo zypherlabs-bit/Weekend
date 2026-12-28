@@ -69,9 +69,13 @@ class CheckResult:
 
 
 def read_text(path: Path) -> str:
-    """Read a file, returning "" when it does not exist."""
+    """Read a file, returning "" when it does not exist.
+
+    ``utf-8-sig`` strips a UTF-8 BOM. ``pubspec.yaml`` (and several docs) carry
+    one, which made anchored checks such as ``^name:`` fail on a valid file.
+    """
     try:
-        return path.read_text(encoding="utf-8", errors="replace")
+        return path.read_text(encoding="utf-8-sig", errors="replace")
     except (OSError, UnicodeDecodeError):
         return ""
 
@@ -129,8 +133,24 @@ def supabase_env() -> dict[str, str]:
     return out
 
 
+LIVE_PROBE_OPT_IN = "WEEKEND_ALLOW_LIVE_PROBES"
+
+
+def live_probes_enabled() -> bool:
+    """True only when the operator explicitly opted into live network probes.
+
+    A routine ``pytest`` run must never contact the configured (production)
+    Supabase project just because a git-ignored ``.env`` happens to exist.
+    Owners who intentionally want a read-only live audit must set
+    ``WEEKEND_ALLOW_LIVE_PROBES=1`` in the environment for that run.
+    """
+    return os.environ.get(LIVE_PROBE_OPT_IN, "").strip() == "1"
+
+
 def have_live_config() -> bool:
-    """True when a real (non-placeholder) live project is configured."""
+    """True when live probes are opted into and a real project is configured."""
+    if not live_probes_enabled():
+        return False
     env = supabase_env()
     url = env.get("SUPABASE_URL", "")
     key = env.get("SUPABASE_ANON_KEY", "")
@@ -147,8 +167,11 @@ def management_token() -> str | None:
     """Supabase Management API token, if available in this environment.
 
     Checked in the environment first, then the conventional temp file used by
-    this repository's tooling. Never printed.
+    this repository's tooling. Never printed. Requires the same explicit live
+    opt-in as ``have_live_config``.
     """
+    if not live_probes_enabled():
+        return None
     token = os.environ.get("SUPABASE_ACCESS_TOKEN", "").strip()
     if token:
         return token
@@ -251,6 +274,11 @@ def run_tool(cmd: list[str], timeout: int = 180) -> tuple[int, str]:
             cwd=REPO_ROOT,
             capture_output=True,
             text=True,
+            # Flutter writes UTF-8 (box-drawing/emoji in its output). Without an
+            # explicit codec Windows uses the locale code page (cp1252) and
+            # raises UnicodeDecodeError instead of returning a result.
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
             shell=os.name == "nt",
         )

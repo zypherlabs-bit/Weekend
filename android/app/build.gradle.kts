@@ -281,6 +281,16 @@ android {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+
+    // Media3 1.9.2 pulls Guava 33.3.1-android, which is affected by
+    // GHSA-xxph-c9ww-hj94 (uncontrolled memory allocation during
+    // deserialization). Pin the first patched Android artifact. Guava keeps
+    // binary compatibility within the 33.x line, so Media3 is unaffected.
+    constraints {
+        implementation("com.google.guava:guava:33.7.2-android") {
+            because("GHSA-xxph-c9ww-hj94 is fixed in 33.7.2-android")
+        }
+    }
 }
 
 flutter {

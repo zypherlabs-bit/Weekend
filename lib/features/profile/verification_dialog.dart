@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../config/supabase_config.dart';
 import '../../repositories/engagement_repository.dart';
 import '../../services/image_optimizer.dart';
-import '../../theme/app_theme.dart';
+import '../../core/theme/app_colors.dart';
 
 /// Manual photo verification against the deployed `photo-verification` Edge
 /// Function: the user picks a selfie, it is uploaded into the private
@@ -89,7 +89,7 @@ class _VerificationDialogState extends State<VerificationDialog> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? Colors.red : AppTheme.onlineGreen,
+        backgroundColor: isError ? AppColors.errorRed : AppColors.onlineGreen,
       ),
     );
   }
@@ -131,7 +131,7 @@ class _VerificationDialogState extends State<VerificationDialog> {
               _statusLabel(),
               style: TextStyle(
                 color: verified
-                    ? AppTheme.onlineGreen
+                    ? AppColors.onlineGreen
                     : Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 13,
               ),

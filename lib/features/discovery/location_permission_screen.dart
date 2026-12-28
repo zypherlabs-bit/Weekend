@@ -4,6 +4,7 @@ import 'package:permission_handler/permission_handler.dart';
 import '../../services/location_service.dart';
 import '../../providers/weekend_provider.dart';
 import '../../models/models.dart';
+import '../../core/theme/app_colors.dart';
 
 class LocationPermissionScreen extends ConsumerStatefulWidget {
   const LocationPermissionScreen({super.key});
@@ -103,15 +104,15 @@ class _LocationPermissionScreenState
                   ),
                   margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
-                    color: Colors.red.withValues(alpha: 0.1),
+                    color: AppColors.errorRed.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: Colors.red.withValues(alpha: 0.3),
+                      color: AppColors.errorRed.withValues(alpha: 0.3),
                     ),
                   ),
                   child: Text(
                     _errorMessage!,
-                    style: const TextStyle(color: Colors.red, fontSize: 13),
+                    style: const TextStyle(color: AppColors.errorRed, fontSize: 13),
                     textAlign: TextAlign.center,
                   ),
                 ),

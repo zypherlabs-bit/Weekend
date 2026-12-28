@@ -22,7 +22,7 @@ serve(async (req: Request) => {
 
   try {
     const apiKey = Deno.env.get('GEMINI_API_KEY');
-    const supabase = createClient(
+    const supabase: ReturnType<typeof createClient> = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
     );
@@ -43,20 +43,30 @@ serve(async (req: Request) => {
       );
     }
 
-    const {userName, matchName, sharedInterests = [], favoritePlace = 'cafe'} = await req.json();
+    const body = await req.json().catch(() => ({}));
+    const {userName, matchName, sharedInterests = [], favoritePlace = 'cafe'} =
+      body as {userName?: unknown; matchName?: unknown; sharedInterests?: unknown; favoritePlace?: unknown};
 
-    if (!userName || !matchName) {
+    if (typeof userName !== 'string' || typeof matchName !== 'string'
+        || userName.trim() === '' || matchName.trim() === '') {
       return new Response(
         JSON.stringify({error: 'userName and matchName are required'}),
         {status: 400, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
       );
     }
 
-    const interests = sharedInterests as string[];
+    const safeUserName = userName.slice(0, 80);
+    const safeMatchName = matchName.slice(0, 80);
+    const safePlace = typeof favoritePlace === 'string' ? favoritePlace.slice(0, 80) : 'cafe';
+    const interests = Array.isArray(sharedInterests)
+      ? sharedInterests.filter((v): v is string => typeof v === 'string')
+          .map((v) => v.slice(0, 50))
+          .slice(0, 20)
+      : [];
     if (interests.length === 0) {
       return new Response(
         JSON.stringify({
-          text: `Ask ${matchName} about their ideal weekend adventure or their go-to coffee spot!`,
+          text: `Ask ${safeMatchName} about their ideal weekend adventure or their go-to coffee spot!`,
           source: 'fallback',
         }),
         {status: 200, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
@@ -64,10 +74,10 @@ serve(async (req: Request) => {
     }
 
     const prompt = `Generate ONE short, friendly, fun, natural conversation starter (max 2 sentences) for a dating/social app called Weekend.
-User 1: ${userName}
-User 2: ${matchName}
+User 1: ${safeUserName}
+User 2: ${safeMatchName}
 Shared Interests: ${interests.join(', ')}
-Favorite Place: ${favoritePlace}
+Favorite Place: ${safePlace}
 Make it specific and engaging without being cheesy.`;
 
     const response = await fetch(
@@ -84,7 +94,7 @@ Make it specific and engaging without being cheesy.`;
     if (!response.ok) {
       const errText = await response.text();
       console.error('Gemini API error:', errText);
-      const fallbackText = `You both love ${interests[0] || 'making weekend plans'}! Ask ${matchName} what got them into it or their favorite spot for it.`;
+      const fallbackText = `You both love ${interests[0] || 'making weekend plans'}! Ask ${safeMatchName} what got them into it or their favorite spot for it.`;
       return new Response(
         JSON.stringify({text: fallbackText, source: 'fallback'}),
         {status: 200, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
@@ -95,7 +105,7 @@ Make it specific and engaging without being cheesy.`;
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
 
     if (!text) {
-      const fallbackText = `You both love ${interests[0] || 'hanging out'}! Ask ${matchName} about their favorite weekend spot.`;
+      const fallbackText = `You both love ${interests[0] || 'hanging out'}! Ask ${safeMatchName} about their favorite weekend spot.`;
       return new Response(
         JSON.stringify({text: fallbackText, source: 'fallback'}),
         {status: 200, headers: {...corsHeaders, 'Content-Type': 'application/json'}},

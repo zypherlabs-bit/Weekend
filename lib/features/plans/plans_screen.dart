@@ -5,13 +5,19 @@ import '../../models/models.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/weekend_design_system.dart';
 import '../../widgets/weekend_empty_state.dart';
+import '../../widgets/weekend_states.dart';
+import '../../core/theme/app_colors.dart';
 
 class PlansScreen extends ConsumerWidget {
   const PlansScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(weekendProvider);
+    // Phase F: watch only the fields this screen renders, so unrelated
+    // provider changes (deck swipes, matches) do not rebuild Plans.
+    final (plans, isLoadingPlans, plansError) = ref.watch(
+      weekendProvider.select((s) => (s.plans, s.isLoadingPlans, s.plansError)),
+    );
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -35,7 +41,14 @@ class PlansScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: state.plans.isEmpty
+      body: plans.isEmpty && isLoadingPlans
+          ? const WeekendLoadingState(message: 'Loading plans…')
+          : plans.isEmpty && plansError != null
+          ? WeekendErrorState(
+              message: plansError,
+              onRetry: () => ref.read(weekendProvider.notifier).loadPlans(),
+            )
+          : plans.isEmpty
           ? WeekendEmptyState(
               icon: Icons.calendar_today_rounded,
               title: 'No Plans Yet',
@@ -46,9 +59,9 @@ class PlansScreen extends ConsumerWidget {
             )
           : ListView.builder(
               padding: const EdgeInsets.all(WeekendSpacing.lg),
-              itemCount: state.plans.length,
+              itemCount: plans.length,
               itemBuilder: (context, index) {
-                final plan = state.plans[index];
+                final plan = plans[index];
                 return _PlanCard(plan: plan);
               },
             ),
@@ -213,13 +226,15 @@ class _PlanCard extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: AppTheme.onlineGreen.withValues(alpha: 0.16),
+                            color: AppColors.onlineGreen.withValues(
+                              alpha: 0.16,
+                            ),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: const Text(
                             'Joined',
                             style: TextStyle(
-                              color: AppTheme.onlineGreen,
+                              color: AppColors.onlineGreen,
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                             ),

@@ -1,5 +1,19 @@
 name: Release
 
+# Publishing a release requires the production signing key. The four secrets
+# below must be configured on the repository:
+#
+#   ANDROID_KEYSTORE_BASE64    base64 of android/weekend-release-keystore.jks
+#   ANDROID_KEYSTORE_PASSWORD  store password
+#   ANDROID_KEY_ALIAS          key alias
+#   ANDROID_KEY_PASSWORD       key password
+#
+# Without them the job FAILS CLOSED without building or publishing
+# anything (it previously exited green, letting a tag look shipped when
+# nothing was built). It never falls back to a debug key: the Gradle
+# signing guard would reject that anyway, but the explicit check keeps
+# the intent obvious.
+
 on:
   push:
     tags:
@@ -8,13 +22,23 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Requires the protected `production` environment (reviewers configured in
+    # repository settings) before any signing secret is released to this job.
+    environment: production
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       # Pin the JDK before anything else runs Gradle.
       #
@@ -33,13 +57,13 @@ jobs:
       # matches the JDK the project actually builds with (JDK 17, see
       # `android/app/build.gradle.kts`).
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           flutter-version: '3.41.9'
           channel: 'stable'
@@ -53,19 +77,62 @@ jobs:
       - name: Run tests
         run: flutter test
 
-      - name: Build release APK
+      - name: Check production signing
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ -z "${{ secrets.SUPABASE_URL }}" ] || [ -z "${{ secrets.SUPABASE_ANON_KEY }}" ]; then
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] \
+             && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            # Fail closed: a tag push is an explicit release intent. The
+            # previous behaviour exited green with nothing published, so a
+            # "successful" tag run could silently ship nothing.
+            echo "::error title=Release signing not configured::Production signing secrets (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD) are not configured in the production environment. Refusing to publish; no debug-signed artifact will be created."
+            exit 1
+          fi
+
+      - name: Configure production signing
+        if: steps.signing.outputs.available == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/release.keystore
+          {
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyPassword=$KEY_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "storeFile=release.keystore"
+          } > android/key.properties
+          chmod 600 android/key.properties android/release.keystore
+
+      - name: Build release artifacts
+        if: steps.signing.outputs.available == 'true'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
             echo "LIVE-ONLY: SUPABASE_URL / SUPABASE_ANON_KEY secrets are missing. Refusing to build an offline demo APK." >&2
             exit 1
           fi
-          case "${{ secrets.SUPABASE_URL }}" in
+          case "$SUPABASE_URL" in
             *your-project-ref*|*localhost*|*127.0.0.1*|*10.0.2.2*)
               echo "LIVE-ONLY: SUPABASE_URL secret is a placeholder or loopback URL. Refusing to build." >&2
               exit 1
               ;;
           esac
-          if [ "${{ secrets.SUPABASE_ANON_KEY }}" = "public-anon-key-here" ] || [ "${{ secrets.SUPABASE_ANON_KEY }}" = "your-real-anon-key-here" ] || [ "${{ secrets.SUPABASE_ANON_KEY }}" = "your-public-anon-key" ]; then
+          if [ "$SUPABASE_ANON_KEY" = "public-anon-key-here" ] \
+             || [ "$SUPABASE_ANON_KEY" = "your-real-anon-key-here" ] \
+             || [ "$SUPABASE_ANON_KEY" = "your-public-anon-key" ]; then
             echo "LIVE-ONLY: SUPABASE_ANON_KEY secret is a placeholder. Refusing to build." >&2
             exit 1
           fi
@@ -79,40 +146,37 @@ jobs:
           # PASSKEY_REQUIRE_RP_ID makes an underivable RP ID a hard failure
           # instead of a release whose passkeys silently cannot work.
           flutter build apk --release \
-            --dart-define=SUPABASE_URL="${{ secrets.SUPABASE_URL }}" \
-            --dart-define=SUPABASE_ANON_KEY="${{ secrets.SUPABASE_ANON_KEY }}" \
-            -PSUPABASE_URL="${{ secrets.SUPABASE_URL }}" \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+            -PSUPABASE_URL="$SUPABASE_URL" \
             -PPASSKEY_REQUIRE_RP_ID=true
-        env:
-          # CI has no release keystore: ALLOW_DEBUG_SIGNING keeps the existing
-          # dev-key verification-build behaviour instead of failing the guard.
-          # The release notes already state this APK is a verification build.
-          ALLOW_DEBUG_SIGNING: "true"
-
-      - name: Log passkey configuration
-        env:
-          # Same reason as the build step above: this is a diagnostic task that
-          # only prints the relying-party ID and the signing-certificate
-          # digest. The release-signing guard is evaluated when Gradle
-          # configures the project, so it rejects the invocation before the
-          # task body ever runs unless the opt-in is set - and CI has no
-          # keystore. Nothing is signed or published by this step.
-          ALLOW_DEBUG_SIGNING: "true"
-        run: |
-          cd android
-          ./gradlew :app:logPasskeyConfig --console=plain
+          flutter build appbundle --release \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+            -PSUPABASE_URL="$SUPABASE_URL" \
+            -PPASSKEY_REQUIRE_RP_ID=true
 
       - name: Prepare release assets
+        if: steps.signing.outputs.available == 'true'
         id: prep
         run: |
           VERSION=${GITHUB_REF_NAME#v}
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-          cp build/app/outputs/flutter-apk/app-release.apk Weekend-v${VERSION}-release.apk
-          shasum -a 256 Weekend-v${VERSION}-release.apk > Weekend-v${VERSION}-release.apk.sha256
-          cat Weekend-v${VERSION}-release.apk.sha256
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          mkdir -p release_staging
+          cp build/app/outputs/flutter-apk/app-release.apk \
+            "release_staging/Weekend-v${VERSION}-release.apk"
+          cp build/app/outputs/bundle/release/app-release.aab \
+            "release_staging/Weekend-v${VERSION}-release.aab"
+          cd release_staging
+          sha256sum ./*.apk ./*.aab > SHA256SUMS.txt
+          while read -r _ file; do
+            sha256sum "$file" > "${file}.sha256"
+          done < SHA256SUMS.txt
+          cat SHA256SUMS.txt
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        if: steps.signing.outputs.available == 'true'
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           name: Weekend v${{ steps.prep.outputs.version }}
           body: |
@@ -121,26 +185,27 @@ jobs:
             Weekend — Make Every Weekend Brighter.
             Free, open-source dating and social discovery app for Android (Flutter + Supabase).
 
-            ### Download
-            - **Weekend-v${{ steps.prep.outputs.version }}-release.apk** — Android APK (Android 7.0 / API 24+)
-            - **Weekend-v${{ steps.prep.outputs.version }}-release.apk.sha256** — SHA-256 checksum
+            This is a **production-signed** release (the same certificate as
+            previous Weekend releases), not a development verification build.
 
-            ### Signing
-            This build is produced by CI. Unless a release keystore is configured for the
-            repository, the APK is signed with a generated development key — treat it as a
-            verification build. Verify the checksum and review the
-            [security policy](https://github.com/zypherlabs-bit/Weekend/blob/master/SECURITY.md).
+            ### Download
+            - **Weekend-v${{ steps.prep.outputs.version }}-release.apk** — universal Android APK (Android 7.0 / API 24+)
+            - **Weekend-v${{ steps.prep.outputs.version }}-release.aab** — Android App Bundle for Play upload
+            - **SHA256SUMS.txt** and per-file `.sha256` files
+
+            For the smallest download, install through Google Play: the app
+            bundle delivers only the device's ABI, density and language
+            resources. The universal APK contains all three ABIs because it
+            must run on any device.
 
             ### Verify the download
             ```bash
-            # macOS / Linux
-            shasum -a 256 Weekend-v${{ steps.prep.outputs.version }}-release.apk
+            sha256sum -c Weekend-v${{ steps.prep.outputs.version }}-release.apk.sha256
             ```
             ```powershell
-            # Windows (PowerShell)
             Get-FileHash .\Weekend-v${{ steps.prep.outputs.version }}-release.apk -Algorithm SHA256
             ```
-            Compare the result with the published `.sha256` asset before installing.
+            Compare the result with the published checksum before installing.
 
             ### Install
             1. Download the APK.
@@ -155,8 +220,11 @@ jobs:
             - Android 7.0+ (API 24)
             - arm64-v8a / armeabi-v7a / x86_64
           files: |
-            Weekend-v${{ steps.prep.outputs.version }}-release.apk
-            Weekend-v${{ steps.prep.outputs.version }}-release.apk.sha256
-          fail_on_unmatched_files: false
+            release_staging/Weekend-v${{ steps.prep.outputs.version }}-release.apk
+            release_staging/Weekend-v${{ steps.prep.outputs.version }}-release.apk.sha256
+            release_staging/Weekend-v${{ steps.prep.outputs.version }}-release.aab
+            release_staging/Weekend-v${{ steps.prep.outputs.version }}-release.aab.sha256
+            release_staging/SHA256SUMS.txt
+          fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

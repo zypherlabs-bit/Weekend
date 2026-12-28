@@ -64,21 +64,24 @@ serve(async (req: Request) => {
   }
 
   try {
-    // Authenticate the caller
+    // Authenticate the caller. Unauthenticated calls previously received
+    // free fallback ideas with a 200, contradicting every other function's
+    // contract (and the staging security suite's expectations).
     const authUserId = await authenticate(req);
     if (!authUserId) {
       return new Response(
-        JSON.stringify({ideas: fallbackIdeas, source: 'fallback'}),
-        {status: 200, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
+        JSON.stringify({error: 'Unauthorized'}),
+        {status: 401, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
       );
     }
 
     const apiKey = Deno.env.get('GEMINI_API_KEY');
+    const body = await req.json().catch(() => ({}));
     const {
       userInterests = [],
       partnerInterests = [],
       city = 'Pune',
-    } = await req.json();
+    } = body as {userInterests?: unknown; partnerInterests?: unknown; city?: unknown};
 
     if (!apiKey) {
       return new Response(
@@ -87,12 +90,23 @@ serve(async (req: Request) => {
       );
     }
 
-    const userInt = userInterests as string[];
-    const partnerInt = partnerInterests as string[];
+    // Validate shapes before they reach the model prompt: arbitrary JSON
+    // was cast straight to string[] (non-array/non-string items crashed or
+    // injected unbounded prompt text downstream).
+    const asStringList = (value: unknown): string[] =>
+      Array.isArray(value)
+        ? value.filter((v): v is string => typeof v === 'string')
+            .map((v) => v.slice(0, 50))
+            .slice(0, 20)
+        : [];
+    const safeCity = typeof city === 'string' ? city.slice(0, 80) : 'Pune';
+
+    const userInt = asStringList(userInterests);
+    const partnerInt = asStringList(partnerInterests);
     const allInterests = [...new Set([...userInt, ...partnerInt])];
 
     const prompt = `Act as the 'Weekend' App Smart Date Planner.
-City: ${city}
+City: ${safeCity}
 Shared Interests: ${allInterests.join(', ')}
 Generate 3 creative, real-world date suggestions suitable for young adults.
 Return ONLY valid JSON array of objects with keys:

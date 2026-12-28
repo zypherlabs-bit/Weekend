@@ -38,19 +38,40 @@ def test_migrations_present() -> CheckResult:
 
 
 def test_migration_numbering_sequential() -> CheckResult:
-    """STATIC: migration numbers are unique and contiguous."""
+    """STATIC: applied migration numbers are unique and contiguous.
+
+    ``supabase/migrations-held/`` contains migrations that are deliberately
+    NOT applied (currently 029, the vendor-blocked ``spatial_ref_sys`` file).
+    Their numbers are documented gaps, not drift. Any *other* gap still fails.
+    """
     numbers = []
     for path in migrations():
         stem = path.stem.split("_")[0]
         if stem.isdigit():
             numbers.append(int(stem))
-    gaps = [n for i, n in enumerate(numbers[1:], 1) if n != numbers[i - 1] + 1]
-    ok = bool(numbers) and not gaps
+    held_dir = REPO_ROOT / "supabase" / "migrations-held"
+    held = sorted(
+        int(p.name.split("_")[0])
+        for p in held_dir.glob("*.sql")
+        if p.name.split("_")[0].isdigit()
+    )
+    expected = (
+        [n for n in range(min(numbers), max(numbers) + 1) if n not in held]
+        if numbers
+        else []
+    )
+    ok = bool(numbers) and numbers == expected
+    detail = (
+        f"{min(numbers)}..{max(numbers)}; held (not applied): "
+        + (", ".join(f"{n:03d}" for n in held) or "none")
+        if numbers
+        else "none"
+    )
     return CheckResult(
         name="Migration numbering",
         status=Status.PASS if ok else Status.FAIL,
         evidence=Evidence.STATIC,
-        detail=f"{min(numbers)}..{max(numbers)}" if numbers else "none",
+        detail=detail + ("" if ok else "; unexpected gap"),
     )
 
 

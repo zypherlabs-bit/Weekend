@@ -178,9 +178,12 @@ def test_schema_is_a_single_source_of_truth() -> CheckResult:
     assert "interestCategories" in schema
     assert "lifestyleFields" in schema
     assert "promptSections" in schema
-    # The card must not hard-code lifestyle labels.
-    card = read(PROJECT_ROOT / "lib" / "widgets" / "discovery_card.dart")
-    assert "ProfileSchema.lifestyleFields" in card
+    # Lifestyle labels must not be hard-coded anywhere they render: the
+    # picker/editor is the remaining renderer after the card redesign.
+    editor = read(PROJECT_ROOT / "lib" / "features" / "profile" / "edit_profile_screen.dart")
+    assert "ProfileSchema.lifestyleFields" in editor
+    card = read(PROJECT_ROOT / "lib" / "core" / "widgets" / "molecules" / "discovery_card.dart")
+    assert "ProfileSchema.lifestyleFields" not in card
     return CheckResult(
         name="One schema drives the picker, validator and card",
         status=Status.PASS,

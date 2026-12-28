@@ -3,6 +3,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../core/theme/app_colors.dart';
 
 /// Weekend design tokens: single source of truth for spacing, radius, blur and
 /// shared swipe thresholds so screens stop duplicating raw literals.
@@ -280,13 +281,13 @@ class _WeekendGlassButtonState extends State<WeekendGlassButton> {
         ? BoxDecoration(
             borderRadius: BorderRadius.circular(WeekendRadius.md),
             gradient: const LinearGradient(
-              colors: [Color(0xFFFF4B72), Color(0xFFB34EDB)],
+              colors: [AppColors.sunsetCoral, AppColors.violet],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
             boxShadow: [
               BoxShadow(
-                color: AppTheme.sunsetCoral.withValues(alpha: 0.28),
+                color: AppColors.sunsetCoral.withValues(alpha: 0.28),
                 blurRadius: 22,
                 offset: const Offset(0, 10),
               ),
@@ -380,10 +381,13 @@ class WeekendGlassNavigationBar extends StatelessWidget {
     final reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
 
+    // The plate extends into the system-navigation inset so icons clear
+    // the gesture handle / three-button bar instead of sitting under it.
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
     final plate = DecoratedBox(
       decoration: BoxDecoration(
         color: isDark
-            ? const Color(0xFF120B1E).withValues(alpha: 0.88)
+            ? AppColors.darkBackgroundAlt.withValues(alpha: 0.88)
             : Colors.white.withValues(alpha: 0.82),
         border: Border(
           top: BorderSide(
@@ -393,7 +397,10 @@ class WeekendGlassNavigationBar extends StatelessWidget {
           ),
         ),
       ),
-      child: child,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: bottomInset),
+        child: child,
+      ),
     );
 
     if (reduceMotion) return plate;
@@ -745,7 +752,7 @@ class WeekendLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final image = Image.asset(
-      'assets/icons/weekend_logo.png',
+      'assets/icons/weekend_logo.webp',
       width: size,
       height: size,
       fit: BoxFit.contain,
@@ -764,12 +771,12 @@ class WeekendLogo extends StatelessWidget {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: AppTheme.sunsetCoral.withValues(alpha: 0.22),
+                  color: AppColors.sunsetCoral.withValues(alpha: 0.22),
                   blurRadius: size * 0.32,
                   spreadRadius: size * 0.04,
                 ),
                 BoxShadow(
-                  color: AppTheme.violet.withValues(alpha: 0.16),
+                  color: AppColors.violet.withValues(alpha: 0.16),
                   blurRadius: size * 0.44,
                   spreadRadius: size * 0.02,
                 ),
@@ -834,8 +841,8 @@ class WeekendGlassIconButton extends StatelessWidget {
       button: true,
       label: semanticLabel,
       child: SizedBox(
-        width: 44,
-        height: 44,
+        width: 48,
+        height: 48,
         child: Material(
           color: Colors.transparent,
           child: InkWell(
@@ -888,11 +895,15 @@ class WeekendAtmosphere extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: isDark
-              ? [Color(0xFF160F26), AppTheme.darkBackground, Color(0xFF1B1030)]
+              ? [
+                  AppColors.midnightViolet,
+                  AppColors.darkBackground,
+                  AppColors.darkBackgroundAlt,
+                ]
               : [
-                  Color(0xFFFFF7F4),
-                  AppTheme.lightBackground,
-                  Color(0xFFFFF1EC),
+                  AppColors.lightBackgroundAlt,
+                  AppColors.lightBackground,
+                  AppColors.lightSurfaceVariant,
                 ],
         ),
       ),
@@ -902,7 +913,7 @@ class WeekendAtmosphere extends StatelessWidget {
             top: -110,
             right: -80,
             child: _Glow(
-              color: AppTheme.sunsetCoral.withValues(
+              color: AppColors.sunsetCoral.withValues(
                 alpha: isDark ? 0.30 : 0.22,
               ),
               size: 300,
@@ -912,7 +923,7 @@ class WeekendAtmosphere extends StatelessWidget {
             bottom: -130,
             left: -90,
             child: _Glow(
-              color: (isDark ? AppTheme.violet : AppTheme.goldenPeachLight)
+              color: (isDark ? AppColors.violet : AppColors.goldenPeachLight)
                   .withValues(alpha: isDark ? 0.26 : 0.28),
               size: 340,
             ),

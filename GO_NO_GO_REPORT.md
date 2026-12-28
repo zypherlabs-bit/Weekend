@@ -1,7 +1,12 @@
 # Weekend Google Play Readiness — GO/NO-GO Report
 
+> **SUPERSEDED (2026-12-14):** The GO decision below is **withdrawn**. No
+> physical-device test has ever been executed and three external gates
+> remain blocked. See `docs/FINAL_PRODUCTION_CERTIFICATION.md`. Historical
+> record only — do not act on it.
+
 **Date:** 2026-10-27
-**Decision:** GO (conditional on final device smoke test)
+**Decision:** GO (conditional on final device smoke test) — **superseded, see above**
 
 ## Summary
 

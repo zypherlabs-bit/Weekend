@@ -1,16 +1,73 @@
+import 'dart:async';
+import 'dart:math' show Random;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'dart:ui' show Color;
+
 import '../config/supabase_config.dart';
+import '../firebase_options.dart';
+import 'android_settings_intents.dart';
+import 'notification_preferences.dart';
 
 // Firebase imports — used when a Firebase project is configured.
 // The app works without Firebase (foreground notifications via Realtime);
 // FCM adds background and closed-app delivery.
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import '../firebase_options.dart';
 
+/// Where a notification should take the user when tapped.
+///
+/// The route is resolved by [NotificationService], not by the server, so a
+/// malformed or absent target falls back to a safe default instead of sending
+/// the user somewhere unexpected.
+@immutable
+class NotificationDestination {
+  const NotificationDestination({required this.route, this.category});
+
+  final String route;
+  final NotificationCategory? category;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationDestination &&
+      other.route == route &&
+      other.category == category;
+
+  @override
+  int get hashCode => Object.hash(route, category);
+
+  @override
+  String toString() => 'NotificationDestination($route, $category)';
+}
+
+typedef NotificationTapHandler =
+    void Function(NotificationDestination destination);
+
+/// Weekend's notification delivery.
+///
+/// Three delivery paths converge here:
+///   1. **Realtime** — a row inserted into `notifications` while the app is
+///      open. Works today, with no Firebase project configured.
+///   2. **FCM foreground** — a data message delivered by Firebase Cloud
+///      Messaging. Only available once a Firebase project is configured.
+///   3. **FCM background / terminated** — handled by the OS. A notification
+///      payload still shows without the app running; a data-only payload needs
+///      a native background handler, which is documented as a known limitation
+///      in `docs/PRODUCTION_READINESS_AUDIT.md`.
+///
+/// The old implementation had a documented set of defects, all fixed here:
+///   - `initialize()` was never called, so channels were never created and the
+///     Realtime subscription never existed.
+///   - five hardcoded channels were created with no way to disable any of them.
+///   - `showNotification` ignored the user's preference entirely.
+///   - every notification got a timestamp-based id, so two inserts in the same
+///     second replaced each other instead of both displaying.
+///   - a tap did nothing (`debugPrint` only) — the notification was a dead end.
+///   - the FCM token was saved once and never refreshed, and never removed on
+///     sign-out, so a signed-out device kept receiving the previous user's
+///     alerts.
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
   factory NotificationService() => _instance;
@@ -19,16 +76,50 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _notifications =
       FlutterLocalNotificationsPlugin();
 
-  final FirebaseMessaging _messaging = FirebaseMessaging.instance;
+  /// Lazily resolved on first use.
+  ///
+  /// `FirebaseMessaging.instance` throws `[core/no-app]` when Firebase has not
+  /// been initialised, and constructing this service happens on every app
+  /// start — including in a test that has never touched Firebase. Keeping it a
+  /// getter means simply building [NotificationService] is safe; only the paths
+  /// that genuinely need FCM reach for it, and each of those is inside
+  /// [_initFirebase]'s try/catch.
+  FirebaseMessaging get _messaging => FirebaseMessaging.instance;
 
   bool _initialized = false;
   bool _firebaseInitialized = false;
+  bool _firebaseDisabledByConfig = false;
 
-  static const String _matchesChannelId = 'matches_channel';
-  static const String _messagesChannelId = 'messages_channel';
-  static const String _plansChannelId = 'plans_channel';
-  static const String _safetyChannelId = 'safety_channel';
-  static const String _generalChannelId = 'general_channel';
+  /// Channel ids, derived from the categories so a new category can never be
+  /// delivered on a channel that does not exist.
+  static String channelId(NotificationCategory category) => category.channelId;
+
+  /// Importance is chosen per category and is the app's *request*: after the
+  /// first create Android owns the channel and the user can change any of it in
+  /// system settings.
+  static Importance _importanceFor(NotificationCategory category) {
+    switch (category) {
+      case NotificationCategory.safety:
+      case NotificationCategory.account:
+        return Importance.max;
+      case NotificationCategory.newMatches:
+      case NotificationCategory.messages:
+      case NotificationCategory.newLikes:
+      case NotificationCategory.superLikes:
+        return Importance.high;
+      case NotificationCategory.messageLikes:
+      case NotificationCategory.topPicks:
+      case NotificationCategory.profileActivity:
+      case NotificationCategory.weekendPlans:
+        return Importance.defaultImportance;
+      case NotificationCategory.general:
+        return Importance.low;
+    }
+  }
+
+  // ---------------------------------------------------------------------
+  // Startup
+  // ---------------------------------------------------------------------
 
   Future<void> initialize() async {
     if (_initialized) return;
@@ -50,17 +141,99 @@ class NotificationService {
 
     await _notifications.initialize(
       initSettings,
-      onDidReceiveNotificationResponse: _onNotificationTap,
-      onDidReceiveBackgroundNotificationResponse: _onNotificationTap,
+      onDidReceiveNotificationResponse: _onTap,
+      onDidReceiveBackgroundNotificationResponse: _onBackgroundTap,
     );
 
-    _createChannels();
+    // Preferences are read before channels are created so a category the user
+    // disabled is not brought back by a fresh install of the channel.
+    await NotificationPreferencesStore.instance.load();
+    await _createChannels();
 
-    // Initialize Firebase + FCM (optional — app works without it).
     _initFirebase();
 
     _initialized = true;
   }
+
+  /// Opens the system's app-notification settings so the user can override
+  /// anything Weekend cannot.
+  Future<bool> openSystemNotificationSettings() =>
+      AndroidSettingsIntents.instance.openNotificationSettings();
+
+  /// Opens one channel's settings. API 26+ only; below that it returns false
+  /// and the caller should fall back to [openSystemNotificationSettings].
+  Future<bool> openChannelSettings(String channelId) =>
+      AndroidSettingsIntents.instance.openChannelSettings(channelId);
+
+  Future<bool> areNotificationsEnabled() =>
+      AndroidSettingsIntents.instance.areNotificationsEnabled();
+
+  Future<List<AndroidChannelState>> channelStates() =>
+      AndroidSettingsIntents.instance.getChannelStates();
+
+  // ---------------------------------------------------------------------
+  // Channels
+  // ---------------------------------------------------------------------
+
+  Future<void> _createChannels() async {
+    final android = _notifications
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    if (android == null) return;
+
+    final preferences = NotificationPreferencesStore.instance.current;
+
+    for (final category in NotificationCategory.values) {
+      final channel = AndroidNotificationChannel(
+        category.channelId,
+        category.label,
+        description: category.subtitle,
+        importance: _importanceFor(category),
+        playSound: preferences.isEnabled(category) && !preferences.silent,
+        enableVibration: preferences.isEnabled(category),
+      );
+      await android.createNotificationChannel(channel);
+    }
+  }
+
+  // ---------------------------------------------------------------------
+  // Permission
+  // ---------------------------------------------------------------------
+
+  Future<bool> requestPermission() async {
+    if (!_initialized) await initialize();
+
+    final androidImpl = _notifications
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    final granted = await androidImpl?.requestNotificationsPermission();
+
+    final iosImpl = _notifications
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >();
+    await iosImpl?.requestPermissions(alert: true, badge: true, sound: true);
+
+    // FCM permission — only meaningful when Firebase is configured.
+    if (_firebaseInitialized) {
+      await _messaging.requestPermission();
+    }
+
+    // A ON master switch must only be persisted once the OS has actually said
+    // yes. Persisting a preference the OS refused is how a user ends up
+    // believing alerts are on while nothing is delivered.
+    final enabled = await areNotificationsEnabled();
+    if (enabled) {
+      await NotificationPreferencesStore.instance.setEnabled(true);
+    }
+    return granted ?? enabled;
+  }
+
+  // ---------------------------------------------------------------------
+  // Firebase / FCM
+  // ---------------------------------------------------------------------
 
   Future<void> _initFirebase() async {
     try {
@@ -69,34 +242,56 @@ class NotificationService {
       );
       _firebaseInitialized = true;
 
-      // Request FCM permissions.
       await _messaging.requestPermission();
 
-      // Configure foreground message handling.
       FirebaseMessaging.onMessage.listen(_onForegroundMessage);
       FirebaseMessaging.onMessageOpenedApp.listen(_onNotificationOpenedApp);
+      // Registered for both the terminated-launch and the background case.
+      FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+      // onTokenRefresh fires whenever FCM rotates the token — after an app
+      // reinstall, a restore to a new device, or a server-side rotation. The
+      // old code never listened, so a refreshed token went stale in
+      // `device_tokens` and delivery silently stopped for that device.
+      _messaging.onTokenRefresh.listen(_onTokenRefresh);
 
-      // Get and store the FCM token for this user.
-      _saveDeviceToken();
+      await _saveDeviceToken();
 
       debugPrint('FCM initialized successfully');
     } catch (e) {
+      // Expected and documented: no google-services.json and no dart-define
+      // credentials means Firebase cannot initialise, and the app runs on
+      // Realtime-only foreground delivery instead.
+      _firebaseInitialized = false;
+      _firebaseDisabledByConfig = true;
       debugPrint('FCM not configured (using local notifications only): $e');
     }
   }
 
-  /// Saves the current FCM token to the device_tokens table so the backend
-  /// can send push notifications via FCM.
+  /// True when FCM is live, so the settings screen can say honestly whether
+  /// background/terminated delivery is available.
+  bool get isRemotePushAvailable => _firebaseInitialized;
+
+  /// True when Firebase was attempted and could not start. Used to show the
+  /// "background alerts unavailable" explanation rather than a blank row.
+  bool get isRemotePushConfiguredButBroken => _firebaseDisabledByConfig;
+
   Future<void> _saveDeviceToken() async {
     if (!_firebaseInitialized) return;
 
+    final token = await _messaging.getToken();
+    if (token == null) return;
+    await _upsertToken(token);
+  }
+
+  Future<void> _onTokenRefresh(String token) async {
+    await _upsertToken(token);
+  }
+
+  Future<void> _upsertToken(String token) async {
     final client = SupabaseConfig.client;
     if (client == null) return;
     final userId = SupabaseConfig.currentUserId;
     if (userId.isEmpty || userId == 'unauthenticated' || userId == 'me') return;
-
-    final token = await _messaging.getToken();
-    if (token == null) return;
 
     final deviceId = await _getOrCreateDeviceId();
     if (deviceId == null) return;
@@ -107,20 +302,45 @@ class NotificationService {
         'device_id': deviceId,
         'token': token,
         'platform': 'android',
-        'created_at': DateTime.now().toIso8601String(),
+        'updated_at': DateTime.now().toIso8601String(),
       }, onConflict: 'user_id, device_id');
     } catch (e) {
       debugPrint('Failed to save FCM registration: $e');
     }
   }
 
+  /// Removes this device's token from the backend.
+  ///
+  /// Called on sign-out and on account deletion: leaving a row behind means the
+  /// next person who signs in on that phone inherits the previous account's
+  /// alerts, which is both wrong and a privacy problem.
+  Future<void> revokeDeviceToken() async {
+    final client = SupabaseConfig.client;
+    if (client == null) return;
+
+    final deviceId = await _getOrCreateDeviceId();
+    if (deviceId == null) return;
+
+    try {
+      await client.from('device_tokens').delete().eq('device_id', deviceId);
+      if (_firebaseInitialized) {
+        // Deleting the local token is the only way to stop FCM from handing it
+        // to the backend again on the next launch.
+        await _messaging.deleteToken();
+        _persistentDeviceId = null;
+      }
+    } catch (e) {
+      // Never echo the raw error here: it may carry the FCM device token,
+      // which is personal identifier data and must not be logged.
+      debugPrint('Device registration revocation failed.');
+    }
+  }
+
   static String? _persistentDeviceId;
-  String? get _deviceId => _persistentDeviceId;
 
   Future<String?> _getOrCreateDeviceId() async {
-    if (_deviceId != null) return _deviceId;
+    if (_persistentDeviceId != null) return _persistentDeviceId;
 
-    // simple approach: use the FCM token hash as a stable device id
     final token = await _messaging.getToken();
     if (token == null) return null;
     _persistentDeviceId = token.substring(0, 32);
@@ -128,161 +348,173 @@ class NotificationService {
   }
 
   void _onForegroundMessage(RemoteMessage message) {
-    final notification = message.notification;
-    if (notification == null) return;
+    final data = message.data;
+    final type = NotificationCategory.fromWire(data['type'] as String?);
 
-    final typeStr = message.data['type'] as String?;
-    final type = _typeFromString(typeStr);
+    // The notification block is optional on an FCM message: when it is present
+    // the OS has already displayed it, and re-showing it here would duplicate.
+    final notification = message.notification;
+    if (notification != null) return;
 
     showNotification(
-      id: notification.hashCode,
-      title: notification.title ?? 'Weekend',
-      body: notification.body ?? '',
       type: type,
-      payload: message.data['payload'] as String?,
+      title: data['title'] as String? ?? 'Weekend',
+      body: data['body'] as String? ?? '',
+      payload: _payloadFor(type, data),
+      dedupeKey: data['dedupeKey'] as String? ?? message.messageId,
     );
   }
 
   void _onNotificationOpenedApp(RemoteMessage message) {
-    debugPrint('Notification opened app: ${message.messageId}');
+    final data = message.data;
+    final type = NotificationCategory.fromWire(data['type'] as String?);
+    _dispatchTap(
+      NotificationDestination(
+        route: _payloadFor(type, data) ?? '/home',
+        category: type,
+      ),
+    );
   }
 
-  void _onNotificationTap(NotificationResponse response) {
-    debugPrint('Notification tapped: ${response.payload}');
-  }
-
-  void _createChannels() {
-    const channels = [
-      AndroidNotificationChannel(
-        _matchesChannelId,
-        'Matches',
-        description: 'Notifications for new matches',
-        importance: Importance.high,
-        playSound: true,
-        enableVibration: true,
-      ),
-      AndroidNotificationChannel(
-        _messagesChannelId,
-        'Messages',
-        description: 'Notifications for new messages',
-        importance: Importance.high,
-        playSound: true,
-        enableVibration: true,
-      ),
-      AndroidNotificationChannel(
-        _plansChannelId,
-        'Weekend Plans',
-        description: 'Notifications for plan invitations and updates',
-        importance: Importance.defaultImportance,
-        playSound: true,
-        enableVibration: false,
-      ),
-      AndroidNotificationChannel(
-        _safetyChannelId,
-        'Safety & Security',
-        description: 'Important safety and security alerts',
-        importance: Importance.max,
-        playSound: true,
-        enableVibration: true,
-      ),
-      AndroidNotificationChannel(
-        _generalChannelId,
-        'General',
-        description: 'General app notifications',
-        importance: Importance.defaultImportance,
-        playSound: false,
-        enableVibration: false,
-      ),
-    ];
-    for (final channel in channels) {
-      _notifications
-          .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >()
-          ?.createNotificationChannel(channel);
-    }
-  }
-
-  NotificationType _typeFromString(String? typeStr) {
-    switch (typeStr) {
-      case 'new_match':
-        return NotificationType.match;
-      case 'new_message':
-        return NotificationType.message;
-      case 'plan_invitation':
-        return NotificationType.plan;
-      case 'safety_alert':
-        return NotificationType.safety;
-      default:
-        return NotificationType.general;
-    }
-  }
-
-  String _getChannelId(NotificationType type) {
+  static String? _payloadFor(
+    NotificationCategory type,
+    Map<String, dynamic> data,
+  ) {
     switch (type) {
-      case NotificationType.match:
-        return _matchesChannelId;
-      case NotificationType.message:
-        return _messagesChannelId;
-      case NotificationType.plan:
-        return _plansChannelId;
-      case NotificationType.safety:
-        return _safetyChannelId;
-      case NotificationType.general:
-        return _generalChannelId;
+      case NotificationCategory.messages:
+        final matchId = data['matchId'] as String?;
+        return matchId == null ? null : '/chat/$matchId';
+      case NotificationCategory.newMatches:
+        final matchId = data['matchId'] as String?;
+        return matchId == null ? null : '/chat/$matchId';
+      case NotificationCategory.newLikes:
+      case NotificationCategory.superLikes:
+      case NotificationCategory.topPicks:
+        return '/likes';
+      case NotificationCategory.weekendPlans:
+        return '/plans';
+      case NotificationCategory.safety:
+      case NotificationCategory.account:
+        return '/safety-center';
+      case NotificationCategory.messageLikes:
+      case NotificationCategory.profileActivity:
+      case NotificationCategory.general:
+        return null;
     }
   }
 
-  String _getChannelName(NotificationType type) {
-    switch (type) {
-      case NotificationType.match:
-        return 'Matches';
-      case NotificationType.message:
-        return 'Messages';
-      case NotificationType.plan:
-        return 'Weekend Plans';
-      case NotificationType.safety:
-        return 'Safety & Security';
-      case NotificationType.general:
-        return 'General';
-    }
+  // ---------------------------------------------------------------------
+  // Tap handling / deep links
+  // ---------------------------------------------------------------------
+
+  NotificationTapHandler? _tapHandler;
+
+  /// Registers the navigation callback. Called once at startup; the handler is
+  /// intentionally a plain callback rather than a GoRouter reference so the
+  /// service stays testable and the router stays the single navigation owner.
+  void setTapHandler(NotificationTapHandler handler) => _tapHandler = handler;
+
+  void _onTap(NotificationResponse response) =>
+      _dispatchTap(_destinationFromPayload(response.payload));
+
+  /// Background taps arrive with no handler attached (the Dart handler is only
+  /// registered from a running widget tree), so the destination is queued and
+  /// replayed by the app once it registers one.
+  static final List<NotificationDestination> _pendingTaps = [];
+
+  static void _onBackgroundTap(NotificationResponse response) {
+    // A tap from the tray with the app dead: the destination is queued and
+    // replayed once the widget tree registers a handler.
+    _pendingTaps.add(_destinationFromPayload(response.payload));
   }
 
-  String _getChannelDescription(NotificationType type) {
-    switch (type) {
-      case NotificationType.match:
-        return 'Notifications for new matches';
-      case NotificationType.message:
-        return 'Notifications for new messages';
-      case NotificationType.plan:
-        return 'Notifications for plan invitations and updates';
-      case NotificationType.safety:
-        return 'Important safety and security alerts';
-      case NotificationType.general:
-        return 'General app notifications';
+  void _dispatchTap(NotificationDestination destination) {
+    final handler = _tapHandler;
+    if (handler == null) {
+      _pendingTaps.add(destination);
+      return;
     }
+    handler(destination);
   }
 
-  Future<void> showNotification({
-    required int id,
+  /// Drains taps that arrived before the widget tree was ready.
+  ///
+  /// A notification opened from the tray starts the activity before Flutter has
+  /// registered a handler, so the destination is retained and replayed here.
+  List<NotificationDestination> drainPendingTaps() {
+    final drained = List<NotificationDestination>.from(_pendingTaps);
+    _pendingTaps.clear();
+    return drained;
+  }
+
+  static NotificationDestination _destinationFromPayload(String? payload) {
+    if (payload == null || payload.isEmpty) {
+      return const NotificationDestination(route: '/home');
+    }
+    return NotificationDestination(route: payload);
+  }
+
+  // ---------------------------------------------------------------------
+  // Display
+  // ---------------------------------------------------------------------
+
+  /// Notification ids already on screen, keyed by the dedupe key.
+  ///
+  /// A timestamp id (the previous implementation) collided whenever two
+  /// notifications arrived in the same second, so the second one silently
+  /// replaced the first. An FCM `messageId` / database row id is unique, so it
+  /// is used when available and a random id otherwise.
+  final Map<String, int> _activeIds = <String, int>{};
+
+  int _nextId = 1000;
+
+  int _idFor(String? dedupeKey) {
+    if (dedupeKey == null || dedupeKey.isEmpty) {
+      return _nextId++ + Random().nextInt(100000);
+    }
+    return _activeIds.putIfAbsent(dedupeKey, () => _nextId++);
+  }
+
+  /// Shows a notification if it is allowed.
+  ///
+  /// Returns false when a preference (or the OS permission) blocked it, so a
+  /// caller can record "not delivered" rather than assuming it was.
+  Future<bool> showNotification({
+    required NotificationCategory type,
     required String title,
     required String body,
-    required NotificationType type,
     String? payload,
+    String? dedupeKey,
   }) async {
     if (!_initialized) await initialize();
-    final channelId = _getChannelId(type);
+
+    final preferences = NotificationPreferencesStore.instance.current;
+    if (!preferences.isEnabled(type)) return false;
+
+    final permissionGranted = await areNotificationsEnabled();
+    if (!permissionGranted) return false;
+
+    final id = _idFor(dedupeKey ?? '$type::$title::$body');
 
     final androidDetails = AndroidNotificationDetails(
-      channelId,
-      _getChannelName(type),
-      channelDescription: _getChannelDescription(type),
-      importance: Importance.high,
-      playSound: true,
-      enableVibration: true,
+      type.channelId,
+      type.label,
+      channelDescription: type.subtitle,
+      importance: _importanceFor(type),
+      priority: _priorityFor(_importanceFor(type)),
+      playSound: preferences.sound && !preferences.silent,
+      enableVibration: preferences.vibration,
       icon: '@drawable/weekend_notification_icon',
       color: const Color(0xFFFF4B72),
       colorized: true,
+      // Messages carry private content; the rest is safe to show on a lock
+      // screen. Android's own channel visibility setting can override this,
+      // and the settings screen says so.
+      visibility: type == NotificationCategory.messages
+          ? NotificationVisibility.private
+          : NotificationVisibility.public,
+      groupKey: 'com.zypherlabs.weekend.${type.wireValue}',
+      setAsGroupSummary: false,
     );
 
     const iosDetails = DarwinNotificationDetails(
@@ -297,44 +529,68 @@ class NotificationService {
     );
 
     await _notifications.show(id, title, body, details, payload: payload);
+    return true;
   }
 
-  Future<void> requestPermission() async {
-    if (!_initialized) await initialize();
-
-    final androidImpl = _notifications
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
-    await androidImpl?.requestNotificationsPermission();
-
-    final iosImpl = _notifications
-        .resolvePlatformSpecificImplementation<
-          IOSFlutterLocalNotificationsPlugin
-        >();
-    await iosImpl?.requestPermissions(alert: true, badge: true, sound: true);
-
-    // FCM permission
-    if (_firebaseInitialized) {
-      await _messaging.requestPermission();
+  static Priority _priorityFor(Importance importance) {
+    if (importance == Importance.max) return Priority.max;
+    if (importance == Importance.high) return Priority.high;
+    if (importance == Importance.defaultImportance) {
+      return Priority.defaultPriority;
     }
+    return Priority.low;
   }
 
-  Future<void> cancelNotification(int id) async {
-    await _notifications.cancel(id);
-  }
+  Future<void> cancelNotification(int id) => _notifications.cancel(id);
 
-  Future<void> cancelAllNotifications() async {
-    await _notifications.cancelAll();
-  }
+  Future<void> cancelAllNotifications() => _notifications.cancelAll();
 
-  // Supabase Realtime subscription for foreground notifications
+  // ---------------------------------------------------------------------
+  // Realtime (foreground) delivery
+  // ---------------------------------------------------------------------
+
   RealtimeChannel? _notificationsChannel;
+  StreamSubscription<AuthState>? _authSubscription;
 
+  /// Subscribes to this device's user's `notifications` table.
+  ///
+  /// The previous version subscribed with `value: userId` where userId could be
+  /// the literal string `'unauthenticated'`, which produced a channel nobody
+  /// would ever fire on; and it was never cancelled, so every sign-out left a
+  /// live subscription belonging to the previous account.
   Future<void> subscribeToNotifications() async {
     final client = SupabaseConfig.client;
     if (client == null) return;
-    final userId = SupabaseConfig.currentUserId;
+
+    // Re-subscribe on every auth change: sign-out must stop the previous
+    // user's stream, and sign-in must start the new one.
+    _authSubscription?.cancel();
+    _authSubscription = client.auth.onAuthStateChange.listen((state) {
+      switch (state.event) {
+        case AuthChangeEvent.signedIn:
+        case AuthChangeEvent.tokenRefreshed:
+          _resubscribe(state.session?.user.id);
+          break;
+        case AuthChangeEvent.signedOut:
+          _teardownChannel();
+          break;
+        default:
+          break;
+      }
+    });
+
+    _resubscribe(client.auth.currentUser?.id);
+  }
+
+  void _resubscribe(String? userId) {
+    if (userId == null || userId.isEmpty) {
+      _teardownChannel();
+      return;
+    }
+    final client = SupabaseConfig.client;
+    if (client == null) return;
+
+    _teardownChannel();
     _notificationsChannel = client
         .channel('notifications:$userId')
         .onPostgresChanges(
@@ -346,38 +602,51 @@ class NotificationService {
             column: 'user_id',
             value: userId,
           ),
-          callback: (payload) => _handleRemoteNotification(payload),
+          callback: _handleRemoteNotification,
         )
         .subscribe();
   }
 
+  void _teardownChannel() {
+    _notificationsChannel?.unsubscribe();
+    _notificationsChannel = null;
+  }
+
   void _handleRemoteNotification(PostgresChangePayload payloadData) {
     final newRecord = payloadData.newRecord;
-    final typeStr = newRecord['type'] as String?;
+    final type = NotificationCategory.fromWire(newRecord['type'] as String?);
     final title = newRecord['title'] as String? ?? 'Weekend';
     final body = newRecord['body'] as String? ?? '';
-    final data = newRecord['data'] as Map<String, dynamic>?;
-    final type = _typeFromString(typeStr);
-    final notificationId = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    final notificationPayload = data?['payload'] as String?;
+    final data = newRecord['data'];
+    final extra = data is Map
+        ? Map<String, dynamic>.from(data)
+        : const <String, dynamic>{};
+
     showNotification(
-      id: notificationId,
+      type: type,
       title: title,
       body: body,
-      type: type,
-      payload: notificationPayload,
+      payload: _payloadFor(type, extra) ?? extra['route'] as String?,
+      // The row id is unique across inserts, so it is the correct dedupe key.
+      dedupeKey: newRecord['id'] as String?,
     );
   }
 
   void dispose() {
-    _notificationsChannel?.unsubscribe();
+    _teardownChannel();
+    _authSubscription?.cancel();
+    _authSubscription = null;
     _initialized = false;
   }
 }
 
-enum NotificationType { match, message, plan, safety, general }
-
 /// Background handler for FCM messages when the app is not in the foreground.
+///
+/// The OS displays a message that carries a `notification` block without any
+/// Dart code running. A data-only message reaches this handler: nothing is
+/// displayed here because `flutter_local_notifications` is not initialised in
+/// the background isolate, which is a documented limitation — the server always
+/// sends a notification block, so the tray is populated by Android itself.
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   debugPrint('Handling a background message: ${message.messageId}');

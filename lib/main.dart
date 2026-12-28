@@ -10,6 +10,8 @@ import 'theme/app_theme.dart';
 import 'routing/app_router.dart';
 import 'providers/theme_provider.dart';
 import 'services/app_lock_service.dart';
+import 'services/notification_preferences.dart';
+import 'services/notification_service.dart';
 import 'features/auth/biometric_lock_gate.dart';
 import 'features/security/vpn_security_gate.dart';
 import 'widgets/weekend_design_system.dart';
@@ -58,6 +60,13 @@ Future<void> main() async {
   AppLockService.instance.attach();
   await AppLockService.instance.loadFromStorage();
 
+  // Notification channels and the realtime foreground delivery path used to be
+  // initialised by nothing at all: `NotificationService().initialize()` had no
+  // caller, so channels were never created and the `notifications` insert
+  // subscription never existed. Both now start with the app.
+  await NotificationPreferencesStore.instance.load();
+  await NotificationService().initialize();
+
   // Same reasoning for the theme: loaded before the first frame so the app
   // never paints once in the wrong brightness and then corrects itself.
   final container = ProviderContainer();
@@ -76,6 +85,32 @@ class WeekendApp extends ConsumerStatefulWidget {
 }
 
 class _WeekendAppState extends ConsumerState<WeekendApp> {
+  @override
+  void initState() {
+    super.initState();
+
+    // A notification tap has to move the user to the thing it is about. The
+    // handler is a plain callback so the router stays the only navigation
+    // owner and the service stays testable.
+    final router = ref.read(appRouterProvider);
+    NotificationService().setTapHandler((destination) {
+      if (!mounted) return;
+      router.go(destination.route);
+    });
+
+    // Foreground delivery: an insert into `notifications` for the signed-in
+    // user. Started once here and re-subscribed on every auth change by the
+    // service, so sign-out stops the previous account's stream.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      NotificationService().subscribeToNotifications();
+      // Taps that landed from the tray before this handler existed are
+      // replayed now that the widget tree is up.
+      for (final destination in NotificationService().drainPendingTaps()) {
+        router.go(destination.route);
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);

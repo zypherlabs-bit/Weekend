@@ -1,37 +1,39 @@
-/// Verified public policy pages for the Weekend app.
+/// Public policy documents for Weekend.
 ///
-/// These are the GitHub Pages URLs that were confirmed reachable and are the
-/// values also configured in `admin/data/policy.json`. They are deliberately
-/// NOT the `weekend.app` domain: that domain is parked and does not serve any
-/// policy document, so linking to it would break Google Play's privacy-policy
-/// and account-deletion requirements.
-///
-/// If the operator later moves these pages to an owned canonical domain, update
-/// this file together with `admin/data/policy.json` and the store listing.
-library;
-
+/// These point only at the verified GitHub Pages copies. The parked
+/// `weekend.app` domain is intentionally never used: it is not an owned,
+/// operational domain and must not be presented as the privacy or
+/// account-deletion resource. When the owner publishes the policies on a
+/// canonical owned domain, update [baseUrl] in this single file (and the
+/// store listing) - no other call site changes.
 class WeekendLegalLinks {
   const WeekendLegalLinks._();
 
-  static const _base = 'https://zypherlabs-bit.github.io/Weekend/pages';
+  static const String baseUrl =
+      'https://zypherlabs-bit.github.io/Weekend/pages';
 
-  static const privacyPolicy = '$_base/privacy.html';
-  static const termsOfService = '$_base/terms.html';
-  static const accountDeletion = '$_base/delete-account.html';
-  static const datingSafety = '$_base/dating-safety.html';
-  static const childSafety = '$_base/child-safety.html';
-  static const communityGuidelines = '$_base/community-guidelines.html';
+  static const String privacyPolicy = '$baseUrl/privacy.html';
+  static const String termsOfService = '$baseUrl/terms.html';
+  static const String accountDeletion = '$baseUrl/delete-account.html';
+  static const String datingSafety = '$baseUrl/dating-safety.html';
+  static const String childSafety = '$baseUrl/child-safety.html';
+  static const String communityGuidelines =
+      '$baseUrl/community-guidelines.html';
 
-  /// Ordered entries shown in Settings → Legal & safety information.
-  ///
-  /// The account-deletion entry is intentionally present: Google Play requires
-  /// a publicly reachable deletion page in addition to the in-app deletion flow.
-  static const entries = <({String label, String url})>[
-    (label: 'Privacy Policy', url: privacyPolicy),
-    (label: 'Terms of Service', url: termsOfService),
-    (label: 'Delete Your Account', url: accountDeletion),
-    (label: 'Dating Safety', url: datingSafety),
-    (label: 'Child Safety Standards', url: childSafety),
-    (label: 'Community Guidelines', url: communityGuidelines),
+  static const List<WeekendLegalLink> entries = [
+    WeekendLegalLink('Privacy Policy', privacyPolicy),
+    WeekendLegalLink('Terms of Service', termsOfService),
+    WeekendLegalLink('Request Account Deletion', accountDeletion),
+    WeekendLegalLink('Dating Safety Policy', datingSafety),
+    WeekendLegalLink('Child Safety Standards', childSafety),
+    WeekendLegalLink('Community Guidelines', communityGuidelines),
   ];
+}
+
+/// One labelled public policy link.
+class WeekendLegalLink {
+  final String label;
+  final String url;
+
+  const WeekendLegalLink(this.label, this.url);
 }

@@ -9,7 +9,7 @@
 --   requested -> identity_verified -> deletion_queued -> deletion_in_progress
 --             -> completed
 --   a recoverable failure is recorded as `failed` with a SAFE reason and a
---   controlled retry re-enters at `deletion_queued` after fresh verification.
+--   controlled retry re-enters after fresh identity verification.
 --
 -- Security properties
 --   * All client access is through SECURITY DEFINER functions granted ONLY to
@@ -95,7 +95,7 @@ create table if not exists public.deletion_audit (
 create index if not exists deletion_audit_request_idx
     on public.deletion_audit (request_id, created_at);
 
--- Rate-limit counters. Keys are SHA-256 digests of (hashed IP | hashed email),
+-- Rate-limit counters. Keys are SHA-256 digests of (IP | email/reference),
 -- never raw addresses. Rows are pruned opportunistically by the checking RPC.
 create table if not exists public.deletion_rate_limits (
     key_hash     text primary key,
@@ -105,8 +105,8 @@ create table if not exists public.deletion_rate_limits (
 
 -- RLS enabled with NO policies: only service_role (which bypasses RLS) can
 -- touch these tables through the functions below.
-alter table public.deletion_requests   enable row level security;
-alter table public.deletion_audit      enable row level security;
+alter table public.deletion_requests    enable row level security;
+alter table public.deletion_audit       enable row level security;
 alter table public.deletion_rate_limits enable row level security;
 
 revoke all on public.deletion_requests    from anon, authenticated;
@@ -164,7 +164,7 @@ declare
 begin
     -- Serialise on the key so a burst of concurrent requests cannot each see
     -- a stale count and all pass.
-    perform pg_advisory_xact_lock(hashtext(p_key_hash));
+    perform pg_advisory_xact_lock(hashtext(p_key_hash)::bigint);
 
     delete from public.deletion_rate_limits
      where window_start < v_now - make_interval(secs => p_window_seconds);
@@ -173,7 +173,8 @@ begin
       from public.deletion_rate_limits
      where key_hash = p_key_hash;
 
-    if v_start is null or v_now - v_start >= make_interval(secs => p_window_seconds) then
+    if v_start is null
+       or v_now - v_start >= make_interval(secs => p_window_seconds) then
         insert into public.deletion_rate_limits (key_hash, window_start, hits)
         values (p_key_hash, v_now, 1)
         on conflict (key_hash) do update
@@ -206,9 +207,9 @@ security definer
 set search_path = public, extensions, pg_temp
 as $$
 declare
-    v_row      public.deletion_requests%rowtype;
-    v_confirm  text;
-    v_status   text;
+    v_row     public.deletion_requests%rowtype;
+    v_confirm text;
+    v_status  text;
 begin
     if p_user_id is null then
         raise exception 'verified user id is required';
@@ -236,11 +237,11 @@ begin
     perform public.deletion_audit_event(v_row.id, 'identity_verified');
 
     return jsonb_build_object(
-        'reference',        v_row.public_reference,
-        'confirm_token',    v_confirm,
-        'status_token',     v_status,
-        'expires_at',       v_row.confirm_token_expires_at,
-        'status',           v_row.status
+        'reference',     v_row.public_reference,
+        'confirm_token', v_confirm,
+        'status_token',  v_status,
+        'expires_at',    v_row.confirm_token_expires_at,
+        'status',        v_row.status
     );
 end;
 $$;
@@ -257,7 +258,7 @@ security definer
 set search_path = public, extensions, pg_temp
 as $$
 declare
-    v_row public.deletion_requests%rowtype;
+    v_row  public.deletion_requests%rowtype;
     v_hash text;
 begin
     if p_reference is null or p_token is null or length(p_token) <> 64 then
@@ -309,7 +310,8 @@ as $$
 declare
     v_row public.deletion_requests%rowtype;
 begin
-    if p_reference is null or p_status_token is null or length(p_status_token) <> 64 then
+    if p_reference is null or p_status_token is null
+       or length(p_status_token) <> 64 then
         return jsonb_build_object('status', 'not_found');
     end if;
 
@@ -325,11 +327,11 @@ begin
     perform public.deletion_audit_event(v_row.id, 'status_checked');
 
     return jsonb_build_object(
-        'reference',     v_row.public_reference,
-        'status',        v_row.status,
-        'created_at',    v_row.created_at,
-        'verified_at',   v_row.identity_verified_at,
-        'completed_at',  v_row.completed_at,
+        'reference',      v_row.public_reference,
+        'status',         v_row.status,
+        'created_at',     v_row.created_at,
+        'verified_at',    v_row.identity_verified_at,
+        'completed_at',   v_row.completed_at,
         -- Safe, pre-approved reason code only; no private data.
         'failure_reason', v_row.failure_reason
     );
@@ -348,7 +350,7 @@ security definer
 set search_path = public, pg_temp
 as $$
 declare
-    v_row public.deletion_requests%rowtype;
+    v_row         public.deletion_requests%rowtype;
     v_safe_reason text;
 begin
     -- Allow only bounded, pre-approved reason codes.
@@ -384,7 +386,8 @@ begin
                updated_at = now()
          where id = v_row.id;
         perform public.deletion_audit_event(v_row.id, 'completed');
-        return jsonb_build_object('status', 'completed', 'reference', p_reference);
+        return jsonb_build_object(
+            'status', 'completed', 'reference', p_reference);
     end if;
 
     update public.deletion_requests
@@ -393,7 +396,8 @@ begin
            updated_at = now()
      where id = v_row.id;
     perform public.deletion_audit_event(v_row.id, 'failed', v_safe_reason);
-    return jsonb_build_object('status', 'failed', 'reference', p_reference);
+    return jsonb_build_object(
+        'status', 'failed', 'reference', p_reference);
 end;
 $$;
 
@@ -401,21 +405,33 @@ $$;
 -- Privileges: service_role only. anon/authenticated are explicitly revoked.
 -- SECURITY DEFINER helpers are pinned to a safe search_path above.
 -- ---------------------------------------------------------------------------
-revoke all on function public.deletion_audit_event(uuid, text, text) from public, anon, authenticated;
-revoke all on function public.deletion_sha256(text) from public, anon, authenticated;
-revoke all on function public.check_deletion_rate_limit(text, integer, integer) from public, anon, authenticated;
-revoke all on function public.create_deletion_request(uuid, text, text, integer) from public, anon, authenticated;
-revoke all on function public.consume_deletion_confirmation(uuid, text) from public, anon, authenticated;
-revoke all on function public.get_deletion_status(uuid, text) from public, anon, authenticated;
-revoke all on function public.mark_deletion_result(uuid, boolean, text) from public, anon, authenticated;
+revoke all on function public.deletion_audit_event(uuid, text, text)
+    from public, anon, authenticated;
+revoke all on function public.deletion_sha256(text)
+    from public, anon, authenticated;
+revoke all on function public.check_deletion_rate_limit(text, integer, integer)
+    from public, anon, authenticated;
+revoke all on function public.create_deletion_request(uuid, text, text, integer)
+    from public, anon, authenticated;
+revoke all on function public.consume_deletion_confirmation(uuid, text)
+    from public, anon, authenticated;
+revoke all on function public.get_deletion_status(uuid, text)
+    from public, anon, authenticated;
+revoke all on function public.mark_deletion_result(uuid, boolean, text)
+    from public, anon, authenticated;
 
-grant execute on function public.deletion_audit_event(uuid, text, text) to service_role;
+grant execute on function public.deletion_audit_event(uuid, text, text)
+    to service_role;
 grant execute on function public.deletion_sha256(text) to service_role;
-grant execute on function public.check_deletion_rate_limit(text, integer, integer) to service_role;
-grant execute on function public.create_deletion_request(uuid, text, text, integer) to service_role;
-grant execute on function public.consume_deletion_confirmation(uuid, text) to service_role;
+grant execute on function public.check_deletion_rate_limit(text, integer, integer)
+    to service_role;
+grant execute on function public.create_deletion_request(uuid, text, text, integer)
+    to service_role;
+grant execute on function public.consume_deletion_confirmation(uuid, text)
+    to service_role;
 grant execute on function public.get_deletion_status(uuid, text) to service_role;
-grant execute on function public.mark_deletion_result(uuid, boolean, text) to service_role;
+grant execute on function public.mark_deletion_result(uuid, boolean, text)
+    to service_role;
 
 -- Administrative visibility (service-role / SQL only). The owner decides how
 -- to expose this to the admin panel; it never exposes tokens or identifiers.
@@ -431,5 +447,6 @@ select
     attempts
 from public.deletion_requests;
 
-revoke all on public.admin_deletion_request_queue from public, anon, authenticated;
+revoke all on public.admin_deletion_request_queue
+    from public, anon, authenticated;
 grant select on public.admin_deletion_request_queue to service_role;

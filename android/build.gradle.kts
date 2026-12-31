@@ -8,6 +8,10 @@ buildscript {
         // Inherited by every subproject. Needed so we can apply the Kotlin plugin to
         // third-party plugin modules below that fail to declare it themselves.
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.20")
+
+        // Google Services plugin processes android/app/google-services.json for
+        // Firebase (FCM) configuration. Applied in android/app/build.gradle.kts.
+        classpath("com.google.gms:google-services:4.4.2")
     }
 }
 

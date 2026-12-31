@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../providers/weekend_provider.dart';
 import '../../config/supabase_config.dart';
+import '../profile/verification_dialog.dart';
 import '../settings/settings_dialog.dart';
 import '../../core/theme/app_colors.dart';
 
@@ -444,122 +446,156 @@ class _SafetyCenterScreenState extends ConsumerState<SafetyCenterScreen> {
   ];
 
   void _showShareDateDialog(BuildContext context) {
+    final contactCtrl = TextEditingController();
+    final venueCtrl = TextEditingController();
+    final timeCtrl = TextEditingController();
+    var isSharing = false;
+
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-        title: Text(
-          'Share My Date',
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              decoration: InputDecoration(
-                labelText: 'Contact Name',
-                labelStyle: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+          title: Text(
+            'Share My Date',
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: contactCtrl,
+                decoration: InputDecoration(
+                  labelText: 'Contact Name',
+                  labelStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                  hintText: 'Who are you meeting?',
                 ),
-                hintText: 'Who are you meeting?',
-                hintStyle: TextStyle(
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: venueCtrl,
+                decoration: InputDecoration(
+                  labelText: 'Venue',
+                  labelStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                  hintText: 'Where are you meeting?',
+                ),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: timeCtrl,
+                decoration: InputDecoration(
+                  labelText: 'Time',
+                  labelStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                  hintText: 'When?',
+                ),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: isSharing ? null : () => Navigator.pop(dialogContext),
+              child: Text(
+                'Cancel',
+                style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
             ),
-            const SizedBox(height: 16),
-            TextField(
-              decoration: InputDecoration(
-                labelText: 'Venue',
-                labelStyle: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-                hintText: 'Where are you meeting?',
-                hintStyle: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ElevatedButton(
+              onPressed: isSharing
+                  ? null
+                  : () async {
+                      final contact = contactCtrl.text.trim();
+                      final venue = venueCtrl.text.trim();
+                      final time = timeCtrl.text.trim();
+                      if (contact.isEmpty && venue.isEmpty && time.isEmpty) {
+                        ScaffoldMessenger.of(dialogContext).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Add at least a contact name, venue or time.',
+                            ),
+                            backgroundColor: AppColors.errorRed,
+                          ),
+                        );
+                        return;
+                      }
+                      final summary = [
+                        'Weekend date plan',
+                        if (contact.isNotEmpty) 'Contact: $contact',
+                        if (venue.isNotEmpty) 'Venue: $venue',
+                        if (time.isNotEmpty) 'Time: $time',
+                      ].join('\n');
+                      setDialogState(() => isSharing = true);
+                      final messenger = ScaffoldMessenger.of(context);
+                      try {
+                        final result = await Share.share(summary);
+                        if (dialogContext.mounted) Navigator.pop(dialogContext);
+                        messenger.showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              result.status == ShareResultStatus.success
+                                  ? 'Plan shared.'
+                                  : 'Sharing was cancelled.',
+                            ),
+                            backgroundColor:
+                                result.status == ShareResultStatus.success
+                                ? AppColors.onlineGreen
+                                : null,
+                          ),
+                        );
+                      } catch (_) {
+                        setDialogState(() => isSharing = false);
+                        if (dialogContext.mounted) {
+                          ScaffoldMessenger.of(dialogContext).showSnackBar(
+                            const SnackBar(
+                              content: Text('Could not open the share sheet.'),
+                              backgroundColor: AppColors.errorRed,
+                            ),
+                          );
+                        }
+                      }
+                    },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.primary,
+              ),
+              child: Text(
+                'Share',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              decoration: InputDecoration(
-                labelText: 'Time',
-                labelStyle: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-                hintText: 'When?',
-                hintStyle: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              'Cancel',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.primary,
-            ),
-            child: Text(
-              'Share',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-            ),
-          ),
-        ],
       ),
-    );
+    ).whenComplete(() {
+      contactCtrl.dispose();
+      venueCtrl.dispose();
+      timeCtrl.dispose();
+    });
   }
 
+  /// Open the real server-backed verification flow instead of a decorative
+  /// dialog that discarded the "Upload Photo" tap.
   void _showVerificationDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-        title: Text(
-          'Photo Verification',
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-        ),
-        content: Text(
-          'Upload a selfie to verify your profile. This helps ensure a safe community.',
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              'Cancel',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.primary,
-            ),
-            child: Text(
-              'Upload Photo',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-            ),
-          ),
-        ],
-      ),
+      builder: (context) => const VerificationDialog(),
     );
   }
 

@@ -7,6 +7,64 @@ import '../services/passkey_service.dart';
 // opt-in is granted once here rather than at every call site.
 // ignore_for_file: experimental_member_use
 
+/// Outcome of a server-side account-deletion call.
+///
+/// [reference] is the opaque public reference from the deletion lifecycle
+/// (migration 047) when the backend created one; it is null on older
+/// deployments that predate the lifecycle records. [status] is the safe
+/// lifecycle state (`completed`, `failed`, ...) or the backend's reason code.
+class AccountDeletionResult {
+  final bool success;
+  final String? reference;
+  final String? status;
+  final String? message;
+
+  const AccountDeletionResult({
+    required this.success,
+    this.reference,
+    this.status,
+    this.message,
+  });
+
+  const AccountDeletionResult.failure(
+    String this.message,
+    this.reference,
+    this.status,
+  ) : success = false;
+
+  /// Parse an Edge Function JSON body. Used for both `2xx` responses returned
+  /// in `response.data` and error bodies carried by `FunctionException`.
+  static AccountDeletionResult fromBody(Map<dynamic, dynamic> body) {
+    final reference = body['reference']?.toString();
+    final status = body['status']?.toString();
+    final message = (body['error'] ?? body['message'])?.toString();
+    return AccountDeletionResult(
+      success: body['success'] == true || status == 'completed',
+      reference: (reference == null || reference == 'null') ? null : reference,
+      status: (status == null || status == 'null') ? null : status,
+      message: message,
+    );
+  }
+
+  @override
+  String toString() =>
+      'AccountDeletionResult(success: $success, status: $status, reference: $reference)';
+}
+
+/// Thrown by [AuthRepository.deleteAccount] so existing callers that expect a
+/// failure to throw keep working - now without losing the lifecycle
+/// reference/status that explains where the deletion stopped.
+class AccountDeletionException implements Exception {
+  final String message;
+  final String? reference;
+  final String? status;
+
+  const AccountDeletionException(this.message, {this.reference, this.status});
+
+  @override
+  String toString() => message;
+}
+
 /// Data source for authentication, sessions and Supabase MFA (TOTP 2FA).
 ///
 /// 2FA uses Supabase Auth's native MFA implementation:
@@ -142,28 +200,99 @@ class AuthRepository {
   /// person at the keyboard owns the account. It previously read `password`
   /// from the body and never verified it.
   ///
-  /// Returns `true` when the backend confirms deletion. Throws on failure so
-  /// the UI can surface the real backend error instead of a fake success.
-  Future<bool> deleteAccount({
+  /// Full-result variant used by the provider/UI so a failure still carries
+  /// the lifecycle reference and safe status for display and support.
+  ///
+  /// Server failures are returned, not thrown: Supabase's functions client
+  /// throws a [FunctionException] for non-2xx responses whose body carries
+  /// the reference/status, and discarding that body (the previous behaviour)
+  /// left the user with an opaque exception string.
+  Future<AccountDeletionResult> deleteAccountWithResult({
     required String password,
     String reason = 'user_request',
   }) async {
     final client = _client;
-    if (client == null) return false;
+    if (client == null) {
+      return const AccountDeletionResult.failure(
+        'Account deletion is unavailable without a backend connection.',
+        null,
+        null,
+      );
+    }
     final session = client.auth.currentSession;
     final userId = client.auth.currentUser?.id;
-    if (session == null || userId == null) return false;
-    final response = await client.functions.invoke(
-      'account-deletion',
-      body: {'userId': userId, 'reason': reason, 'password': password},
-    );
-    final data = response.data;
-    if (data is Map<String, dynamic>) {
-      if (data['success'] == true) return true;
-      final error = data['error']?.toString() ?? 'Account deletion failed.';
-      throw Exception(error);
+    if (session == null || userId == null) {
+      return const AccountDeletionResult.failure(
+        'Please sign in again before deleting your account.',
+        null,
+        null,
+      );
     }
-    return response.status == 200;
+    try {
+      final response = await client.functions.invoke(
+        'account-deletion',
+        body: {'userId': userId, 'reason': reason, 'password': password},
+      );
+      final data = response.data;
+      if (data is Map) {
+        final parsed = AccountDeletionResult.fromBody(data);
+        if (parsed.success || response.status == 200) {
+          return AccountDeletionResult(
+            success: true,
+            reference: parsed.reference,
+            status: parsed.status ?? 'completed',
+            message: parsed.message,
+          );
+        }
+        return AccountDeletionResult.failure(
+          parsed.message ?? 'Account deletion failed.',
+          parsed.reference,
+          parsed.status,
+        );
+      }
+      return AccountDeletionResult(
+        success: response.status == 200,
+        status: response.status == 200 ? 'completed' : null,
+        message: response.status == 200 ? null : 'Account deletion failed.',
+      );
+    } on FunctionException catch (e) {
+      final details = e.details;
+      if (details is Map) {
+        final parsed = AccountDeletionResult.fromBody(details);
+        return AccountDeletionResult.failure(
+          parsed.message ?? 'Account deletion failed. Please try again.',
+          parsed.reference,
+          parsed.status,
+        );
+      }
+      return AccountDeletionResult.failure(
+        'Account deletion failed (HTTP ${e.status}). Please try again.',
+        null,
+        null,
+      );
+    }
+  }
+
+  /// Returns `true` when the backend confirms deletion.
+  ///
+  /// Throws [AccountDeletionException] on failure so the UI can surface the
+  /// real backend error (with its lifecycle reference) instead of a fake
+  /// success. Kept for existing callers/tests; the provider uses
+  /// [deleteAccountWithResult] directly.
+  Future<bool> deleteAccount({
+    required String password,
+    String reason = 'user_request',
+  }) async {
+    final result = await deleteAccountWithResult(
+      password: password,
+      reason: reason,
+    );
+    if (result.success) return true;
+    throw AccountDeletionException(
+      result.message ?? 'Account deletion failed.',
+      reference: result.reference,
+      status: result.status,
+    );
   }
 
   // ---------------------------------------------------------------- MFA/2FA
@@ -361,6 +490,480 @@ class AuthRepository {
       return (result as num?)?.toInt() ?? 0;
     } catch (_) {
       return 0;
+    }
+  }
+
+  // ========================================================================
+  // ACCOUNT RECOVERY (forgot password / passkey / trusted device / TOTP)
+  // ========================================================================
+  // Every recovery step is authorized by the backend through Edge Functions.
+  // The client never changes a password on its own authority.
+
+  static String? _extractFunctionError(FunctionException e) {
+    final details = e.details;
+    if (details is Map) {
+      final err = details['error']?.toString();
+      if (err != null && err.isNotEmpty) return err;
+    }
+    return null;
+  }
+
+  /// Start a password-recovery attempt for [identifier] using [method].
+  ///
+  /// The response is intentionally neutral: it does not reveal whether an
+  /// account exists for [identifier]. [method] is one of `passkey`,
+  /// `trusted_device` or `totp`.
+  Future<RecoveryStartResult> startRecovery({
+    required String identifier,
+    required String method,
+  }) async {
+    final client = _client;
+    if (client == null) {
+      return const RecoveryStartResult.failure(
+        'Weekend is not connected to a backend.',
+      );
+    }
+    if (!['passkey', 'trusted_device', 'totp'].contains(method)) {
+      return const RecoveryStartResult.failure('Unsupported recovery method.');
+    }
+    try {
+      final response = await client.functions.invoke(
+        'password-recovery-start',
+        body: {'identifier': identifier.trim(), 'method': method},
+      );
+      final data = response.data;
+      if (data is! Map<String, dynamic>) {
+        return const RecoveryStartResult.failure(
+          'Recovery could not be started. Please try again.',
+        );
+      }
+      if (response.status == 429) {
+        return RecoveryStartResult.failure(
+          'Too many recovery requests. Please try again later.',
+          rateLimited: true,
+        );
+      }
+      return RecoveryStartResult(
+        ok: data['ok'] == true,
+        challengeId: (data['challengeId'] ?? '') as String,
+        expiresInSeconds: (data['expiresInSeconds'] as num?)?.toInt() ?? 600,
+        method: data['method'] as String?,
+        remainingAttempts: (data['remainingAttempts'] as num?)?.toInt(),
+        error: data['error'] as String?,
+      );
+    } on FunctionException catch (e) {
+      final msg = _extractFunctionError(e);
+      if (e.status == 429) {
+        return RecoveryStartResult.failure(
+          msg ?? 'Too many recovery requests. Please try again later.',
+          rateLimited: true,
+        );
+      }
+      return RecoveryStartResult.failure(
+        msg ??
+            'Recovery could not be started (HTTP ${e.status}). Please try again.',
+      );
+    } catch (e) {
+      return RecoveryStartResult.failure(
+        'Recovery could not be started. Please try again.',
+      );
+    }
+  }
+
+  /// Verify a passkey during recovery.
+  ///
+  /// The caller must first complete a native passkey ceremony
+  /// (`client.auth.passkey.startAuthentication` / `verifyAuthentication`) and
+  /// pass the resulting session's access token. The backend validates that the
+  /// session belongs to the challenge's account, is fresh and was established
+  /// by a second factor (AAL2) before authorizing a password reset.
+  Future<RecoveryVerifyResult> verifyPasskeyRecovery({
+    required String challengeId,
+    required String accessToken,
+  }) async {
+    return _verifyRecovery(
+      challengeId: challengeId,
+      method: 'passkey',
+      evidence: {'access_token': accessToken},
+    );
+  }
+
+  /// Verify an authenticator-app TOTP code during recovery.
+  Future<RecoveryVerifyResult> verifyTotpRecovery({
+    required String challengeId,
+    required String code,
+  }) async {
+    return _verifyRecovery(
+      challengeId: challengeId,
+      method: 'totp',
+      evidence: {'code': code.trim()},
+    );
+  }
+
+  /// Verify a trusted-device approval during recovery.
+  ///
+  /// [signature] is HMAC-SHA256(deviceKey, "$challengeId:$timestamp") computed
+  /// on the approving trusted device. [timestamp] is the approval time.
+  Future<RecoveryVerifyResult> verifyTrustedDeviceRecovery({
+    required String challengeId,
+    required String deviceId,
+    required String signature,
+    required String timestamp,
+  }) async {
+    return _verifyRecovery(
+      challengeId: challengeId,
+      method: 'trusted_device',
+      evidence: {
+        'device_id': deviceId,
+        'signature': signature,
+        'timestamp': timestamp,
+      },
+    );
+  }
+
+  Future<RecoveryVerifyResult> _verifyRecovery({
+    required String challengeId,
+    required String method,
+    required Map<String, dynamic> evidence,
+  }) async {
+    final client = _client;
+    if (client == null) {
+      return const RecoveryVerifyResult.failure(
+        'Weekend is not connected to a backend.',
+      );
+    }
+    try {
+      final response = await client.functions.invoke(
+        'password-recovery-verify',
+        body: {
+          'challenge_id': challengeId,
+          'method': method,
+          'evidence': evidence,
+        },
+      );
+      final data = response.data;
+      if (data is! Map<String, dynamic>) {
+        return const RecoveryVerifyResult.failure(
+          'Verification could not be completed. Please try again.',
+        );
+      }
+      if (response.status == 400 || response.status == 403) {
+        return RecoveryVerifyResult.failure(
+          (data['error'] as String?) ??
+              'Verification failed. Please try again.',
+        );
+      }
+      if (response.status == 429) {
+        return RecoveryVerifyResult.failure(
+          'Too many attempts. Please start a new recovery.',
+          rateLimited: true,
+        );
+      }
+      if (data['ok'] == true) {
+        return RecoveryVerifyResult.success(
+          resetToken: (data['resetToken'] ?? '') as String,
+          resetTokenExpiresInSeconds:
+              (data['resetTokenExpiresInSeconds'] as num?)?.toInt() ?? 600,
+        );
+      }
+      return RecoveryVerifyResult.failure(
+        (data['error'] as String?) ?? 'Verification failed. Please try again.',
+      );
+    } on FunctionException catch (e) {
+      final msg = _extractFunctionError(e);
+      if (e.status == 429) {
+        return RecoveryVerifyResult.failure(
+          msg ?? 'Too many attempts. Please start a new recovery.',
+          rateLimited: true,
+        );
+      }
+      return RecoveryVerifyResult.failure(
+        msg ?? 'Verification could not be completed (HTTP ${e.status}).',
+      );
+    } catch (e) {
+      return RecoveryVerifyResult.failure(
+        'Verification could not be completed. Please try again.',
+      );
+    }
+  }
+
+  /// Complete a password reset authorized by a verified recovery challenge.
+  ///
+  /// The reset token is single-use and short-lived. The backend validates the
+  /// token, enforces password policy, updates the password through the
+  /// privileged Admin API (which revokes all existing sessions) and records an
+  /// audit event. The client must not call this without a real reset token.
+  Future<PasswordResetResult> completePasswordReset({
+    required String resetToken,
+    required String newPassword,
+  }) async {
+    final client = _client;
+    if (client == null) {
+      return const PasswordResetResult.failure(
+        'Weekend is not connected to a backend.',
+      );
+    }
+    try {
+      final response = await client.functions.invoke(
+        'password-recovery-complete',
+        body: {'reset_token': resetToken, 'new_password': newPassword},
+      );
+      final data = response.data;
+      if (data is! Map<String, dynamic>) {
+        return const PasswordResetResult.failure(
+          'The password could not be updated. Please try again.',
+        );
+      }
+      if (response.status == 400 || response.status == 500) {
+        return PasswordResetResult.failure(
+          (data['error'] as String?) ?? 'The password could not be updated.',
+        );
+      }
+      return const PasswordResetResult.success();
+    } on FunctionException catch (e) {
+      final msg = _extractFunctionError(e);
+      return PasswordResetResult.failure(
+        msg ?? 'The password could not be updated (HTTP ${e.status}).',
+      );
+    } catch (e) {
+      return const PasswordResetResult.failure(
+        'The password could not be updated. Please try again.',
+      );
+    }
+  }
+
+  // --------------------------------------------------------- AUTHENTICATOR
+  /// Enrol an authenticator app (TOTP) for the signed-in user.
+  ///
+  /// Returns the provisioning URI / QR code and a plaintext secret shown
+  /// exactly once. The factor is enabled only after [verifyAuthenticator].
+  Future<AuthenticatorEnrollment?> enrollAuthenticator({String? name}) async {
+    final client = _client;
+    if (client == null) return null;
+    if (client.auth.currentSession == null) return null;
+    try {
+      final response = await client.functions.invoke(
+        'authenticator',
+        body: {'action': 'enroll', 'name': name ?? 'Authenticator app'},
+      );
+      final data = response.data;
+      if (data is! Map<String, dynamic> || data['ok'] != true) return null;
+      return AuthenticatorEnrollment(
+        factorId: (data['factorId'] ?? '') as String,
+        totpUri: (data['totpUri'] ?? '') as String,
+        secret: (data['secret'] ?? '') as String,
+        qrCode: (data['qrCode'] ?? '') as String,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Enable a newly enrolled authenticator app with a valid initial OTP.
+  Future<bool> verifyAuthenticator({
+    required String factorId,
+    required String code,
+  }) async {
+    final client = _client;
+    if (client == null) return false;
+    try {
+      final response = await client.functions.invoke(
+        'authenticator',
+        body: {
+          'action': 'verify-enroll',
+          'factor_id': factorId,
+          'code': code.trim(),
+        },
+      );
+      return response.data['ok'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Disable the user's authenticator app after a valid current code.
+  Future<bool> disableAuthenticator({
+    required String factorId,
+    required String code,
+  }) async {
+    final client = _client;
+    if (client == null) return false;
+    try {
+      final response = await client.functions.invoke(
+        'authenticator',
+        body: {'action': 'disable', 'factor_id': factorId, 'code': code.trim()},
+      );
+      return response.data['ok'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// The caller's custom (recovery) authenticator factors, metadata only.
+  ///
+  /// This is the factor used for password recovery; it is distinct from
+  /// Supabase's native login MFA managed via [enrollTotp].
+  Future<List<AuthenticatorFactorInfo>> listAuthenticatorFactors() async {
+    final client = _client;
+    if (client == null) return const [];
+    if (client.auth.currentSession == null) return const [];
+    try {
+      final response = await client.functions.invoke(
+        'authenticator',
+        body: {'action': 'list'},
+      );
+      final data = response.data;
+      if (data is! Map<String, dynamic>) return const [];
+      final list = (data['factors'] as List?) ?? const [];
+      return list
+          .whereType<Map<String, dynamic>>()
+          .map(
+            (f) => AuthenticatorFactorInfo(
+              id: (f['id'] ?? '').toString(),
+              name: (f['name'] ?? '').toString(),
+              isActive: (f['is_active'] as bool?) ?? false,
+              replacedBy: f['replaced_by']?.toString(),
+            ),
+          )
+          .toList(growable: false);
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  // --------------------------------------------------------- TRUSTED DEVICE
+  /// The caller's trusted devices (metadata only; no key material).
+  Future<List<TrustedDevice>> listTrustedDevices() async {
+    final client = _client;
+    if (client == null) return const [];
+    if (client.auth.currentSession == null) return const [];
+    try {
+      final response = await client.functions.invoke(
+        'trusted-device',
+        method: HttpMethod.get,
+      );
+      final data = response.data;
+      if (data is! Map<String, dynamic>) return const [];
+      final list = (data['devices'] as List?) ?? const [];
+      return list
+          .whereType<Map<String, dynamic>>()
+          .map(
+            (d) => TrustedDevice(
+              id: (d['id'] ?? '').toString(),
+              deviceName: (d['device_name'] ?? '').toString(),
+              deviceFingerprint: (d['device_fingerprint'] ?? '').toString(),
+              registeredAt: (d['registered_at'] as String?) != null
+                  ? DateTime.tryParse(d['registered_at'] as String) ??
+                        DateTime.now()
+                  : DateTime.now(),
+              lastApprovedAt: (d['last_approved_at'] as String?) != null
+                  ? DateTime.tryParse(d['last_approved_at'] as String)
+                  : null,
+              expiresAt: (d['expires_at'] as String?) != null
+                  ? DateTime.tryParse(d['expires_at'] as String) ??
+                        DateTime.now()
+                  : DateTime.now(),
+              isActive: (d['is_active'] as bool?) ?? false,
+            ),
+          )
+          .toList(growable: false);
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Register a trusted device. Requires a strong authenticated session.
+  ///
+  /// [deviceKey] is a randomly generated 256-bit key created by the caller and
+  /// kept in secure storage; the server stores only an encrypted form.
+  Future<TrustedDeviceResult> registerTrustedDevice({
+    required String deviceName,
+    required String deviceFingerprint,
+    required String deviceKey,
+  }) async {
+    final client = _client;
+    if (client == null) {
+      return const TrustedDeviceResult.failure(
+        'Weekend is not connected to a backend.',
+      );
+    }
+    if (client.auth.currentSession == null) {
+      return const TrustedDeviceResult.failure(
+        'Sign in before registering a trusted device.',
+      );
+    }
+    try {
+      final response = await client.functions.invoke(
+        'trusted-device',
+        body: {
+          'device_name': deviceName.trim(),
+          'device_fingerprint': deviceFingerprint.trim(),
+          'key': deviceKey,
+        },
+      );
+      final data = response.data;
+      if (data is! Map<String, dynamic>) {
+        return const TrustedDeviceResult.failure(
+          'Could not register this trusted device.',
+        );
+      }
+      if (data['ok'] == true) {
+        return TrustedDeviceResult.success(
+          deviceId: (data['deviceId'] ?? '') as String,
+          message: (data['message'] as String?) ?? 'Trusted device registered.',
+        );
+      }
+      return TrustedDeviceResult.failure(
+        (data['error'] as String?) ?? 'Could not register this trusted device.',
+      );
+    } on FunctionException catch (e) {
+      final msg = _extractFunctionError(e);
+      return TrustedDeviceResult.failure(
+        msg ?? 'Could not register this trusted device (HTTP ${e.status}).',
+      );
+    } catch (_) {
+      return const TrustedDeviceResult.failure(
+        'Could not register this trusted device.',
+      );
+    }
+  }
+
+  /// Revoke one of the caller's trusted devices.
+  Future<TrustedDeviceResult> revokeTrustedDevice(String deviceId) async {
+    final client = _client;
+    if (client == null) {
+      return const TrustedDeviceResult.failure(
+        'Weekend is not connected to a backend.',
+      );
+    }
+    try {
+      final response = await client.functions.invoke(
+        'trusted-device',
+        body: {'action': 'revoke', 'device_id': deviceId},
+      );
+      final data = response.data;
+      if (data is! Map<String, dynamic>) {
+        return const TrustedDeviceResult.failure(
+          'Could not revoke this trusted device.',
+        );
+      }
+      if (data['ok'] == true) {
+        return const TrustedDeviceResult.success(
+          message: 'Trusted device revoked.',
+        );
+      }
+      return TrustedDeviceResult.failure(
+        (data['error'] as String?) ?? 'Could not revoke this trusted device.',
+      );
+    } on FunctionException catch (e) {
+      final msg = _extractFunctionError(e);
+      return TrustedDeviceResult.failure(
+        msg ?? 'Could not revoke this trusted device (HTTP ${e.status}).',
+      );
+    } catch (_) {
+      return const TrustedDeviceResult.failure(
+        'Could not revoke this trusted device.',
+      );
     }
   }
 
@@ -661,4 +1264,150 @@ class MfaRecoveryCode {
   const MfaRecoveryCode({required this.code, required this.label});
 
   Map<String, dynamic> toJson() => {'code': code, 'label': label};
+}
+
+/// Neutral outcome of starting a password-recovery attempt.
+///
+/// The response is intentionally neutral and does not reveal whether an
+/// account exists for the supplied identifier.
+class RecoveryStartResult {
+  final bool ok;
+  final String challengeId;
+  final int expiresInSeconds;
+  final String? method;
+  final int? remainingAttempts;
+  final String? error;
+  final bool rateLimited;
+
+  const RecoveryStartResult({
+    required this.ok,
+    required this.challengeId,
+    required this.expiresInSeconds,
+    this.method,
+    this.remainingAttempts,
+    this.error,
+    this.rateLimited = false,
+  });
+
+  const RecoveryStartResult.failure(
+    String this.error, {
+    this.rateLimited = false,
+  }) : ok = false,
+       challengeId = '',
+       expiresInSeconds = 0,
+       method = null,
+       remainingAttempts = null;
+
+  bool get isNeutralFailure => !ok && error == null && !rateLimited;
+}
+
+/// Outcome of verifying a recovery factor (passkey / TOTP / trusted device).
+class RecoveryVerifyResult {
+  final bool success;
+  final String? resetToken; // plaintext, returned to the client exactly once
+  final int resetTokenExpiresInSeconds;
+  final String? error;
+  final bool rateLimited;
+
+  const RecoveryVerifyResult({
+    required this.success,
+    this.resetToken,
+    required this.resetTokenExpiresInSeconds,
+    this.error,
+    this.rateLimited = false,
+  });
+
+  const RecoveryVerifyResult.success({
+    required this.resetToken,
+    required this.resetTokenExpiresInSeconds,
+  }) : success = true,
+       error = null,
+       rateLimited = false;
+
+  const RecoveryVerifyResult.failure(
+    String this.error, {
+    this.rateLimited = false,
+  }) : success = false,
+       resetToken = null,
+       resetTokenExpiresInSeconds = 0;
+}
+
+/// Outcome of completing a password reset.
+class PasswordResetResult {
+  final bool success;
+  final String? error;
+  const PasswordResetResult({required this.success, this.error});
+  const PasswordResetResult.success() : success = true, error = null;
+  const PasswordResetResult.failure(String this.error) : success = false;
+}
+
+/// One authenticator-app enrolment (shown once, never persisted client-side).
+class AuthenticatorEnrollment {
+  final String factorId;
+  final String totpUri;
+  final String secret;
+  final String qrCode;
+  const AuthenticatorEnrollment({
+    required this.factorId,
+    required this.totpUri,
+    required this.secret,
+    required this.qrCode,
+  });
+}
+
+/// Metadata for one custom (password-recovery) authenticator factor.
+class AuthenticatorFactorInfo {
+  final String id;
+  final String name;
+  final bool isActive;
+  final String? replacedBy;
+
+  const AuthenticatorFactorInfo({
+    required this.id,
+    required this.name,
+    required this.isActive,
+    this.replacedBy,
+  });
+}
+
+/// One trusted device owned by the signed-in user.
+class TrustedDevice {
+  final String id;
+  final String deviceName;
+  final String deviceFingerprint;
+  final DateTime registeredAt;
+  final DateTime? lastApprovedAt;
+  final DateTime expiresAt;
+  final bool isActive;
+  const TrustedDevice({
+    required this.id,
+    required this.deviceName,
+    required this.deviceFingerprint,
+    required this.registeredAt,
+    this.lastApprovedAt,
+    required this.expiresAt,
+    required this.isActive,
+  });
+  bool get isExpired => DateTime.now().isAfter(expiresAt);
+}
+
+/// Outcome of a trusted-device registration / revocation.
+class TrustedDeviceResult {
+  final bool success;
+  final String? deviceId;
+  final String message;
+  final String? error;
+  const TrustedDeviceResult({
+    required this.success,
+    this.deviceId,
+    required this.message,
+    this.error,
+  });
+  const TrustedDeviceResult.success({this.deviceId, required this.message})
+    : success = true,
+      error = null;
+  const TrustedDeviceResult.failure(String this.error)
+    : success = false,
+      deviceId = null,
+      message = '';
 }

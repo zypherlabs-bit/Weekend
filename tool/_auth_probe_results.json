@@ -12,7 +12,7 @@
       "http": 200,
       "verdict": "LIVE",
       "cross_user_target": false,
-      "summary": "rows=2"
+      "summary": "rows=5"
     },
     {
       "label": "discovery/search_profiles (21-arg, hardened)",
@@ -36,7 +36,7 @@
       "http": 200,
       "verdict": "LIVE",
       "cross_user_target": false,
-      "summary": "{\"city\": \"Probe City\", \"active\": false, \"ends_at\": null, \"threshold\": 30}"
+      "summary": "{\"city\": \"Staging City\", \"active\": false, \"ends_at\": null, \"threshold\": 30}"
     },
     {
       "label": "engagement/activate_spotlight",
@@ -44,7 +44,7 @@
       "http": 200,
       "verdict": "LIVE",
       "cross_user_target": false,
-      "summary": "{\"reason\": \"already_active\", \"ends_at\": \"2026-10-19T08:49:29.25617+00:00\", \"activated\": false}"
+      "summary": "{\"ends_at\": \"2026-12-21T07:23:22.037892+00:00\", \"activated\": true, \"starts_at\": \"2026-12-21T03:23:22.037892+00:00\"}"
     },
     {
       "label": "engagement/get_my_spotlight",
@@ -52,7 +52,7 @@
       "http": 200,
       "verdict": "LIVE",
       "cross_user_target": false,
-      "summary": "{\"active\": true, \"ends_at\": \"2026-10-19T08:49:29.25617+00:00\", \"activations_last_30_days\": 1}"
+      "summary": "{\"active\": true, \"ends_at\": \"2026-12-21T07:23:22.037892+00:00\", \"activations_last_30_days\": 2}"
     },
     {
       "label": "engagement/get_my_photo_insights",
@@ -60,7 +60,7 @@
       "http": 200,
       "verdict": "LIVE",
       "cross_user_target": false,
-      "summary": "{\"photos\": [], \"window_days\": 30, \"minimum_required_impressions\": 30}"
+      "summary": "{\"photos\": [{\"photo_id\": \"2aa10db3-4583-4bc8-8e3a-fcabc9bee5d6\", \"is_primary\": false, \"storage_path\": \"636658c5-898b-48f6-881c-4d53cb663d0f/photo_17971419370614"
     },
     {
       "label": "discovery/record_photo_impressions",
@@ -84,7 +84,7 @@
       "http": 200,
       "verdict": "LIVE",
       "cross_user_target": false,
-      "summary": "rows=0"
+      "summary": "rows=1"
     },
     {
       "label": "likes/record_like (nil target -> expect guard)",
@@ -156,7 +156,7 @@
       "http": 200,
       "verdict": "LIVE",
       "cross_user_target": false,
-      "summary": "{\"has_bio\": false, \"has_city\": true, \"has_name\": true, \"is_complete\": false, \"photo_count\": 0, \"has_birthdate\": true, \"minimum_photos\": 4, \"profile_exists\": tru"
+      "summary": "{\"has_bio\": true, \"has_city\": true, \"has_name\": true, \"is_complete\": false, \"photo_count\": 1, \"has_birthdate\": true, \"minimum_photos\": 4, \"profile_exists\": true"
     },
     {
       "label": "profile/minimum_profile_photos",
@@ -212,7 +212,7 @@
       "http": 200,
       "verdict": "LIVE",
       "cross_user_target": false,
-      "summary": "rows=0"
+      "summary": "rows=5"
     },
     {
       "label": "notifications/mark_all_notifications_read",

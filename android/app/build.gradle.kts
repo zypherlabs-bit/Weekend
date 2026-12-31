@@ -11,6 +11,9 @@ plugins {
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    // Google Services plugin processes android/app/google-services.json for Firebase (FCM).
+    // Applied here (app module) after com.android.application.
+    id("com.google.gms.google-services")
 }
 
 // ---------------------------------------------------------------------------

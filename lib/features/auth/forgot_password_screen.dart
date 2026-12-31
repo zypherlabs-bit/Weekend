@@ -2,13 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../providers/auth_provider.dart';
+import '../../core/theme/app_radii.dart';
+import '../../providers/recovery_provider.dart';
+import '../../services/passkey_service.dart';
 import '../../widgets/weekend_design_system.dart';
+import '../../core/theme/app_colors.dart';
 
-/// Dedicated password-reset request screen.
+/// Forgot password / account recovery entry point.
 ///
-/// Always reports a neutral outcome so an attacker cannot use it to enumerate
-/// registered email addresses.
+/// The user enters their account identifier, then chooses one of three
+/// recovery methods. Every method is verified by the backend before a
+/// password reset is authorized - the client never changes a password on its
+/// own authority.
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
 
@@ -19,48 +24,50 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
 
 class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
+  final _identifierController = TextEditingController();
   bool _submitting = false;
-  bool _submitted = false;
-  String? _message;
 
   @override
   void dispose() {
-    _emailController.dispose();
+    _identifierController.dispose();
     super.dispose();
   }
 
-  String? _validateEmail(String? value) {
+  String? _validateIdentifier(String? value) {
     final v = value?.trim() ?? '';
-    if (v.isEmpty) return 'Please enter your email';
+    if (v.isEmpty) return 'Please enter your email address';
     if (!v.contains('@') || !v.contains('.')) {
-      return 'Please enter a valid email';
+      return 'Please enter a valid email address';
     }
     return null;
   }
 
-  Future<void> _submit() async {
+  Future<void> _start(String method) async {
     if (_submitting) return;
     if (!_formKey.currentState!.validate()) return;
-    setState(() {
-      _submitting = true;
-      _message = null;
-    });
-    final email = _emailController.text.trim();
+    final identifier = _identifierController.text.trim();
+    setState(() => _submitting = true);
     try {
-      await ref.read(authStateProvider.notifier).requestPasswordReset(email);
+      await ref.read(recoveryProvider.notifier).setIdentifier(identifier);
       if (!mounted) return;
-      setState(() {
-        _submitted = true;
-        _message =
-            'If an account exists for that email, password reset instructions '
-            'have been sent. Check your inbox and spam folder.';
-      });
-    } catch (e) {
+      await ref.read(recoveryProvider.notifier).startRecovery(method);
       if (!mounted) return;
-      setState(() {
-        _message = e.toString().replaceAll('Exception: ', '');
-      });
+      final state = ref.read(recoveryProvider);
+      if (state.error != null) {
+        setState(() => _submitting = false);
+        return;
+      }
+      switch (method) {
+        case 'passkey':
+          context.go('/recover/passkey');
+          break;
+        case 'trusted_device':
+          context.go('/recover/trusted-device');
+          break;
+        case 'totp':
+          context.go('/recover/totp');
+          break;
+      }
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -69,10 +76,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final recoveryState = ref.watch(recoveryProvider);
+
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Reset password'),
+        title: const Text('Forgot password'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/auth'),
@@ -96,8 +105,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Enter the email address on your account and we will send '
-                  'instructions to reset your password.',
+                  'Enter your email address, then choose how you would like '
+                  'to verify your identity.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -105,44 +114,164 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 ),
                 const SizedBox(height: 24),
                 TextFormField(
-                  controller: _emailController,
+                  controller: _identifierController,
                   decoration: const InputDecoration(
-                    labelText: 'Email',
+                    labelText: 'Email address',
                     prefixIcon: Icon(Icons.email_outlined),
                   ),
                   keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.done,
-                  validator: _validateEmail,
-                  onFieldSubmitted: (_) => _submit(),
+                  textInputAction: TextInputAction.next,
+                  validator: _validateIdentifier,
                 ),
-                const SizedBox(height: 18),
-                WeekendGlassButton(
-                  label: _submitting ? 'Sending…' : 'Send reset link',
-                  icon: Icons.mail_outline,
-                  loading: _submitting,
-                  onPressed: _submitting ? null : _submit,
+                const SizedBox(height: 24),
+                Text(
+                  'Choose a recovery method',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
-                if (_message != null) ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    _message!,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: _submitted
-                          ? theme.colorScheme.onSurface
-                          : theme.colorScheme.error,
+                const SizedBox(height: 16),
+                _MethodCard(
+                  icon: Icons.login_outlined,
+                  title: 'Recover using Passkey',
+                  subtitle:
+                      'Verify with the passkey registered to this account.',
+                  available: PasskeyService.isSupportedPlatform,
+                  onPressed: _submitting ? null : () => _start('passkey'),
+                ),
+                const SizedBox(height: 14),
+                _MethodCard(
+                  icon: Icons.devices_outlined,
+                  title: 'Approve from Trusted Device',
+                  subtitle:
+                      'Approve the recovery request from another trusted device.',
+                  available: true,
+                  onPressed: _submitting
+                      ? null
+                      : () => _start('trusted_device'),
+                ),
+                const SizedBox(height: 14),
+                _MethodCard(
+                  icon: Icons.phone_android,
+                  title: 'Verify using Authenticator App',
+                  subtitle:
+                      'Enter the 6-digit code from your authenticator app.',
+                  available: true,
+                  onPressed: _submitting ? null : () => _start('totp'),
+                ),
+                if (recoveryState.error != null) ...[
+                  const SizedBox(height: 20),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.errorRed.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    textAlign: TextAlign.center,
+                    child: Text(
+                      recoveryState.error!,
+                      style: const TextStyle(color: AppColors.errorRed),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ],
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
                 TextButton(
-                  onPressed: () => context.go('/auth'),
+                  onPressed: _submitting ? null : () => context.go('/auth'),
                   child: const Text('Back to sign in'),
                 ),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _MethodCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool available;
+  final VoidCallback? onPressed;
+
+  const _MethodCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.available,
+    this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final enabled = available && onPressed != null;
+    return WeekendGlassCard(
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: (enabled ? scheme.primary : scheme.surfaceContainerHigh)
+                  .withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(
+              icon,
+              color: enabled ? scheme.primary : scheme.onSurfaceVariant,
+              size: 26,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: enabled ? scheme.onSurface : scheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    height: 1.3,
+                  ),
+                ),
+                if (!available) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'Not available on this device.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          FilledButton(
+            onPressed: enabled ? onPressed : null,
+            style: FilledButton.styleFrom(
+              backgroundColor: enabled ? scheme.primary : null,
+              foregroundColor: enabled ? scheme.onPrimary : null,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(WeekendRadius.xl),
+              ),
+            ),
+            child: const Text('Continue'),
+          ),
+        ],
       ),
     );
   }

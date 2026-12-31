@@ -92,7 +92,14 @@ def pytest_runtest_makereport(item, call):
         report.longrepr = f"CheckResult FAIL: {reason}"
     elif override == "skipped":
         report.outcome = "skipped"
-        report.longrepr = f"NOT VERIFIED: {reason}"
+        # pytest-terminal's _get_raw_skip_reason asserts longrepr is the
+        # (path, lineno, message) tuple produced by pytest.skip(); a plain
+        # string here raises an INTERNALERROR when the summary renders.
+        report.longrepr = (
+            str(item.path),
+            item.reportinfo()[1],
+            f"NOT VERIFIED: {reason}",
+        )
 
 
 class Status(str, Enum):

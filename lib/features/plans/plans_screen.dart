@@ -77,9 +77,9 @@ class PlansScreen extends ConsumerWidget {
 
     showDialog(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setState) {
-          final theme = Theme.of(context);
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setState) {
+          final theme = Theme.of(dialogContext);
           return WeekendGlassDialog(
             title: 'Create Weekend Plan',
             icon: Icons.calendar_today_rounded,

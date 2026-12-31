@@ -114,7 +114,7 @@ def test_no_auth_loop_after_login() -> CheckResult:
     )
     unauth_guard = code.find("if (!isAuthenticated)")
     entry_guard = re.search(
-        r"isEntryScreen\s*&&\s*!authState\.needsProfileSetup\)\s*return\s+'/home'",
+        r"isEntryScreen\s*&&\s*!isRecoveryRoute\s*&&\s*!authState\.needsProfileSetup\)\s*\{\s*return\s+'/home'",
         code,
     )
     ok = (

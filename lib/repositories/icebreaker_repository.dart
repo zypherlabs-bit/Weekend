@@ -21,9 +21,27 @@ class IcebreakerRepository {
     required List<String> sharedInterests,
     String favoritePlace = 'cafe',
   }) async {
+    final detail = await generateIcebreakerDetailed(
+      userName: userName,
+      matchName: matchName,
+      sharedInterests: sharedInterests,
+      favoritePlace: favoritePlace,
+    );
+    return detail.text;
+  }
+
+  /// Like [generateIcebreaker] but also reports whether the text came from
+  /// the server or from the offline fallback, so the UI can label it
+  /// honestly instead of implying a model produced it.
+  Future<({String text, bool isFallback})> generateIcebreakerDetailed({
+    required String userName,
+    required String matchName,
+    required List<String> sharedInterests,
+    String favoritePlace = 'cafe',
+  }) async {
     final client = _client;
     if (client == null) {
-      return _fallback(matchName, sharedInterests);
+      return (text: _fallback(matchName, sharedInterests), isFallback: true);
     }
 
     try {
@@ -40,13 +58,15 @@ class IcebreakerRepository {
       final data = result.data;
       if (data is Map<String, dynamic>) {
         final text = data['text'] as String?;
-        if (text != null && text.isNotEmpty) return text;
+        if (text != null && text.isNotEmpty) {
+          return (text: text, isFallback: false);
+        }
       }
     } catch (_) {
       // Fall through to fallback
     }
 
-    return _fallback(matchName, sharedInterests);
+    return (text: _fallback(matchName, sharedInterests), isFallback: true);
   }
 
   static String _fallback(String matchName, List<String> interests) {

@@ -9,7 +9,11 @@ import '../models/models.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/auth/auth_screen.dart';
 import '../features/auth/forgot_password_screen.dart';
+import '../features/auth/new_password_screen.dart';
+import '../features/auth/passkey_recovery_screen.dart';
 import '../features/auth/reset_password_screen.dart';
+import '../features/auth/trusted_device_recovery_screen.dart';
+import '../features/auth/totp_recovery_screen.dart';
 import '../features/auth/confirm_email_screen.dart';
 import '../features/auth/mfa_challenge_screen.dart';
 import '../features/auth/mfa_enrollment_screen.dart';
@@ -32,8 +36,10 @@ import '../features/notifications/notifications_screen.dart';
 import '../features/chat/match_conversation_screen.dart';
 import '../features/qr/qr.dart';
 import '../features/safety/safety_center_screen.dart';
+import '../features/settings/authenticator_settings_screen.dart';
 import '../features/settings/notification_settings_screen.dart';
 import '../features/settings/permissions_screen.dart';
+import '../features/settings/trusted_devices_screen.dart';
 import '../features/plans/plans_screen.dart';
 import '../features/security/vpn_blocked_screen.dart';
 import '../widgets/weekend_design_system.dart';
@@ -95,8 +101,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final isSecuritySetup = location == '/security-setup';
       final isResetPassword = location == '/reset-password';
 
+      final isRecoveryRoute = location.startsWith('/recover/');
+
       // A pending 2FA step-up stays on the challenge screen; nowhere else.
-      if (authState.needsMfaChallenge && !isMfa) return '/mfa-challenge';
+      // Password-recovery routes are exempt: a successful passkey ceremony
+      // creates a session (possibly AAL1 with native MFA pending), and the
+      // recovery flow — not the login MFA gate — must finish first.
+      if (authState.needsMfaChallenge && !isMfa && !isRecoveryRoute) {
+        return '/mfa-challenge';
+      }
       if (!authState.needsMfaChallenge && isMfa) {
         return isAuthenticated ? '/home' : '/auth';
       }
@@ -109,12 +122,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // bounced logged-out users tapping "Forgot password?" straight
       // back to onboarding.
       final isForgotPassword = location == '/forgot-password';
+      final isRecovery = location.startsWith('/recover/');
       final isGuestScreen =
           isOnboarding ||
           isAuth ||
           isSignup ||
           isConfirmEmail ||
-          isForgotPassword;
+          isForgotPassword ||
+          isRecovery;
       final isEntryScreen = isSplash || isGuestScreen;
 
       // Legacy links (?mode=signup) open the dedicated sign-up wizard.
@@ -171,13 +186,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (authState.needsProfileSetup &&
           !isPersonalDetails &&
           !isSecuritySetup &&
-          !isMfa) {
+          !isMfa &&
+          !isRecoveryRoute) {
         return '/edit-profile';
       }
 
       // Authenticated users are redirected away from the entry screens.
       // Personal Details stays reachable after setup via explicit navigation.
-      if (isEntryScreen && !authState.needsProfileSetup) return '/home';
+      // Recovery routes are exempt (see the MFA note above): completing a
+      // password reset must not be interrupted by the post-login redirects.
+      if (isEntryScreen && !isRecoveryRoute && !authState.needsProfileSetup) {
+        return '/home';
+      }
 
       return null;
     },
@@ -202,6 +222,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/reset-password',
         builder: (context, state) => const ResetPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/recover/passkey',
+        builder: (context, state) => const PasskeyRecoveryScreen(),
+      ),
+      GoRoute(
+        path: '/recover/trusted-device',
+        builder: (context, state) => const TrustedDeviceRecoveryScreen(),
+      ),
+      GoRoute(
+        path: '/recover/totp',
+        builder: (context, state) => const TotpRecoveryScreen(),
+      ),
+      GoRoute(
+        path: '/recover/new-password',
+        builder: (context, state) => const NewPasswordScreen(),
       ),
       GoRoute(
         path: '/signup',
@@ -329,6 +365,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/permissions',
         builder: (context, state) => const PermissionsScreen(),
+      ),
+
+      // Password-recovery factor management (authenticated only; the
+      // redirect guard keeps logged-out visitors out).
+      GoRoute(
+        path: '/settings/authenticator',
+        builder: (context, state) => const AuthenticatorSettingsScreen(),
+      ),
+      GoRoute(
+        path: '/settings/trusted-devices',
+        builder: (context, state) => const TrustedDevicesScreen(),
       ),
 
       // Weekend Plans. The screen existed and was reachable from nothing: the

@@ -48,6 +48,24 @@ $defines = @(
     "--dart-define=SUPABASE_ANON_KEY=$key"
 )
 
+# Optional Firebase configuration. When present in .env, these are passed to
+# the Dart side via --dart-define. DefaultFirebaseOptions throws if any are
+# unset, so they must all be present together for Firebase to initialise.
+# Values come from android/app/google-services.json (project weekend-713ed).
+$firebaseDefines = @(
+    'WEEKEND_FIREBASE_ANDROID_API_KEY',
+    'WEEKEND_FIREBASE_ANDROID_APP_ID',
+    'WEEKEND_FIREBASE_SENDER_ID',
+    'WEEKEND_FIREBASE_PROJECT_ID',
+    'WEEKEND_FIREBASE_STORAGE_BUCKET'
+)
+foreach ($name in $firebaseDefines) {
+    $value = $vars[$name]
+    if ($value) {
+        $defines += "--dart-define=$name=$value"
+    }
+}
+
 if ($Apk) {
     Write-Host "Building release APK connected to: $url" -ForegroundColor Cyan
     flutter build apk --release @defines

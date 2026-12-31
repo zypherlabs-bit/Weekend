@@ -41,3 +41,31 @@ email_confirm = false
 double_confirm = true
 enable_confirmable_sms = false
 confirmable_sms = false
+
+# Edge functions. The public web deletion endpoint must NOT require a caller
+# JWT: it verifies identity itself via password re-authentication performed on
+# the server, and all privileged work uses the service-role key that exists
+# only in the function environment.
+[functions.account-deletion-web]
+verify_jwt = false
+
+[functions.account-deletion]
+verify_jwt = true
+
+# Password recovery (migrations 049-050). Start/verify/complete are called
+# pre-authentication, so no caller JWT; each function authorizes via its own
+# server-side checks and the service-role key in the function environment.
+[functions.password-recovery-start]
+verify_jwt = false
+
+[functions.password-recovery-verify]
+verify_jwt = false
+
+[functions.password-recovery-complete]
+verify_jwt = false
+
+[functions.trusted-device]
+verify_jwt = true
+
+[functions.authenticator]
+verify_jwt = true

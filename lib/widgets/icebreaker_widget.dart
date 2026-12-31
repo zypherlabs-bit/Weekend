@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/models.dart';
@@ -41,7 +42,7 @@ class _IcebreakerButtonState extends ConsumerState<IcebreakerButton> {
     setState(() => _isLoading = true);
 
     final repo = IcebreakerRepository();
-    final suggestion = await repo.generateIcebreaker(
+    final suggestion = await repo.generateIcebreakerDetailed(
       userName: widget.currentUser.name,
       matchName: widget.match.user.name,
       sharedInterests: _sharedInterests(),
@@ -74,7 +75,9 @@ class _IcebreakerButtonState extends ConsumerState<IcebreakerButton> {
                   ),
                   const SizedBox(width: 12),
                   Text(
-                    'Icebreaker',
+                    suggestion.isFallback
+                        ? 'Conversation starter'
+                        : 'Icebreaker',
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 20,
@@ -85,13 +88,24 @@ class _IcebreakerButtonState extends ConsumerState<IcebreakerButton> {
               ),
               SizedBox(height: 16),
               Text(
-                suggestion,
+                suggestion.text,
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 16,
                   height: 1.5,
                 ),
               ),
+              if (suggestion.isFallback) ...[
+                SizedBox(height: 8),
+                Text(
+                  'Server suggestion unavailable — showing a starter.',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 11,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ],
               if (_sharedInterestText().isNotEmpty) ...[
                 SizedBox(height: 12),
                 Text(
@@ -106,16 +120,31 @@ class _IcebreakerButtonState extends ConsumerState<IcebreakerButton> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Tip copied to clipboard — paste it into the chat!',
+                  onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    try {
+                      await Clipboard.setData(
+                        ClipboardData(text: suggestion.text),
+                      );
+                      if (!context.mounted) return;
+                      Navigator.pop(context);
+                      messenger.showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Tip copied to clipboard — paste it into the chat!',
+                          ),
+                          backgroundColor: AppColors.onlineGreen,
                         ),
-                        backgroundColor: AppColors.onlineGreen,
-                      ),
-                    );
+                      );
+                    } catch (_) {
+                      if (!context.mounted) return;
+                      messenger.showSnackBar(
+                        const SnackBar(
+                          content: Text('Could not copy to clipboard.'),
+                          backgroundColor: AppColors.errorRed,
+                        ),
+                      );
+                    }
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Theme.of(context).colorScheme.primary,

@@ -1,0 +1,38 @@
+﻿Weekend local real-schema verification - fresh run 2026-12-20
+================================================================
+psql:      PostgreSQL 17.11 (portable toolchain C:\Users\Admin\AppData\Local\Temp\opencode\pgsql17, PostGIS 3.7)
+Database:  weekend_local on 127.0.0.1:55432 (fresh disposable cluster, wal_level=logical)
+Mode:      disposable local PostgreSQL + PostGIS, no Supabase or production access
+Driver:    minimal psql replay driver (temp, outside repo). The repository's
+           run_local_real_schema.ps1 was not used because, under the available
+           Windows PowerShell 5.1, its `$ErrorActionPreference = 'Stop'` turns
+           psql NOTICE/WARNING stderr into a fatal error. The SQL payloads are
+           identical (bootstrap + migrations + assertion suites).
+
+Migration replay (ON_ERROR_STOP=1):
+  00_bootstrap.sql                                    OK
+  001..038 (01_replay_compat before 006)              OK  (029 absent - held back, vendor action)
+  039..048 applied                                    OK  (047_deletion_lifecycle, 048_remediation included)
+  idempotency re-apply 039..048                       OK
+  assertion suites 20/25/30/40/50/60/65/90            OK
+
+Result summary (harness.results):
+  section  | checks | passed | failed
+  ---------+--------+--------+-------
+  048       |      9 |      9 |      0
+  AFTER-040 |      3 |      3 |      0
+  BLOCKS    |     22 |     22 |      0
+  DELETION  |     27 |     27 |      0
+  DISCOVERY |     23 |     23 |      0
+  F-022     |     21 |     21 |      0
+  HARDEN    |      7 |      7 |      0
+  PRE-FIX   |      9 |      9 |      0
+  RLS       |     79 |     79 |      0
+  SEC-01    |     45 |     45 |      0
+  UNMATCH   |      6 |      6 |      0
+  V-05/V-06 |     33 |     33 |      0
+  (12 rows) |    284 |    284 |      0
+
+Failed checks: (0 rows)
+
+LOCAL REAL-SCHEMA SUITE: PASS

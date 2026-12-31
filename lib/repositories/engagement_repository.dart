@@ -212,11 +212,14 @@ class VerificationRepository {
       final String? status = data['status'] as String?;
       switch (status) {
         case 'approved':
-          return 'approved';
         case 'rejected':
-          return 'rejected';
+        case 'pending':
+          return status ?? '';
         default:
-          return 'pending';
+          // An error object (or any unrecognised response) is NOT a submitted
+          // selfie: never tell the user verification is pending when the
+          // service did not accept the request.
+          return '';
       }
     } catch (_) {
       return '';

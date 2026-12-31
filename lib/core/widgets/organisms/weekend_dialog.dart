@@ -41,7 +41,18 @@ class WeekendDialog extends StatelessWidget {
       icon: icon,
       destructive: destructive,
       actions: [
-        TextButton(onPressed: onCancel ?? () {}, child: Text(cancelText)),
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () {
+              if (onCancel != null) {
+                onCancel();
+              } else {
+                Navigator.of(context).maybePop();
+              }
+            },
+            child: Text(cancelText),
+          ),
+        ),
         FilledButton(onPressed: onConfirm, child: Text(confirmText)),
       ],
     );
@@ -62,7 +73,18 @@ class WeekendDialog extends StatelessWidget {
       icon: Icons.delete_forever_rounded,
       destructive: true,
       actions: [
-        TextButton(onPressed: onCancel ?? () {}, child: Text(cancelText)),
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () {
+              if (onCancel != null) {
+                onCancel();
+              } else {
+                Navigator.of(context).maybePop();
+              }
+            },
+            child: Text(cancelText),
+          ),
+        ),
         FilledButton(
           onPressed: onConfirm,
           style: FilledButton.styleFrom(backgroundColor: AppColors.errorRed),
@@ -86,7 +108,12 @@ class WeekendDialog extends StatelessWidget {
       icon: Icons.error_outline_rounded,
       destructive: true,
       actions: [
-        TextButton(onPressed: () {}, child: Text(dismissText)),
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).maybePop(),
+            child: Text(dismissText),
+          ),
+        ),
         if (onRetry != null)
           FilledButton(
             onPressed: onRetry,
@@ -109,7 +136,18 @@ class WeekendDialog extends StatelessWidget {
       content: Text(message),
       icon: Icons.check_circle_rounded,
       actions: [
-        FilledButton(onPressed: onContinue ?? () {}, child: Text(continueText)),
+        Builder(
+          builder: (context) => FilledButton(
+            onPressed: () {
+              if (onContinue != null) {
+                onContinue();
+              } else {
+                Navigator.of(context).maybePop();
+              }
+            },
+            child: Text(continueText),
+          ),
+        ),
       ],
     );
   }

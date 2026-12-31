@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../providers/auth_provider.dart';
 import '../../core/theme/app_colors.dart';
+import 'new_password_screen.dart' show validateStrongPassword;
 
 /// Screen reached after a password-recovery link establishes a session.
 /// Lets the user set a new password, then returns them to sign in.
@@ -85,15 +86,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                       onPressed: () => setState(() => _obscure = !_obscure),
                     ),
                   ),
-                  validator: (v) {
-                    if (v == null || v.isEmpty) {
-                      return 'Please enter a password';
-                    }
-                    if (v.length < 6) {
-                      return 'Password must be at least 6 characters';
-                    }
-                    return null;
-                  },
+                  validator: validateStrongPassword,
                 ),
                 const SizedBox(height: 14),
                 TextFormField(

@@ -26,6 +26,10 @@ local.properties
 *.keystore
 *.sha256
 SHA256SUMS.txt
+
+# Firebase configuration (contains project-specific values; must not be
+# committed. Values are injected via --dart-define at build time.)
+android/app/google-services.json
 key.properties
 debug.keystore
 supabase/.env

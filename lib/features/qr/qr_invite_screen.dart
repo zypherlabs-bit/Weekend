@@ -118,13 +118,28 @@ class _QRInviteScreenState extends ConsumerState<QRInviteScreen> {
         final image = await picture.toImage(size.toInt(), size.toInt());
         final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
         if (byteData != null) {
-          // Note: Actual saving to gallery would require additional permissions
-          // For now, we'll just show a success message
+          // The QR image leaves the app through the system share sheet, where
+          // the user picks "Save to Photos"/gallery themselves; nothing is
+          // written to app storage silently and no false "saved" claim is made.
+          final bytes = byteData.buffer.asUint8List();
+          final result = await Share.shareXFiles([
+            XFile.fromData(
+              bytes,
+              mimeType: 'image/png',
+              name: 'weekend-qr.png',
+            ),
+          ], subject: 'My Weekend QR code');
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('QR code image generated. Use share to save.'),
-                backgroundColor: AppColors.onlineGreen,
+                content: Text(
+                  result.status == ShareResultStatus.success
+                      ? 'QR image shared.'
+                      : 'Sharing was cancelled.',
+                ),
+                backgroundColor: result.status == ShareResultStatus.success
+                    ? AppColors.onlineGreen
+                    : null,
               ),
             );
           }
@@ -381,7 +396,7 @@ class _QRInviteScreenState extends ConsumerState<QRInviteScreen> {
                                 Icons.download_rounded,
                                 size: 20,
                               ),
-                              label: const Text('Save Image'),
+                              label: const Text('Save / Share'),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: Theme.of(
                                   context,

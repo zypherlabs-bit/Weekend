@@ -360,6 +360,19 @@ create database $Db;
     Invoke-PsqlFile -File (Join-Path $sqlDir '50_safety_blocks.sql') -Label 'blocks / unmatch'
     Invoke-PsqlFile -File (Join-Path $sqlDir '60_account_deletion.sql') -Label 'account deletion'
     Invoke-PsqlFile -File (Join-Path $sqlDir '65_remediation_048.sql') -Label '048 remediation assertions'
+
+    Write-Log '--- replay password-recovery/deletion migrations 049-052 and 052 regression ---'
+    foreach ($name in @(
+        '049_password_recovery.sql',
+        '050_password_recovery_hardening.sql',
+        '051_password_recovery_security_fixes.sql',
+        '052_delete_user_account_service_role_only.sql'
+    )) {
+        Invoke-PsqlFile -File (Join-Path $migrationDir $name) -Label $name
+    }
+    Reload-PostgrestSchema
+    Invoke-PsqlFile -File (Join-Path $sqlDir '70_migration_052.sql') -Label '052 service_role-only regression'
+
     Invoke-PsqlFile -File (Join-Path $sqlDir '90_summary.sql') -Label 'aggregate summary'
 }
 catch {

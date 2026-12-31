@@ -66,6 +66,16 @@ serve(async (req: Request) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
     );
 
+    // SECURITY: verify the caller's JWT FIRST, before parsing the body, so an
+    // unauthenticated request is always 401 rather than 400 on malformed input.
+    const authUserId = await authenticate(req, supabase);
+    if (!authUserId) {
+      return new Response(
+        JSON.stringify({error: 'Unauthorized'}),
+        {status: 401, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
+      );
+    }
+
     const {userId, storagePath} = await req.json();
 
     if (!userId || !storagePath || typeof storagePath !== 'string') {
@@ -75,28 +85,37 @@ serve(async (req: Request) => {
       );
     }
 
-    // SECURITY: Verify the authenticated user is requesting verification for themselves
-    const authUserId = await authenticate(req, supabase);
-    if (!authUserId || authUserId !== userId) {
+    if (authUserId !== userId) {
       return new Response(
         JSON.stringify({error: 'Unauthorized: cannot verify another user\'s photo'}),
         {status: 403, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
       );
     }
 
-    // SECURITY: the image being judged must be a profile_photos row the
-    // CALLER owns. Previously any storagePath was downloaded with the
-    // service role and the verdict credited to the caller, so submitting
-    // someone else's (path-known) selfie minted a forged 'verified' badge.
+    // SECURITY: the image being judged must be either a profile_photos row
+    // the CALLER owns, or a private verification selfie uploaded under the
+    // CALLER'S OWN storage folder. Previously any storagePath was downloaded
+    // with the service role and the verdict credited to the caller, so
+    // submitting someone else's (path-known) selfie minted a forged badge.
     // A client-supplied photoUrl is never fetched.
-    const {data: ownedPhoto} = await supabase
-      .from('profile_photos')
-      .select('id')
-      .eq('storage_path', storagePath)
-      .eq('user_id', userId)
-      .maybeSingle();
+    const verificationSelfiePath = new RegExp(
+      `^${authUserId}/verification/[^/]+\\.(jpe?g|png|webp)$`,
+      'i',
+    );
+    const isOwnVerificationSelfie =
+      verificationSelfiePath.test(storagePath) &&
+      !/(^|\/)\.\.?(\/|$)/.test(storagePath);
 
-    if (!ownedPhoto) {
+    const {data: ownedPhoto} = isOwnVerificationSelfie
+      ? {data: null}
+      : await supabase
+          .from('profile_photos')
+          .select('id')
+          .eq('storage_path', storagePath)
+          .eq('user_id', userId)
+          .maybeSingle();
+
+    if (!ownedPhoto && !isOwnVerificationSelfie) {
       return new Response(
         JSON.stringify({error: 'Photo not found for this account'}),
         {status: 403, headers: {...corsHeaders, 'Content-Type': 'application/json'}},
@@ -294,7 +313,7 @@ serve(async (req: Request) => {
     // Keep the judged photo's own moderation state in step: a rejected
     // verdict must hide the photo (it previously stayed 'approved' and
     // visible in discovery), an approved verdict confirms it.
-    if (status === 'approved' || status === 'rejected') {
+    if ((status === 'approved' || status === 'rejected') && ownedPhoto?.id) {
       await supabase
         .from('profile_photos')
         .update({moderation_status: status})

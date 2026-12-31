@@ -24,15 +24,17 @@ class _SupportDialogState extends State<SupportDialog> {
   final TextEditingController _subjectController = TextEditingController();
   final TextEditingController _detailsController = TextEditingController();
 
+  // Must match the support_tickets.category CHECK constraint in migration 033:
+  // ('account', 'safety', 'scam', 'bug', 'billing', 'other').
   static const _categories = <(String, String)>[
-    ('question', 'Question about the app'),
+    ('account', 'Question about the app'),
     ('safety', 'Safety concern'),
     ('scam', 'Report a scam'),
-    ('technical', 'Technical problem'),
+    ('bug', 'Technical problem'),
     ('other', 'Something else'),
   ];
 
-  String _category = 'question';
+  String _category = 'account';
 
   List<SupportTicket> _tickets = const [];
   bool _loadingTickets = true;
@@ -78,7 +80,7 @@ class _SupportDialogState extends State<SupportDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Your report could not be submitted. Shorten the text and try again.',
+            'Your report could not be submitted. Check your connection and try again.',
           ),
           backgroundColor: AppColors.errorRed,
         ),

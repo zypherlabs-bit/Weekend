@@ -39,10 +39,10 @@ class _ProfileViewerSheetState extends State<ProfileViewerSheet> {
   @override
   void initState() {
     super.initState();
-    _currentIndex = widget.initialIndex.clamp(
-      0,
-      widget.profile.photos.length - 1,
-    );
+    final photoCount = widget.profile.photos.length;
+    _currentIndex = photoCount == 0
+        ? 0
+        : widget.initialIndex.clamp(0, photoCount - 1);
     _pageController = PageController(initialPage: _currentIndex);
   }
 

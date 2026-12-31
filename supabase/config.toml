@@ -7,3 +7,24 @@
 
 [local]
 project_id = "weekend-local"
+
+[functions.account-deletion-web]
+verify_jwt = false
+
+[functions.account-deletion]
+verify_jwt = true
+
+[functions.password-recovery-start]
+verify_jwt = false
+
+[functions.password-recovery-verify]
+verify_jwt = false
+
+[functions.password-recovery-complete]
+verify_jwt = false
+
+[functions.trusted-device]
+verify_jwt = true
+
+[functions.authenticator]
+verify_jwt = true

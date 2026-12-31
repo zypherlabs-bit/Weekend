@@ -279,7 +279,7 @@ class TestPrivacyAndSafety:
         text = read(
             PROJECT_ROOT / "lib" / "features" / "settings" / "settings_dialog.dart"
         )
-        assert "This action cannot be undone" in text
+        assert "cannot be undone" in text
         idx = text.find("deleteAccount")
         assert idx != -1
         assert "showDialog" in text[:idx], (

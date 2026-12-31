@@ -119,6 +119,13 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          # Firebase Android configuration (public values from google-services.json,
+          // passed via --dart-define; never hardcoded in source).
+          WEEKEND_FIREBASE_ANDROID_API_KEY: ${{ secrets.WEEKEND_FIREBASE_ANDROID_API_KEY }}
+          WEEKEND_FIREBASE_ANDROID_APP_ID: ${{ secrets.WEEKEND_FIREBASE_ANDROID_APP_ID }}
+          WEEKEND_FIREBASE_SENDER_ID: ${{ secrets.WEEKEND_FIREBASE_SENDER_ID }}
+          WEEKEND_FIREBASE_PROJECT_ID: ${{ secrets.WEEKEND_FIREBASE_PROJECT_ID }}
+          WEEKEND_FIREBASE_STORAGE_BUCKET: ${{ secrets.WEEKEND_FIREBASE_STORAGE_BUCKET }}
         run: |
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
             echo "LIVE-ONLY: SUPABASE_URL / SUPABASE_ANON_KEY secrets are missing. Refusing to build an offline demo APK." >&2
@@ -136,6 +143,17 @@ jobs:
             echo "LIVE-ONLY: SUPABASE_ANON_KEY secret is a placeholder. Refusing to build." >&2
             exit 1
           fi
+          # Firebase defines are required by lib/firebase_options.dart; absent values
+          // make DefaultFirebaseOptions throw at init (fail-closed), so they must
+          // all be present for a release build.
+          if [ -z "$WEEKEND_FIREBASE_ANDROID_API_KEY" ] \
+             || [ -z "$WEEKEND_FIREBASE_ANDROID_APP_ID" ] \
+             || [ -z "$WEEKEND_FIREBASE_SENDER_ID" ] \
+             || [ -z "$WEEKEND_FIREBASE_PROJECT_ID" ] \
+             || [ -z "$WEEKEND_FIREBASE_STORAGE_BUCKET" ]; then
+            echo "LIVE-ONLY: WEEKEND_FIREBASE_* secrets are missing. Refusing to build without Firebase configuration." >&2
+            exit 1
+          fi
           # SUPABASE_URL is passed as BOTH a --dart-define and a Gradle
           # property. The Dart side needs it for String.fromEnvironment; the
           # Gradle side needs it to derive the WebAuthn relying-party ID that
@@ -148,11 +166,21 @@ jobs:
           flutter build apk --release \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+            --dart-define=WEEKEND_FIREBASE_ANDROID_API_KEY="$WEEKEND_FIREBASE_ANDROID_API_KEY" \
+            --dart-define=WEEKEND_FIREBASE_ANDROID_APP_ID="$WEEKEND_FIREBASE_ANDROID_APP_ID" \
+            --dart-define=WEEKEND_FIREBASE_SENDER_ID="$WEEKEND_FIREBASE_SENDER_ID" \
+            --dart-define=WEEKEND_FIREBASE_PROJECT_ID="$WEEKEND_FIREBASE_PROJECT_ID" \
+            --dart-define=WEEKEND_FIREBASE_STORAGE_BUCKET="$WEEKEND_FIREBASE_STORAGE_BUCKET" \
             -PSUPABASE_URL="$SUPABASE_URL" \
             -PPASSKEY_REQUIRE_RP_ID=true
           flutter build appbundle --release \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+            --dart-define=WEEKEND_FIREBASE_ANDROID_API_KEY="$WEEKEND_FIREBASE_ANDROID_API_KEY" \
+            --dart-define=WEEKEND_FIREBASE_ANDROID_APP_ID="$WEEKEND_FIREBASE_ANDROID_APP_ID" \
+            --dart-define=WEEKEND_FIREBASE_SENDER_ID="$WEEKEND_FIREBASE_SENDER_ID" \
+            --dart-define=WEEKEND_FIREBASE_PROJECT_ID="$WEEKEND_FIREBASE_PROJECT_ID" \
+            --dart-define=WEEKEND_FIREBASE_STORAGE_BUCKET="$WEEKEND_FIREBASE_STORAGE_BUCKET" \
             -PSUPABASE_URL="$SUPABASE_URL" \
             -PPASSKEY_REQUIRE_RP_ID=true
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Request Account Deletion — Weekend</title>
 <link rel="stylesheet" href="policy.css">
-<meta name="description" content="Weekend public account deletion request page.">
+<meta name="description" content="Permanently delete your Weekend account and associated personal data.">
 </head>
 <body>
 <div class="container">
@@ -23,50 +23,239 @@
 </header>
 
 <h1>Request Account Deletion</h1>
-<p class="updated">Last updated: 2026-12-07</p>
+<p class="updated">Last updated: 2026-12-16</p>
 
-<p>Use this form to request permanent deletion of your Weekend account and the personal data associated with it. Account deletion is also available in the app at <strong>Settings &rarr; Delete Account</strong>.</p>
+<p>Weekend lets you permanently delete your account and the personal data
+associated with it. You can do this inside the app at
+<strong>Settings &rarr; Delete Account</strong>, or through the secure form on
+this page. Both paths run the same server-side deletion process.</p>
 
-<div class="owner-note"><b>Owner input required:</b> confirm the contact email and the form submission endpoint before linking this page from the app and Play Console. Until a receiving endpoint is configured, this page explains how to request deletion by email.</div>
+<div class="owner-note"><b>Deployment note:</b> this form posts to the Weekend
+deletion endpoint over HTTPS. The page does not contain any privileged key.
+<b>Owner input still required:</b> confirm the monitored support/privacy
+mailbox shown at the bottom of this page (currently a placeholder) and publish
+this page at the stable URL entered in Google Play Console.</div>
 
-<h2>What happens when you delete</h2>
+<h2>How verification works</h2>
+<ol>
+<li>Enter the email address and password for your Weekend account.</li>
+<li>Your credentials are checked by Weekend's server against the authentication
+service. A throwaway verification session is ended immediately. We do not tell
+you whether an email address is registered: the same message is returned for an
+unknown address and a wrong password.</li>
+<li>You receive a one-time confirmation token, valid for 30 minutes. Review the
+consequences and confirm to irreversibly delete the account.</li>
+<li>You receive a request reference and a private status token. Keep them if you
+want to check progress later.</li>
+</ol>
+
+<h2>What is deleted</h2>
 <ul>
-<li>Your profile, photos, messages, matches, likes, and related data are removed from the Weekend service.</li>
-<li>Your Supabase Auth account is deleted, so you cannot sign in with that email again.</li>
-<li>Device tokens and notification registrations are revoked.</li>
-<li>Some data may be retained only as required to meet legal obligations (for example, safety and fraud records), and is not used to operate the Service.</li>
-<li>Deletion is permanent and irreversible.</li>
+<li>Your authentication account (you will no longer be able to sign in).</li>
+<li>Your profile, date of birth and other profile fields.</li>
+<li>Your profile photos and any verification images in private storage.</li>
+<li>Your likes, matches, conversation memberships and messages you sent.</li>
+<li>Your blocks, reports you filed, plans, preferences, device tokens and
+notification records.</li>
+<li>Referral, support-ticket and other user-linked records.</li>
 </ul>
 
-<h2>How to request deletion</h2>
-<ol>
-<li><strong>In the app (recommended):</strong> open <strong>Settings &rarr; Delete Account</strong>, confirm your identity, and confirm deletion. The app verifies your identity server-side before deleting anything.</li>
-<li><strong>By email:</strong> send a request from the email address on your account to <span id="contact-email">privacy@weekend.app</span> (owner: confirm this mailbox). Include your account email address and a clear statement that you want your account deleted.</li>
-</ol>
+<h2>Limited retention</h2>
+<p>Weekend does not keep your personal data after deletion for ordinary
+operational purposes. A limited exception may apply where a record is required
+for an active safety investigation, fraud prevention, or a legal obligation.
+Any such record is restricted to authorised personnel, contains the minimum
+necessary information, is anonymised where identifiers are not required, and
+is kept only for the applicable period. <b>Owner action:</b> the exact retention
+period and legal basis must be confirmed by the operator's counsel and stated
+here before publication; no period or legal basis has been invented.</p>
 
 <h2>Before you delete</h2>
 <ul>
-<li>Make sure you can still access the email address on the account; identity verification is required.</li>
-<li>Deletion cannot be undone. Matches, messages, and photos associated with the account will be removed.</li>
-<li>If you have an active subscription or purchase, cancel it through your app store before deleting, as deletion does not automatically issue refunds.</li>
+<li>Deletion is permanent and cannot be undone. To use Weekend again you must
+create a new account.</li>
+<li>If you have an active subscription or purchase, cancel it through your app
+store first; deletion does not issue refunds.</li>
+<li>You must still have access to your account password to verify the request.</li>
 </ul>
 
-<h2>After deletion</h2>
-<ul>
-<li>Subsequent login attempts with the deleted account will be rejected because the account no longer exists.</li>
-<li>If you change your mind, you must create a new account.</li>
-</ul>
+<h2>Request deletion</h2>
+<form id="deletion-form" novalidate>
+  <label for="email">Account email</label>
+  <input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
+  <label for="password">Account password</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
+  <label for="reason">Reason (optional)</label>
+  <select id="reason" name="reason">
+    <option value="web_request">No reason given</option>
+    <option value="privacy_request">Privacy concerns</option>
+    <option value="user_request">I no longer use Weekend</option>
+    <option value="support_request">Other</option>
+  </select>
+  <button type="submit" id="request-button">Verify identity and continue</button>
+</form>
+
+<div id="request-result" class="result" hidden></div>
+
+<section id="confirm-section" hidden>
+  <h2>Confirm permanent deletion</h2>
+  <p>I understand this permanently deletes my Weekend account and the data
+  listed above, and that it cannot be undone.</p>
+  <p>Request reference: <code id="confirm-reference"></code></p>
+  <button type="button" id="confirm-button">Delete my account permanently</button>
+  <button type="button" id="cancel-button" class="secondary">Cancel</button>
+</section>
+
+<div id="final-result" class="result" hidden></div>
+
+<h2>Check request progress</h2>
+<p>If you already requested deletion, enter the reference and the private
+status token you received to see the current state.</p>
+<form id="status-form" novalidate>
+  <label for="status-reference">Request reference</label>
+  <input id="status-reference" name="status-reference" required maxlength="36">
+  <label for="status-token">Status token</label>
+  <input id="status-token" name="status-token" required maxlength="64">
+  <button type="submit" id="status-button">Check status</button>
+</form>
+<div id="status-result" class="result" hidden></div>
 
 <div class="contact">
 <h2>Contact</h2>
-<p>Account deletion requests: <span id="contact-email">privacy@weekend.app</span> (owner: confirm this mailbox is monitored and that requests are acted on).</p>
+<p>Account deletion support: <span class="placeholder">[owner: supply a monitored support email]</span>.</p>
 <p>Privacy practices: <a href="privacy.html">Privacy Policy</a>.</p>
 <p>Terms: <a href="terms.html">Terms of Service</a>.</p>
 </div>
 
 <footer>
-© Weekend. Package ID: <code>com.zypherlabs.weekend</code>. Served without authentication.
+&copy; Weekend. Package ID: <code>com.zypherlabs.weekend</code>. Served without
+authentication. No privileged credentials are present on this page.
 </footer>
 </div>
+
+<script src="deletion-config.js"></script>
+<script>
+(function () {
+  'use strict';
+  var endpoint = window.WEEKEND_DELETION_ENDPOINT;
+  var state = { reference: null, confirmToken: null, statusToken: null };
+
+  function $(id) { return document.getElementById(id); }
+  function show(id, text, isError) {
+    var el = $(id);
+    el.hidden = false;
+    el.textContent = text;
+    el.className = 'result' + (isError ? ' error' : '');
+  }
+  function hide(id) { $(id).hidden = true; }
+  function busy(button, value) {
+    if (button) { button.disabled = value; }
+  }
+  function uuidLike(value) {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+  }
+
+  function post(body) {
+    if (!endpoint || endpoint.indexOf('https://') !== 0) {
+      return Promise.reject(new Error('The deletion endpoint is not configured for HTTPS.'));
+    }
+    return fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        return { ok: response.ok, status: response.status, data: data };
+      });
+    });
+  }
+
+  $('deletion-form').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var email = $('email').value.trim();
+    var password = $('password').value;
+    hide('request-result'); hide('final-result'); hide('confirm-section');
+    if (!email || !password) {
+      show('request-result', 'Enter your account email and password.', true);
+      return;
+    }
+    busy($('request-button'), true);
+    post({ action: 'request', email: email, password: password, reason: $('reason').value })
+      .then(function (res) {
+        if (!res.ok || !res.data.reference) {
+          show('request-result', (res.data && res.data.error) || 'We could not verify those credentials.', true);
+          return;
+        }
+        state.reference = res.data.reference;
+        state.confirmToken = res.data.confirm_token;
+        state.statusToken = res.data.status_token;
+        $('confirm-reference').textContent = state.reference;
+        $('confirm-section').hidden = false;
+        show('request-result', 'Identity verified. Please confirm below.');
+        $('password').value = '';
+      })
+      .catch(function () {
+        show('request-result', 'The request could not be sent. Check your connection and try again.', true);
+      })
+      .then(function () { busy($('request-button'), false); });
+  });
+
+  $('cancel-button').addEventListener('click', function () {
+    hide('confirm-section');
+    state = { reference: null, confirmToken: null, statusToken: null };
+  });
+
+  $('confirm-button').addEventListener('click', function () {
+    if (!state.reference || !state.confirmToken || !state.statusToken) { return; }
+    busy($('confirm-button'), true);
+    post({
+      action: 'confirm',
+      reference: state.reference,
+      confirm_token: state.confirmToken,
+      status_token: state.statusToken
+    }).then(function (res) {
+      var status = res.data && res.data.status;
+      if (status === 'completed') {
+        hide('confirm-section'); hide('request-result');
+        show('final-result', 'Your Weekend account and associated data have been deleted. Reference: ' + res.data.reference, false);
+        state = { reference: null, confirmToken: null, statusToken: null };
+      } else if (status === 'failed') {
+        show('final-result', 'Deletion could not be completed. Your request was saved; start a new request to retry. Reference: ' + res.data.reference, true);
+      } else {
+        show('final-result', (res.data && res.data.error) || 'This request is invalid or has expired.', true);
+      }
+    }).catch(function () {
+      show('final-result', 'The confirmation could not be submitted. Check your connection and try again.', true);
+    }).then(function () { busy($('confirm-button'), false); });
+  });
+
+  $('status-form').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var reference = $('status-reference').value.trim();
+    var token = $('status-token').value.trim();
+    if (!uuidLike(reference) || token.length !== 64) {
+      show('status-result', 'Enter a valid reference and status token.', true);
+      return;
+    }
+    busy($('status-button'), true);
+    post({ action: 'status', reference: reference, status_token: token })
+      .then(function (res) {
+        var status = (res.data && res.data.status) || 'not_found';
+        if (status === 'not_found') {
+          show('status-result', 'No matching request was found.', true);
+        } else {
+          var message = 'Status: ' + status;
+          if (res.data.completed_at) { message += ' — completed ' + res.data.completed_at; }
+          if (res.data.failure_reason) { message += ' — reason: ' + res.data.failure_reason; }
+          show('status-result', message, status === 'failed');
+        }
+      })
+      .catch(function () {
+        show('status-result', 'The status could not be checked. Try again.', true);
+      })
+      .then(function () { busy($('status-button'), false); });
+  });
+})();
+</script>
 </body>
 </html>

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_radii.dart';
 import '../../providers/recovery_provider.dart';
+import '../../services/biometric_device_service.dart';
 import '../../services/passkey_service.dart';
 import '../../widgets/weekend_design_system.dart';
 import '../../core/theme/app_colors.dart';
@@ -63,6 +64,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           break;
         case 'trusted_device':
           context.go('/recover/trusted-device');
+          break;
+        case 'biometric_device':
+          context.go('/recover/biometric-device');
+          break;
+        case 'hardware_key':
+          context.go('/recover/hardware-key');
           break;
         case 'totp':
           context.go('/recover/totp');
@@ -150,6 +157,28 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   onPressed: _submitting
                       ? null
                       : () => _start('trusted_device'),
+                ),
+                const SizedBox(height: 14),
+                _MethodCard(
+                  icon: Icons.fingerprint,
+                  title: 'Biometric Device Recovery',
+                  subtitle:
+                      'Verify with biometrics on your registered trusted device.',
+                  available: true,
+                  onPressed: _submitting
+                      ? null
+                      : () => _start('biometric_device'),
+                ),
+                const SizedBox(height: 14),
+                _MethodCard(
+                  icon: Icons.security,
+                  title: 'Hardware Security Key',
+                  subtitle:
+                      'Use a FIDO2-compatible security key (USB, NFC, USB-C).',
+                  available: AuthRepository.isPasskeySupported(),
+                  onPressed: _submitting
+                      ? null
+                      : () => _start('hardware_key'),
                 ),
                 const SizedBox(height: 14),
                 _MethodCard(

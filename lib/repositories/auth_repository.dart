@@ -621,6 +621,172 @@ class AuthRepository {
     );
   }
 
+  /// Start a biometric device-bound recovery attempt.
+  ///
+  /// Generates a server-side challenge that the registered device must sign
+  /// using its Android Keystore key pair (hardware-backed or StrongBox).
+  /// The response is intentionally neutral: it does not reveal whether an
+  /// account exists for the supplied identifier.
+  Future<RecoveryStartResult> startBiometricDeviceRecovery({
+    required String identifier,
+  }) async {
+    final client = _client;
+    if (client == null) {
+      return const RecoveryStartResult.failure(
+        'Weekend is not connected to a backend.',
+      );
+    }
+    if (!['biometric_device'].contains('biometric_device')) {
+      return const RecoveryStartResult.failure('Unsupported recovery method.');
+    }
+    try {
+      final response = await client.functions.invoke(
+        'biometric-device-bound',
+        body: {'identifier': identifier.trim(), 'method': 'biometric_device'},
+      );
+      final data = response.data;
+      if (data is! Map<String, dynamic>) {
+        return const RecoveryStartResult.failure(
+          'Recovery could not be started. Please try again.',
+        );
+      }
+      if (response.status == 429) {
+        return RecoveryStartResult.failure(
+          'Too many recovery requests. Please try again later.',
+          rateLimited: true,
+        );
+      }
+      return RecoveryStartResult(
+        ok: data['ok'] == true,
+        challengeId: (data['challengeId'] ?? '') as String,
+        expiresInSeconds: (data['expiresInSeconds'] as num?)?.toInt() ?? 300,
+        method: data['method'] as String?,
+        remainingAttempts: (data['remainingAttempts'] as num?)?.toInt(),
+        error: data['error'] as String?,
+      );
+    } on FunctionException catch (e) {
+      final msg = _extractFunctionError(e);
+      if (e.status == 429) {
+        return RecoveryStartResult.failure(
+          msg ?? 'Too many recovery requests. Please try again later.',
+          rateLimited: true,
+        );
+      }
+      return RecoveryStartResult.failure(
+        msg ??
+            'Recovery could not be started (HTTP ${e.status}). Please try again.',
+      );
+    } catch (e) {
+      return RecoveryStartResult.failure(
+        'Recovery could not be started. Please try again.',
+      );
+    }
+  }
+
+  /// Verify a biometric device-bound signature during recovery.
+  ///
+  /// The caller must complete a native biometric authentication ceremony on
+  /// the registered device (using Android BiometricPrompt with Keystore key),
+  /// and pass the resulting signature and timestamp. The backend verifies the
+  /// EC signature against the registered public key.
+  Future<RecoveryVerifyResult> verifyBiometricDeviceRecovery({
+    required String challengeId,
+    required String signature,
+    required String timestamp,
+  }) async {
+    return _verifyRecovery(
+      challengeId: challengeId,
+      method: 'biometric_device',
+      evidence: {
+        'signature': signature,
+        'timestamp': timestamp,
+      },
+    );
+  }
+
+  /// Start a hardware security key recovery attempt.
+  ///
+  /// Generates a server-side challenge for the FIDO2/WebAuthn hardware key
+  /// authentication flow. The response is intentionally neutral and does not
+  /// reveal whether an account exists.
+  Future<RecoveryStartResult> startHardwareKeyRecovery({
+    required String identifier,
+  }) async {
+    final client = _client;
+    if (client == null) {
+      return const RecoveryStartResult.failure(
+        'Weekend is not connected to a backend.',
+      );
+    }
+    try {
+      final response = await client.functions.invoke(
+        'hardware-key',
+        body: {'identifier': identifier.trim(), 'method': 'hardware_key'},
+      );
+      final data = response.data;
+      if (data is! Map<String, dynamic>) {
+        return const RecoveryStartResult.failure(
+          'Recovery could not be started. Please try again.',
+        );
+      }
+      if (response.status == 429) {
+        return RecoveryStartResult.failure(
+          'Too many recovery requests. Please try again later.',
+          rateLimited: true,
+        );
+      }
+      return RecoveryStartResult(
+        ok: data['ok'] == true,
+        challengeId: (data['challengeId'] ?? '') as String,
+        expiresInSeconds: (data['expiresInSeconds'] as num?)?.toInt() ?? 300,
+        method: data['method'] as String?,
+        remainingAttempts: (data['remainingAttempts'] as num?)?.toInt(),
+        error: data['error'] as String?,
+      );
+    } on FunctionException catch (e) {
+      final msg = _extractFunctionError(e);
+      if (e.status == 429) {
+        return RecoveryStartResult.failure(
+          msg ?? 'Too many recovery requests. Please try again later.',
+          rateLimited: true,
+        );
+      }
+      return RecoveryStartResult.failure(
+        msg ??
+            'Recovery could not be started (HTTP ${e.status}). Please try again.',
+      );
+    } catch (e) {
+      return RecoveryStartResult.failure(
+        'Recovery could not be started. Please try again.',
+      );
+    }
+  }
+
+  /// Verify a hardware security key signature during recovery.
+  ///
+  /// The caller must complete a native FIDO2 authentication ceremony with a
+  /// registered hardware security key (USB, NFC, or USB-C), and pass the
+  /// resulting attestation and authentication data. The backend verifies the
+  /// signature and credential against the registered key.
+  Future<RecoveryVerifyResult> verifyHardwareKeyRecovery({
+    required String challengeId,
+    required String credentialId,
+    required String clientDataJson,
+    required String attestationObject,
+    required String signature,
+  }) async {
+    return _verifyRecovery(
+      challengeId: challengeId,
+      method: 'hardware_key',
+      evidence: {
+        'credential_id': credentialId,
+        'client_data_json': clientDataJson,
+        'attestation_object': attestationObject,
+        'signature': signature,
+      },
+    );
+  }
+
   Future<RecoveryVerifyResult> _verifyRecovery({
     required String challengeId,
     required String method,

@@ -13,6 +13,8 @@ import '../features/auth/new_password_screen.dart';
 import '../features/auth/passkey_recovery_screen.dart';
 import '../features/auth/reset_password_screen.dart';
 import '../features/auth/trusted_device_recovery_screen.dart';
+import '../features/auth/biometric_device_recovery_screen.dart';
+import '../features/auth/hardware_key_recovery_screen.dart';
 import '../features/auth/totp_recovery_screen.dart';
 import '../features/auth/confirm_email_screen.dart';
 import '../features/auth/mfa_challenge_screen.dart';
@@ -230,6 +232,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/recover/trusted-device',
         builder: (context, state) => const TrustedDeviceRecoveryScreen(),
+      ),
+      GoRoute(
+        path: '/recover/biometric-device',
+        builder: (context, state) => const BiometricDeviceRecoveryScreen(),
+      ),
+      GoRoute(
+        path: '/recover/hardware-key',
+        builder: (context, state) => const HardwareKeyRecoveryScreen(),
       ),
       GoRoute(
         path: '/recover/totp',

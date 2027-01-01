@@ -130,9 +130,16 @@ def release_store() -> tuple[pathlib.Path | None, str, str]:
 
 
 def statement(fingerprint: str) -> list[dict]:
+    # get_login_creds associates the app with the relying party for
+    # WebAuthn/passkey ceremonies; handle_all_urls is the Android App Links
+    # relationship (the manifest declares an autoVerify intent-filter). Both
+    # are required so a single statement covers passkeys and deep links.
     return [
         {
-            "relation": ["delegate_permission/common.handle_all_urls"],
+            "relation": [
+                "delegate_permission/common.get_login_creds",
+                "delegate_permission/common.handle_all_urls",
+            ],
             "target": {
                 "namespace": "android_app",
                 "package_name": PACKAGE,

@@ -12,7 +12,29 @@ handful of conventions that are worth stating once:
 
 ## [Unreleased]
 
-## [2.8.6] - 2026-11-12
+### Added
+- **Biometric + Device-Bound Recovery**: Users can recover their account using biometrics (fingerprint/face/device PIN) on a previously registered trusted device. The device signs a server-generated challenge using the Android Keystore private key, and the backend verifies the EC signature. No password or email required.
+- **One-Time Recovery Codes**: 12 cryptographic recovery codes generated server-side, stored only as salted SHA-256 hashes. Atomically consumed to prevent reuse. UI warns when fewer than 3 codes remain. Regeneration invalidates previous codes.
+- **Trusted-Device Approval**: A previously registered trusted device can approve a recovery request from a new device. Approval is an HMAC-SHA256 challenge-response over the recovery nonce. Approval expires after 5-10 minutes. Rate-limited and single-use.
+- **Hardware Security Keys (FIDO2/WebAuthn)**: Users can register and use physical FIDO2-compatible security keys (USB, NFC, USB-C) for account recovery. Backend verifies attestation, signature, RP ID, origin, user presence, and user verification.
+
+### Changed
+- **Account recovery flow** on the sign-in screen now displays four method cards: Biometric Device Recovery, Recovery Codes, Approve from Trusted Device, and Hardware Security Key. Every method is verified by the backend before a password reset is authorized.
+- **AuthRepository** extended with `startBiometricDeviceRecovery`, `verifyBiometricDeviceRecovery`, `startHardwareKeyRecovery`, `verifyHardwareKeyRecovery` methods.
+- **RecoveryProvider** extended with `verifyBiometricDevice` and `verifyHardwareKey` methods.
+- **AppRouter** updated with `/recover/biometric-device` and `/recover/hardware-key` routes.
+- **ForgotPasswordScreen** updated to display all four recovery method cards.
+- **Trusted-Device** edge function enhanced with key_type disambiguation (symmetric HMAC vs asymmetric Keystore) and `trusted_device_register_asymmetric()`.
+- **Hardware-Key** edge function implemented for key registration and authentication with RP ID/origin validation and sign count tracking.
+- **Database migrations** 056 and 057 added: `hardware_security_keys` table and enhanced `trusted_devices` with biometric key columns.
+- **Backend crypto**: AES-GCM encrypted key storage for trusted device symmetric keys; SPKI public keys for asymmetric keys; EC P-256 for biometric device-bound keys.
+
+### Not verified
+- Real device biometric hardware testing (emulator limitations)
+- FIDO2 authenticator physical key testing (no hardware connected)
+- Push notification fallback for trusted-device approval
+- Android 16 biometric behavior
+- StrongBox-backed key detection
 
 Android identity release. The package name moved from `com.weekend.app` to
 `com.zypherlabs.weekend` because Google Play Console reported the old name as

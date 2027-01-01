@@ -255,6 +255,98 @@ class RecoveryNotifier extends StateNotifier<RecoveryState> {
     }
   }
 
+  /// Verify a biometric device-bound signature during recovery.
+  ///
+  /// The caller must complete a native biometric authentication ceremony on
+  /// the registered device (using Android BiometricPrompt with Keystore key),
+  /// and pass the resulting signature and timestamp. The backend verifies the
+  /// EC signature against the registered public key.
+  Future<void> verifyBiometricDevice({
+    required String signature,
+    required String timestamp,
+  }) async {
+    final challengeId = state.challengeId;
+    if (challengeId == null) return;
+    state = state.copyWith(submitting: true, clearError: true);
+    try {
+      final result = await _repo.verifyBiometricDeviceRecovery(
+        challengeId: challengeId,
+        signature: signature,
+        timestamp: timestamp,
+      );
+      if (result.success) {
+        state = state.copyWith(
+          phase: RecoveryPhase.resetPassword,
+          resetToken: result.resetToken,
+          submitting: false,
+        );
+      } else {
+        state = state.copyWith(
+          submitting: false,
+          clearResetToken: true,
+          error:
+              result.error ??
+              (result.rateLimited
+                  ? 'Too many attempts. Please start a new recovery.'
+                  : 'Biometric device verification failed. Please try again.'),
+        );
+      }
+    } catch (_) {
+      state = state.copyWith(
+        submitting: false,
+        error: 'Biometric device verification failed. Please try again.',
+      );
+    }
+  }
+
+  /// Verify a hardware security key signature during recovery.
+  ///
+  /// The caller must complete a native FIDO2 authentication ceremony with a
+  /// registered hardware security key (USB, NFC, or USB-C), and pass the
+  /// resulting attestation and authentication data. The backend verifies the
+  /// signature and credential against the registered key.
+  Future<void> verifyHardwareKey({
+    required String credentialId,
+    required String clientDataJson,
+    required String attestationObject,
+    required String signature,
+  }) async {
+    final challengeId = state.challengeId;
+    if (challengeId == null) return;
+    state = state.copyWith(submitting: true, clearError: true);
+    try {
+      final result = await _repo.verifyHardwareKeyRecovery(
+        challengeId: challengeId,
+        credentialId: credentialId,
+        clientDataJson: clientDataJson,
+        attestationObject: attestationObject,
+        signature: signature,
+      );
+      if (result.success) {
+        state = state.copyWith(
+          phase: RecoveryPhase.resetPassword,
+          resetToken: result.resetToken,
+          submitting: false,
+        );
+      } else {
+        state = state.copyWith(
+          submitting: false,
+          clearResetToken: true,
+          error:
+              result.error ??
+              (result.rateLimited
+                  ? 'Too many attempts. Please start a new recovery.'
+                  : 'Hardware key verification failed. Please try again.'),
+        );
+      }
+    } catch (_) {
+      state = state.copyWith(
+        submitting: false,
+        error: 'Hardware key verification failed. Please try again.',
+      );
+    }
+  }
+
   /// Complete the password reset. The token is single-use and backend-authorized.
   Future<bool> completePasswordReset(String newPassword) async {
     final resetToken = state.resetToken;

@@ -72,10 +72,18 @@ begin
         return false;
     end if;
 
-    select coalesce(preferred_age_min, 18), coalesce(preferred_age_max, 120)
-      into v_a_min, v_a_max from public.profiles where id = p_a;
-    select coalesce(preferred_age_min, 18), coalesce(preferred_age_max, 120)
-      into v_b_min, v_b_max from public.profiles where id = p_b;
+    -- preferred_age_min/max live on user_settings (001), not on profiles.
+    select coalesce(us.preferred_age_min, 18), coalesce(us.preferred_age_max, 120)
+      into v_a_min, v_a_max from public.user_settings us where us.user_id = p_a;
+    select coalesce(us.preferred_age_min, 18), coalesce(us.preferred_age_max, 120)
+      into v_b_min, v_b_max from public.user_settings us where us.user_id = p_b;
+
+    -- No settings row (should not happen for a real user; handle_new_user
+    -- creates one) falls back to the documented 18..120 default.
+    v_a_min := coalesce(v_a_min, 18);
+    v_a_max := coalesce(v_a_max, 120);
+    v_b_min := coalesce(v_b_min, 18);
+    v_b_max := coalesce(v_b_max, 120);
 
     return (v_b_age between v_a_min and v_a_max)
        and (v_a_age between v_b_min and v_b_max);

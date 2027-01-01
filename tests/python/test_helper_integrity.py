@@ -57,7 +57,7 @@ def test_dart_defines_dart_takes_the_key_as_an_argument() -> None:
 def test_read_text_strips_a_utf8_bom() -> None:
     text = read_text(REPO_ROOT / "pubspec.yaml")
     assert text.startswith("name:")
-    assert "version: 2.11.0+26" in text
+    assert "version: 2.11.1+27" in text
 
 
 def test_live_probes_are_opt_in(monkeypatch: pytest.MonkeyPatch) -> None:

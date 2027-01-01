@@ -5,8 +5,9 @@
 
 **Product:** Weekend — Flutter + Supabase dating/social discovery app  
 **Repository:** https://github.com/zypherlabs-bit/Weekend  
-**Branch:** `release/staging-live-verification-v2.10.0`  
-**Date:** 2026-12-14  
+**Branch:** `remediation/backend-verification-account-deletion`  
+**Version:** 2.11.0+26  
+**Date:** 2026-12-31 (re-verified live; originally drafted 2026-12-14)  
 **Requested by:** Weekend release engineering (owner to confirm/submit)
 
 ---
@@ -90,3 +91,35 @@ Please provide:
   exception.
 
 Do not attempt unsupported ownership reassignment.
+
+---
+
+## 8. Re-verification (2026-12-31)
+
+The exposure was re-tested against `ocypgybqfushqfzisnvs` (read-only, no-op
+write probes with a non-existent `srid` filter):
+
+| Probe | Result |
+|---|---|
+| anon `GET /rest/v1/spatial_ref_sys` | HTTP 200 (readable) |
+| authenticated `GET` | HTTP 200 (readable) |
+| anon `PATCH ...?srid=eq.99999999` | HTTP 204 (UPDATE grant confirmed, 0 rows) |
+| authenticated `PATCH` | HTTP 204 (UPDATE grant confirmed, 0 rows) |
+
+All application tables (`profiles`, `messages`, `likes`, `matches`, etc.)
+continue to deny anonymous and cross-account access (HTTP 401/403). The
+exposure remains confined to the vendor-owned EPSG metadata table.
+
+## 9. How to file (exact owner action)
+
+1. Sign in to the Supabase Dashboard for project `ocypgybqfushqfzisnvs`.
+2. Open **Support** → **New ticket** (or email `support@supabase.com` from the
+   owner's account).
+3. Paste the subject and sections 1–7 above verbatim.
+4. Attach `supabase/migrations-held/029_enable_rls_spatial_ref_sys.sql` as the
+   migration to be applied vendor-side (path 2), or request the privilege grant
+   (path 1), or written confirmation (path 3).
+5. Record the ticket id here: `____________`.
+
+No customer-side change can resolve EXT-04 without one of the three
+vendor-supported paths above; do not drop or recreate the vendor-owned table.
